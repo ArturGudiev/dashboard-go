@@ -20,6 +20,8 @@ type Tx struct {
 	ContainerChild *ContainerChildClient
 	// ContainerVariables is the client for interacting with the ContainerVariables builders.
 	ContainerVariables *ContainerVariablesClient
+	// Definition is the client for interacting with the Definition builders.
+	Definition *DefinitionClient
 	// Direction is the client for interacting with the Direction builders.
 	Direction *DirectionClient
 	// DirectionSubmission is the client for interacting with the DirectionSubmission builders.
@@ -201,6 +203,7 @@ func (tx *Tx) init() {
 	tx.ContainerCheck = NewContainerCheckClient(tx.config)
 	tx.ContainerChild = NewContainerChildClient(tx.config)
 	tx.ContainerVariables = NewContainerVariablesClient(tx.config)
+	tx.Definition = NewDefinitionClient(tx.config)
 	tx.Direction = NewDirectionClient(tx.config)
 	tx.DirectionSubmission = NewDirectionSubmissionClient(tx.config)
 	tx.Epic = NewEpicClient(tx.config)

@@ -32,9 +32,10 @@ func (s *EpicsService) GetEpicFull(ctx context.Context, ID int) (*models.EpicFul
 	longTasks, errLongTasks := s.containerService.GetOpenLongTasksIDs(ctx, schema.ContainerTypeEpic, ID)
 	stories, errStories := s.containerService.GetOpenStoriesIDs(ctx, schema.ContainerTypeEpic, ID)
 	epics, errEpics := s.containerService.GetOpenEpicsIDs(ctx, schema.ContainerTypeEpic, ID)
+	definitions, errDefinitions := s.containerService.GetChildDefinitionsIDs(ctx, schema.ContainerTypeEpic, ID)
 
 	parentContainers, errParentContainers := s.childContainerRepository.GetParentContainers(ctx, schema.ContainerTypeEpic, ID)
-	if errSubtasks != nil || errParentContainers != nil || errSubproblems != nil || errStories != nil || errSubquestions != nil || errEpics != nil || errLongTasks != nil {
+	if errSubtasks != nil || errParentContainers != nil || errSubproblems != nil || errStories != nil || errSubquestions != nil || errEpics != nil || errLongTasks != nil || errDefinitions != nil {
 		return nil, errors.New("epic not found")
 	}
 	EpicFull := &models.EpicFull{
@@ -50,7 +51,7 @@ func (s *EpicsService) GetEpicFull(ctx context.Context, ID int) (*models.EpicFul
 		Questions:        subquestions,
 		LongTasks:        longTasks,
 		Actions:          []int{},
-		Definitions:      []int{},
+		Definitions:      definitions,
 		KnowledgeBits:    []int{},
 		ParentContainers: parentContainers,
 		KnowledgeNodes:   []int{},

@@ -71,12 +71,14 @@ func InitializeApp() (*App, error) {
 	epicsService := services.NewEpicsService(client, containerService, epicsRepository, childContainerRepository)
 	knowledgeNodesRepository := repositories.NewKnowledgeNodesRepository(client)
 	knowledgeNodesService := services.NewKnowledgeNodesService(client, containerService, knowledgeNodesRepository, childContainerRepository)
+	definitionsRepository := repositories.NewDefinitionsRepository(client)
+	definitionsService := services.NewDefinitionsService(client, containerService, definitionsRepository, childContainerRepository)
 	logMessagesRepository := repositories.NewLogMessagesRepository(client)
 	scriptsRepository := repositories.NewScriptsRepository(client)
 	scriptsService := services.NewScriptsService(scriptsRepository, taskService, problemService, containerVariablesRepository)
 	usersRepository := repositories.NewUsersRepository(client)
 	refreshTokensRepository := repositories.NewRefreshTokensRepository(client)
-	app := provideApp(client, taskService, repetitiveTaskService, repetitiveTaskExecutionService, longTasksService, longTaskSubmissionsService, longTaskProgressesService, directionsService, problemService, containerService, cliService, statesService, tasksRepository, problemsRepository, questionsRepository, questionService, storiesRepository, storiesService, epicsRepository, epicsService, aliasesRepository, aliasesService, knowledgeNodesRepository, knowledgeNodesService, childContainerRepository, logMessagesRepository, variablesStackRepository, containerVariablesRepository, containerChecksRepository, containerChecksService, scriptsRepository, scriptsService, repetitiveTasksRepository, repetitiveTaskExecutionsRepository, longTasksRepository, longTaskSubmissionsRepository, directionsRepository, directionSubmissionsRepository, longTasksProgressesSubmissionsRepository, longTasksProgressesRepository, statesRepository, stateRequirementsRepository, stateRequirementChecksRepository, usersRepository, refreshTokensRepository)
+	app := provideApp(client, taskService, repetitiveTaskService, repetitiveTaskExecutionService, longTasksService, longTaskSubmissionsService, longTaskProgressesService, directionsService, problemService, containerService, cliService, statesService, tasksRepository, problemsRepository, questionsRepository, questionService, storiesRepository, storiesService, epicsRepository, epicsService, aliasesRepository, aliasesService, knowledgeNodesRepository, knowledgeNodesService, definitionsRepository, definitionsService, childContainerRepository, logMessagesRepository, variablesStackRepository, containerVariablesRepository, containerChecksRepository, containerChecksService, scriptsRepository, scriptsService, repetitiveTasksRepository, repetitiveTaskExecutionsRepository, longTasksRepository, longTaskSubmissionsRepository, directionsRepository, directionSubmissionsRepository, longTasksProgressesSubmissionsRepository, longTasksProgressesRepository, statesRepository, stateRequirementsRepository, stateRequirementChecksRepository, usersRepository, refreshTokensRepository)
 	return app, nil
 }
 
@@ -119,7 +121,7 @@ func provideEntClient() (*ent.Client, error) {
 	}
 
 	ctx := context.Background()
-	if err := client.Schema.Create(ctx, migrate.WithDropColumn(true)); err != nil {
+	if err := client.Schema.Create(ctx, migrate.WithDropColumn(true), migrate.WithDropIndex(true)); err != nil {
 
 		errMsg := strings.ToLower(err.Error())
 		if strings.Contains(errMsg, "already exists") || strings.Contains(errMsg, "permission denied") || strings.Contains(errMsg, "unexpected attribute change") || strings.Contains(errMsg, "expect identity") {
@@ -162,6 +164,8 @@ func provideApp(
 	aliasesService *services.AliasesService,
 	knowledgeNodesRepository *repositories.KnowledgeNodesRepository,
 	knowledgeNodesService *services.KnowledgeNodesService,
+	definitionsRepository *repositories.DefinitionsRepository,
+	definitionsService *services.DefinitionsService,
 	childContainerRepository *services.ChildContainerRepository,
 	logMessagesRepository *repositories.LogMessagesRepository,
 	variablesStackRepository *repositories.VariablesStackRepository,
@@ -213,6 +217,8 @@ func provideApp(
 		EpicsService:                             epicsService,
 		KnowledgeNodesRepository:                 knowledgeNodesRepository,
 		KnowledgeNodesService:                    knowledgeNodesService,
+		DefinitionsRepository:                    definitionsRepository,
+		DefinitionsService:                       definitionsService,
 		AliasesRepository:                        aliasesRepository,
 		AliasesService:                           aliasesService,
 		ChildContainerRepository:                 childContainerRepository,

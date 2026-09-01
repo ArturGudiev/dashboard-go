@@ -119,6 +119,20 @@ var (
 			},
 		},
 	}
+	// DefinitionsColumns holds the columns for the "definitions" table.
+	DefinitionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "value", Type: field.TypeString, Default: ""},
+		{Name: "tags", Type: field.TypeJSON},
+		{Name: "notes", Type: field.TypeString, Default: ""},
+	}
+	// DefinitionsTable holds the schema information for the "definitions" table.
+	DefinitionsTable = &schema.Table{
+		Name:       "definitions",
+		Columns:    DefinitionsColumns,
+		PrimaryKey: []*schema.Column{DefinitionsColumns[0]},
+	}
 	// DirectionsColumns holds the columns for the "directions" table.
 	DirectionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -538,6 +552,7 @@ var (
 		ContainerChecksTable,
 		ContainerChildrenTable,
 		ContainerVariablesTable,
+		DefinitionsTable,
 		DirectionsTable,
 		DirectionSubmissionsTable,
 		EpicsTable,

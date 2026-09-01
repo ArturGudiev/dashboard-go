@@ -7,6 +7,7 @@ import (
 	"arturgudiev/dashboard/ent/containercheck"
 	"arturgudiev/dashboard/ent/containerchild"
 	"arturgudiev/dashboard/ent/containervariables"
+	"arturgudiev/dashboard/ent/definition"
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
 	"arturgudiev/dashboard/ent/epic"
@@ -103,6 +104,7 @@ func checkColumn(t, c string) error {
 			containercheck.Table:             containercheck.ValidColumn,
 			containerchild.Table:             containerchild.ValidColumn,
 			containervariables.Table:         containervariables.ValidColumn,
+			definition.Table:                 definition.ValidColumn,
 			direction.Table:                  direction.ValidColumn,
 			directionsubmission.Table:        directionsubmission.ValidColumn,
 			epic.Table:                       epic.ValidColumn,

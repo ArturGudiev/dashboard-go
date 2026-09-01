@@ -18,6 +18,9 @@ type ContainerChild func(*sql.Selector)
 // ContainerVariables is the predicate function for containervariables builders.
 type ContainerVariables func(*sql.Selector)
 
+// Definition is the predicate function for definition builders.
+type Definition func(*sql.Selector)
+
 // Direction is the predicate function for direction builders.
 type Direction func(*sql.Selector)
 

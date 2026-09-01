@@ -11,6 +11,7 @@ import (
 	"arturgudiev/dashboard/ent"
 	"arturgudiev/dashboard/ent/alias"
 	"arturgudiev/dashboard/ent/containerchild"
+	"arturgudiev/dashboard/ent/definition"
 	"arturgudiev/dashboard/ent/epic"
 	"arturgudiev/dashboard/ent/knowledgenode"
 	"arturgudiev/dashboard/ent/problem"
@@ -1171,6 +1172,259 @@ func importKnowledgeNodes(jsonPath string) error {
 	fmt.Printf("\nSummary:\n")
 	fmt.Printf("  Knowledge nodes inserted: %d\n", inserted)
 	fmt.Printf("  Knowledge nodes skipped (already exist): %d\n", skipped)
+	fmt.Printf("  Relationships created: %d\n", relationshipsCreated)
+	fmt.Printf("  Relationships skipped (already exist): %d\n", relationshipsSkipped)
+
+	return nil
+}
+
+// DefinitionJSON represents the structure of definitions in the JSON file
+type DefinitionJSON struct {
+	ID               int             `json:"_id"`
+	Name             string          `json:"name"`
+	Value            string          `json:"value"`
+	Description      string          `json:"description"`
+	Tags             []string        `json:"tags"`
+	Notes            string          `json:"notes"`
+	Tasks            []int           `json:"tasks"`
+	Problems         []int           `json:"problems"`
+	Questions        []int           `json:"questions"`
+	Definitions      []int           `json:"definitions"`
+	KnowledgeNodes   []int           `json:"knowledgeNodes"`
+	Actions          []int           `json:"actions"`
+	KnowledgeBits    []int           `json:"knowledgeBits"`
+	ParentContainers [][]interface{} `json:"parents"`
+}
+
+func importDefinitions(jsonPath string) error {
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		dbURL = "postgres://postgres:postgres@localhost/dashboard?sslmode=disable"
+	}
+
+	client, err := ent.Open("postgres", dbURL)
+	if err != nil {
+		return fmt.Errorf("failed opening connection to postgres: %v", err)
+	}
+	defer client.Close()
+
+	ctx := context.Background()
+
+	if jsonPath == "" {
+		jsonPath = `C:\Programming\NodeJS\Dashboard\data\definitions.json`
+	}
+	log.Printf("Reading definitions from: %s", jsonPath)
+
+	jsonData, err := os.ReadFile(jsonPath)
+	if err != nil {
+		return fmt.Errorf("failed to read JSON file: %v", err)
+	}
+
+	var definitions []DefinitionJSON
+	if err := json.Unmarshal(jsonData, &definitions); err != nil {
+		return fmt.Errorf("failed to parse JSON: %v", err)
+	}
+
+	log.Printf("Found %d definitions to import", len(definitions))
+
+	definitionMap := make(map[int]bool)
+	inserted := 0
+	skipped := 0
+
+	log.Println("Step 1: Inserting definitions into database...")
+	for _, defJSON := range definitions {
+		exists, err := client.Definition.Query().
+			Where(definition.ID(defJSON.ID)).
+			Exist(ctx)
+		if err != nil {
+			log.Printf("Error checking if definition %d exists: %v", defJSON.ID, err)
+			continue
+		}
+
+		if exists {
+			log.Printf("Definition %d already exists, skipping...", defJSON.ID)
+			skipped++
+			definitionMap[defJSON.ID] = true
+			continue
+		}
+
+		_, err = client.Definition.Create().
+			SetID(defJSON.ID).
+			SetName(defJSON.Name).
+			SetValue(defJSON.Value).
+			SetTags(defJSON.Tags).
+			SetNotes(defJSON.Notes).
+			Save(ctx)
+		if err != nil {
+			log.Printf("Error inserting definition %d: %v", defJSON.ID, err)
+			continue
+		}
+
+		definitionMap[defJSON.ID] = true
+		inserted++
+	}
+
+	log.Printf("Step 1 complete: Inserted %d definitions, skipped %d existing definitions", inserted, skipped)
+
+	definitionByID := make(map[int]*DefinitionJSON)
+	for i := range definitions {
+		definitionByID[definitions[i].ID] = &definitions[i]
+	}
+	_ = definitionByID
+
+	log.Println("Step 2: Creating parent-child relationships...")
+	relationshipsCreated := 0
+	relationshipsSkipped := 0
+	parentChildCounts := make(map[string]int)
+
+	nextChildOrder := func(parentType schema.ContainerType, parentID int, childType schema.ContainerType) int {
+		key := fmt.Sprintf("%s:%d:%s", parentType, parentID, childType)
+		order := parentChildCounts[key]
+		parentChildCounts[key] = order + 1
+		return order
+	}
+
+	childExists := func(childType schema.ContainerType, childID int) bool {
+		switch childType {
+		case schema.ContainerTypeDefinition:
+			exists, _ := client.Definition.Query().Where(definition.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeTask:
+			exists, _ := client.Task.Query().Where(task.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeProblem:
+			exists, _ := client.Problem.Query().Where(problem.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeQuestion:
+			exists, _ := client.Question.Query().Where(question.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeKnowledgeNode:
+			exists, _ := client.KnowledgeNode.Query().Where(knowledgenode.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeStory:
+			exists, _ := client.Story.Query().Where(story.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeEpic:
+			exists, _ := client.Epic.Query().Where(epic.ID(childID)).Exist(ctx)
+			return exists
+		default:
+			return false
+		}
+	}
+
+	createRelationship := func(parentType schema.ContainerType, parentID int, childType schema.ContainerType, childID int, childOrder, parentOrder int) {
+		if !childExists(childType, childID) {
+			log.Printf("Warning: Child %s %d does not exist, skipping relationship", childType, childID)
+			return
+		}
+
+		exists, err := client.ContainerChild.Query().
+			Where(
+				containerchild.ParentTypeEQ(parentType),
+				containerchild.ParentID(parentID),
+				containerchild.ChildTypeEQ(childType),
+				containerchild.ChildID(childID),
+			).
+			Exist(ctx)
+		if err != nil {
+			log.Printf("Error checking relationship %s %d -> %s %d: %v", parentType, parentID, childType, childID, err)
+			return
+		}
+		if exists {
+			relationshipsSkipped++
+			return
+		}
+
+		_, err = client.ContainerChild.Create().
+			SetParentType(parentType).
+			SetParentID(parentID).
+			SetChildType(childType).
+			SetChildID(childID).
+			SetChildOrder(childOrder).
+			SetParentOrder(parentOrder).
+			Save(ctx)
+		if err != nil {
+			log.Printf("Error creating relationship %s %d -> %s %d: %v", parentType, parentID, childType, childID, err)
+			return
+		}
+		relationshipsCreated++
+	}
+
+	parseParentType := func(parentTypeStr string) (schema.ContainerType, bool) {
+		switch parentTypeStr {
+		case "task":
+			return schema.ContainerTypeTask, true
+		case "problem":
+			return schema.ContainerTypeProblem, true
+		case "question":
+			return schema.ContainerTypeQuestion, true
+		case "story":
+			return schema.ContainerTypeStory, true
+		case "epic":
+			return schema.ContainerTypeEpic, true
+		case "knowledge-node":
+			return schema.ContainerTypeKnowledgeNode, true
+		case "definition":
+			return schema.ContainerTypeDefinition, true
+		default:
+			return "", false
+		}
+	}
+
+	for _, defJSON := range definitions {
+		if !definitionMap[defJSON.ID] {
+			continue
+		}
+
+		for parentOrder, parentDesc := range defJSON.ParentContainers {
+			if len(parentDesc) < 2 {
+				continue
+			}
+			parentTypeStr, ok := parentDesc[0].(string)
+			if !ok {
+				continue
+			}
+			var parentID int
+			switch v := parentDesc[1].(type) {
+			case float64:
+				parentID = int(v)
+			case int:
+				parentID = v
+			default:
+				continue
+			}
+
+			parentType, ok := parseParentType(parentTypeStr)
+			if !ok {
+				log.Printf("Warning: Unknown parent type '%s' for definition %d, skipping", parentTypeStr, defJSON.ID)
+				continue
+			}
+
+			childOrder := nextChildOrder(parentType, parentID, schema.ContainerTypeDefinition)
+			createRelationship(parentType, parentID, schema.ContainerTypeDefinition, defJSON.ID, childOrder, parentOrder)
+		}
+
+		createChildRelationships := func(childIDs []int, childType schema.ContainerType) {
+			for _, childID := range childIDs {
+				childOrder := nextChildOrder(schema.ContainerTypeDefinition, defJSON.ID, childType)
+				createRelationship(schema.ContainerTypeDefinition, defJSON.ID, childType, childID, childOrder, 0)
+			}
+		}
+
+		createChildRelationships(defJSON.Tasks, schema.ContainerTypeTask)
+		createChildRelationships(defJSON.Problems, schema.ContainerTypeProblem)
+		createChildRelationships(defJSON.Questions, schema.ContainerTypeQuestion)
+		createChildRelationships(defJSON.Definitions, schema.ContainerTypeDefinition)
+		createChildRelationships(defJSON.KnowledgeNodes, schema.ContainerTypeKnowledgeNode)
+	}
+
+	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
+		relationshipsCreated, relationshipsSkipped)
+
+	log.Println("Import completed successfully!")
+	fmt.Printf("\nSummary:\n")
+	fmt.Printf("  Definitions inserted: %d\n", inserted)
+	fmt.Printf("  Definitions skipped (already exist): %d\n", skipped)
 	fmt.Printf("  Relationships created: %d\n", relationshipsCreated)
 	fmt.Printf("  Relationships skipped (already exist): %d\n", relationshipsSkipped)
 

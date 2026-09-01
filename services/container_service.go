@@ -455,6 +455,35 @@ func (s *ContainerService) GetChildKnowledgeNodesIDs(ctx context.Context, contai
 	return knowledgeNodes, nil
 }
 
+func (s *ContainerService) GetChildDefinitionsIDs(ctx context.Context, containerType schema.ContainerType, ID int) ([]int, error) {
+	definitions := []int{}
+	childRelations, err := s.childContainerRepository.GetChildContainers(ctx, containerType, ID, schema.ContainerTypeDefinition)
+
+	if err == nil && len(childRelations) > 0 {
+		for _, relation := range childRelations {
+			definitions = append(definitions, relation.ChildID)
+		}
+	}
+	return definitions, nil
+}
+
+func (s *ContainerService) GetOpenDefinitions(ctx context.Context, containerType schema.ContainerType, ID int) ([]*ent.Definition, error) {
+	definitions := []*ent.Definition{}
+	childRelations, err := s.childContainerRepository.GetChildContainers(ctx, containerType, ID, schema.ContainerTypeDefinition)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, relation := range childRelations {
+		childDefinition, err := s.client.Definition.Get(ctx, relation.ChildID)
+		if err != nil {
+			continue
+		}
+		definitions = append(definitions, childDefinition)
+	}
+	return definitions, nil
+}
+
 func (s *ContainerService) GetOpenKnowledgeNodes(ctx context.Context, containerType schema.ContainerType, ID int) ([]*ent.KnowledgeNode, error) {
 	knowledgeNodes := []*ent.KnowledgeNode{}
 	childRelations, err := s.childContainerRepository.GetChildContainers(ctx, containerType, ID, schema.ContainerTypeKnowledgeNode)
@@ -537,6 +566,13 @@ func (s *ContainerService) GetDescription(ctx context.Context, containerType sch
 			return nil, err
 		}
 		result := fmt.Sprintf("%s-%d %s", capitalContainerType, ID, knowledgeNode.Name)
+		return &result, nil
+	case schema.ContainerTypeDefinition:
+		definition, err := s.client.Definition.Get(ctx, ID)
+		if err != nil {
+			return nil, err
+		}
+		result := fmt.Sprintf("%s-%d %s", capitalContainerType, ID, definition.Name)
 		return &result, nil
 	case schema.ContainerTypeLongTask:
 		longTask, err := s.client.LongTask.Get(ctx, ID)
@@ -684,6 +720,19 @@ func (s *ContainerService) PrintKnowledgeNodes(knowledgeNodes []*ent.KnowledgeNo
 		fmt.Println("\nChild Knowledge Nodes:")
 		for i, childKnowledgeNode := range knowledgeNodes {
 			fmt.Printf("  %d. [ID: %d] %s\n", i+1, childKnowledgeNode.ID, childKnowledgeNode.Name)
+		}
+	}
+}
+
+func (s *ContainerService) PrintDefinitions(definitions []*ent.Definition) {
+	if len(definitions) > 0 {
+		fmt.Println("\n------Definitions------")
+		for i, definition := range definitions {
+			value := definition.Value
+			if len(value) > 60 {
+				value = value[:57] + "..."
+			}
+			fmt.Printf("  %d. [ID: %d] %s\t --- \t%s\n", i+1, definition.ID, definition.Name, value)
 		}
 	}
 }
@@ -1002,6 +1051,54 @@ func (s *ContainerService) AddSubknowledgeNode(ctx context.Context, parentType s
 	return nil
 }
 
+func (s *ContainerService) AddSubDefinition(ctx context.Context, parentType schema.ContainerType, parentID int, name, value string) error {
+	newDefinition, err := s.client.Definition.Create().
+		SetName(name).
+		SetValue(value).
+		SetTags([]string{}).
+		SetNotes("").
+		Save(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to create definition: %v", err)
+	}
+
+	childCount, err := s.client.ContainerChild.Query().
+		Where(
+			containerchild.ParentTypeEQ(parentType),
+			containerchild.ParentID(parentID),
+			containerchild.ChildTypeEQ(schema.ContainerTypeDefinition),
+		).
+		Count(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to count children: %v", err)
+	}
+
+	parentCount, err := s.client.ContainerChild.Query().
+		Where(
+			containerchild.ChildTypeEQ(schema.ContainerTypeDefinition),
+			containerchild.ChildID(newDefinition.ID),
+		).
+		Count(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to count parents: %v", err)
+	}
+
+	_, err = s.client.ContainerChild.Create().
+		SetParentType(parentType).
+		SetParentID(parentID).
+		SetChildType(schema.ContainerTypeDefinition).
+		SetChildID(newDefinition.ID).
+		SetChildOrder(childCount).
+		SetParentOrder(parentCount).
+		Save(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to create relationship: %v", err)
+	}
+
+	fmt.Printf("Definition created successfully! ID: %d\n", newDefinition.ID)
+	return nil
+}
+
 func (s *ContainerService) GetFilesFolder(ctx context.Context, containerType schema.ContainerType, ID int) *string {
 	filesDir := s.GetFilesFolderPrefix(ctx, containerType, ID)
 	if filesDir == nil {
@@ -1077,6 +1174,10 @@ func (s *ContainerService) filesFolderDescription(ctx context.Context, container
 	case schema.ContainerTypeKnowledgeNode:
 		if knowledgeNode, err := s.client.KnowledgeNode.Get(ctx, ID); err == nil {
 			return knowledgeNode.Name
+		}
+	case schema.ContainerTypeDefinition:
+		if definition, err := s.client.Definition.Get(ctx, ID); err == nil {
+			return definition.Name
 		}
 	case schema.ContainerTypeLongTask:
 		if longTask, err := s.client.LongTask.Get(ctx, ID); err == nil {

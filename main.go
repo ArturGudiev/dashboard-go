@@ -77,12 +77,14 @@ func main() {
 				err = importStories(jsonPath)
 			case "knowledge-nodes", "knowledgenodes":
 				err = importKnowledgeNodes(jsonPath)
+			case "definitions":
+				err = importDefinitions(jsonPath)
 			case "aliases":
 				err = importAliases(jsonPath)
 			case "aliases-files":
 				err = importFileAliases(jsonPath)
 			default:
-				log.Fatalf("Unknown import type: %s. Use 'tasks', 'epics', 'stories', 'knowledge-nodes', or 'aliases'", importType)
+				log.Fatalf("Unknown import type: %s. Use 'tasks', 'epics', 'stories', 'knowledge-nodes', 'definitions', or 'aliases'", importType)
 			}
 			if err != nil {
 				log.Fatalf("Import failed: %v", err)
@@ -249,6 +251,12 @@ func main() {
 	router.POST("/get-knowledge-nodes", h.GetKnowledgeNodesByIDs)
 	router.POST("/new-knowledge-node", h.NewKnowledgeNode)
 	router.PUT("/update-knowledge-node", h.UpdateKnowledgeNode)
+
+	router.GET("/definition/:id", h.GetDefinitionByID)
+	router.PATCH("/definition/:id", h.PatchDefinitionByID)
+	router.POST("/get-definitions", h.GetDefinitionsByIDs)
+	router.POST("/new-definition", h.NewDefinition)
+	router.PUT("/update-definition", h.UpdateDefinition)
 
 	// Question routes
 	router.GET("/question/:id", h.GetQuestionByID)

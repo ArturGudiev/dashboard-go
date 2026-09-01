@@ -15,6 +15,7 @@ import (
 	"arturgudiev/dashboard/ent/containercheck"
 	"arturgudiev/dashboard/ent/containerchild"
 	"arturgudiev/dashboard/ent/containervariables"
+	"arturgudiev/dashboard/ent/definition"
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
 	"arturgudiev/dashboard/ent/epic"
@@ -58,6 +59,8 @@ type Client struct {
 	ContainerChild *ContainerChildClient
 	// ContainerVariables is the client for interacting with the ContainerVariables builders.
 	ContainerVariables *ContainerVariablesClient
+	// Definition is the client for interacting with the Definition builders.
+	Definition *DefinitionClient
 	// Direction is the client for interacting with the Direction builders.
 	Direction *DirectionClient
 	// DirectionSubmission is the client for interacting with the DirectionSubmission builders.
@@ -119,6 +122,7 @@ func (c *Client) init() {
 	c.ContainerCheck = NewContainerCheckClient(c.config)
 	c.ContainerChild = NewContainerChildClient(c.config)
 	c.ContainerVariables = NewContainerVariablesClient(c.config)
+	c.Definition = NewDefinitionClient(c.config)
 	c.Direction = NewDirectionClient(c.config)
 	c.DirectionSubmission = NewDirectionSubmissionClient(c.config)
 	c.Epic = NewEpicClient(c.config)
@@ -238,6 +242,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ContainerCheck:             NewContainerCheckClient(cfg),
 		ContainerChild:             NewContainerChildClient(cfg),
 		ContainerVariables:         NewContainerVariablesClient(cfg),
+		Definition:                 NewDefinitionClient(cfg),
 		Direction:                  NewDirectionClient(cfg),
 		DirectionSubmission:        NewDirectionSubmissionClient(cfg),
 		Epic:                       NewEpicClient(cfg),
@@ -284,6 +289,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ContainerCheck:             NewContainerCheckClient(cfg),
 		ContainerChild:             NewContainerChildClient(cfg),
 		ContainerVariables:         NewContainerVariablesClient(cfg),
+		Definition:                 NewDefinitionClient(cfg),
 		Direction:                  NewDirectionClient(cfg),
 		DirectionSubmission:        NewDirectionSubmissionClient(cfg),
 		Epic:                       NewEpicClient(cfg),
@@ -336,10 +342,10 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Alias, c.ContainerCheck, c.ContainerChild, c.ContainerVariables, c.Direction,
-		c.DirectionSubmission, c.Epic, c.KnowledgeNode, c.LogMessage, c.LongTask,
-		c.LongTaskProgress, c.LongTaskProgressSubmission, c.LongTaskSubmission,
-		c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
+		c.Alias, c.ContainerCheck, c.ContainerChild, c.ContainerVariables, c.Definition,
+		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeNode, c.LogMessage,
+		c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
+		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
 		c.RepetitiveTaskExecution, c.Script, c.State, c.StateRequirement,
 		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
 	} {
@@ -351,10 +357,10 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Alias, c.ContainerCheck, c.ContainerChild, c.ContainerVariables, c.Direction,
-		c.DirectionSubmission, c.Epic, c.KnowledgeNode, c.LogMessage, c.LongTask,
-		c.LongTaskProgress, c.LongTaskProgressSubmission, c.LongTaskSubmission,
-		c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
+		c.Alias, c.ContainerCheck, c.ContainerChild, c.ContainerVariables, c.Definition,
+		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeNode, c.LogMessage,
+		c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
+		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
 		c.RepetitiveTaskExecution, c.Script, c.State, c.StateRequirement,
 		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
 	} {
@@ -373,6 +379,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ContainerChild.mutate(ctx, m)
 	case *ContainerVariablesMutation:
 		return c.ContainerVariables.mutate(ctx, m)
+	case *DefinitionMutation:
+		return c.Definition.mutate(ctx, m)
 	case *DirectionMutation:
 		return c.Direction.mutate(ctx, m)
 	case *DirectionSubmissionMutation:
@@ -969,6 +977,139 @@ func (c *ContainerVariablesClient) mutate(ctx context.Context, m *ContainerVaria
 		return (&ContainerVariablesDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ContainerVariables mutation op: %q", m.Op())
+	}
+}
+
+// DefinitionClient is a client for the Definition schema.
+type DefinitionClient struct {
+	config
+}
+
+// NewDefinitionClient returns a client for the Definition from the given config.
+func NewDefinitionClient(c config) *DefinitionClient {
+	return &DefinitionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `definition.Hooks(f(g(h())))`.
+func (c *DefinitionClient) Use(hooks ...Hook) {
+	c.hooks.Definition = append(c.hooks.Definition, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `definition.Intercept(f(g(h())))`.
+func (c *DefinitionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Definition = append(c.inters.Definition, interceptors...)
+}
+
+// Create returns a builder for creating a Definition entity.
+func (c *DefinitionClient) Create() *DefinitionCreate {
+	mutation := newDefinitionMutation(c.config, OpCreate)
+	return &DefinitionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Definition entities.
+func (c *DefinitionClient) CreateBulk(builders ...*DefinitionCreate) *DefinitionCreateBulk {
+	return &DefinitionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DefinitionClient) MapCreateBulk(slice any, setFunc func(*DefinitionCreate, int)) *DefinitionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DefinitionCreateBulk{err: fmt.Errorf("calling to DefinitionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DefinitionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DefinitionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Definition.
+func (c *DefinitionClient) Update() *DefinitionUpdate {
+	mutation := newDefinitionMutation(c.config, OpUpdate)
+	return &DefinitionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DefinitionClient) UpdateOne(_m *Definition) *DefinitionUpdateOne {
+	mutation := newDefinitionMutation(c.config, OpUpdateOne, withDefinition(_m))
+	return &DefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DefinitionClient) UpdateOneID(id int) *DefinitionUpdateOne {
+	mutation := newDefinitionMutation(c.config, OpUpdateOne, withDefinitionID(id))
+	return &DefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Definition.
+func (c *DefinitionClient) Delete() *DefinitionDelete {
+	mutation := newDefinitionMutation(c.config, OpDelete)
+	return &DefinitionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DefinitionClient) DeleteOne(_m *Definition) *DefinitionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DefinitionClient) DeleteOneID(id int) *DefinitionDeleteOne {
+	builder := c.Delete().Where(definition.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DefinitionDeleteOne{builder}
+}
+
+// Query returns a query builder for Definition.
+func (c *DefinitionClient) Query() *DefinitionQuery {
+	return &DefinitionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDefinition},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Definition entity by its id.
+func (c *DefinitionClient) Get(ctx context.Context, id int) (*Definition, error) {
+	return c.Query().Where(definition.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DefinitionClient) GetX(ctx context.Context, id int) *Definition {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *DefinitionClient) Hooks() []Hook {
+	return c.hooks.Definition
+}
+
+// Interceptors returns the client interceptors.
+func (c *DefinitionClient) Interceptors() []Interceptor {
+	return c.inters.Definition
+}
+
+func (c *DefinitionClient) mutate(ctx context.Context, m *DefinitionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DefinitionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DefinitionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DefinitionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Definition mutation op: %q", m.Op())
 	}
 }
 
@@ -4306,16 +4447,16 @@ func (c *VariablesStackClient) mutate(ctx context.Context, m *VariablesStackMuta
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Alias, ContainerCheck, ContainerChild, ContainerVariables, Direction,
-		DirectionSubmission, Epic, KnowledgeNode, LogMessage, LongTask,
+		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
+		Direction, DirectionSubmission, Epic, KnowledgeNode, LogMessage, LongTask,
 		LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission, Problem,
 		Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution, Script, State,
 		StateRequirement, StateRequirementCheck, Story, Task, Test, User,
 		VariablesStack []ent.Hook
 	}
 	inters struct {
-		Alias, ContainerCheck, ContainerChild, ContainerVariables, Direction,
-		DirectionSubmission, Epic, KnowledgeNode, LogMessage, LongTask,
+		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
+		Direction, DirectionSubmission, Epic, KnowledgeNode, LogMessage, LongTask,
 		LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission, Problem,
 		Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution, Script, State,
 		StateRequirement, StateRequirementCheck, Story, Task, Test, User,

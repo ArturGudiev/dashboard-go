@@ -88,6 +88,7 @@ func (s *CLIService) ViewTaskInteractive(ctx context.Context, id int) {
 		subtasks, _ := s.containerService.GetOpenSubtasks(ctx, schema.ContainerTypeTask, currentID)
 		problems, _ := s.containerService.GetOpenProblems(ctx, schema.ContainerTypeTask, currentID)
 		questions, _ := s.containerService.GetOpenQuestions(ctx, schema.ContainerTypeTask, currentID)
+		definitions, _ := s.containerService.GetOpenDefinitions(ctx, schema.ContainerTypeTask, currentID)
 
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -100,6 +101,7 @@ func (s *CLIService) ViewTaskInteractive(ctx context.Context, id int) {
 
 		// Print task information
 		s.printTaskInfo(ctx, t, subtasks, problems, questions)
+		s.containerService.PrintDefinitions(definitions)
 
 		// Wait for user input
 		fmt.Print("> ")
@@ -135,6 +137,14 @@ func (s *CLIService) ViewTaskInteractive(ctx context.Context, id int) {
 		}
 
 		if goToNextIteration := s.checkAddQuestionCommand(ctx, line, schema.ContainerTypeTask, id); goToNextIteration {
+			continue
+		}
+
+		if goToNextIteration := s.checkAddDefinitionCommand(ctx, line, schema.ContainerTypeTask, id, scanner); goToNextIteration {
+			continue
+		}
+
+		if wasIt := s.checkSelectDefinitionCommand(ctx, line, definitions); wasIt {
 			continue
 		}
 
@@ -866,8 +876,10 @@ func (s *CLIService) ViewProblemInteractive(ctx context.Context, id int) {
 		problem, _ := s.client.Problem.Get(ctx, currentID)
 		subtasks, _ := s.containerService.GetOpenSubtasks(ctx, schema.ContainerTypeProblem, currentID)
 		problems, _ := s.containerService.GetOpenProblems(ctx, schema.ContainerTypeProblem, currentID)
+		definitions, _ := s.containerService.GetOpenDefinitions(ctx, schema.ContainerTypeProblem, currentID)
 
 		s.PrintProblemInfo(ctx, problem, subtasks, problems)
+		s.containerService.PrintDefinitions(definitions)
 
 		line := utils.GetUserInput(scanner)
 		if line == "" {
@@ -879,6 +891,14 @@ func (s *CLIService) ViewProblemInteractive(ctx context.Context, id int) {
 		}
 
 		if goToNextIteration := s.checkAddProblemCommand(ctx, line, schema.ContainerTypeProblem, id); goToNextIteration {
+			continue
+		}
+
+		if goToNextIteration := s.checkAddDefinitionCommand(ctx, line, schema.ContainerTypeProblem, id, scanner); goToNextIteration {
+			continue
+		}
+
+		if wasIt := s.checkSelectDefinitionCommand(ctx, line, definitions); wasIt {
 			continue
 		}
 
@@ -977,8 +997,10 @@ func (s *CLIService) ViewQuestionInteractive(ctx context.Context, id int) {
 		subtasks, _ := s.containerService.GetOpenSubtasks(ctx, schema.ContainerTypeQuestion, currentID)
 		problems, _ := s.containerService.GetOpenProblems(ctx, schema.ContainerTypeQuestion, currentID)
 		questions, _ := s.containerService.GetOpenQuestions(ctx, schema.ContainerTypeQuestion, currentID)
+		definitions, _ := s.containerService.GetOpenDefinitions(ctx, schema.ContainerTypeQuestion, currentID)
 
 		s.PrintQuestionInfo(ctx, question, subtasks, problems, questions)
+		s.containerService.PrintDefinitions(definitions)
 
 		line := utils.GetUserInput(scanner)
 		if line == "" {
@@ -994,6 +1016,14 @@ func (s *CLIService) ViewQuestionInteractive(ctx context.Context, id int) {
 		}
 
 		if goToNextIteration := s.checkAddQuestionCommand(ctx, line, schema.ContainerTypeQuestion, id); goToNextIteration {
+			continue
+		}
+
+		if goToNextIteration := s.checkAddDefinitionCommand(ctx, line, schema.ContainerTypeQuestion, id, scanner); goToNextIteration {
+			continue
+		}
+
+		if wasIt := s.checkSelectDefinitionCommand(ctx, line, definitions); wasIt {
 			continue
 		}
 
@@ -1097,9 +1127,11 @@ func (s *CLIService) ViewStoryInteractive(ctx context.Context, id int) {
 		questions, _ := s.containerService.GetOpenQuestions(ctx, schema.ContainerTypeStory, currentID)
 		stories, _ := s.containerService.GetOpenStories(ctx, schema.ContainerTypeStory, currentID)
 		epics, _ := s.containerService.GetOpenEpics(ctx, schema.ContainerTypeStory, currentID)
+		definitions, _ := s.containerService.GetOpenDefinitions(ctx, schema.ContainerTypeStory, currentID)
 		aliases, _ := s.aliasesService.GetAliasesByTaskContainer(ctx, schema.ContainerTypeStory, currentID)
 
 		s.PrintStoryInfo(ctx, story, subtasks, problems, questions, stories, epics, aliases)
+		s.containerService.PrintDefinitions(definitions)
 
 		line := utils.GetUserInput(scanner)
 		if line == "" {
@@ -1120,6 +1152,14 @@ func (s *CLIService) ViewStoryInteractive(ctx context.Context, id int) {
 			continue
 		}
 		if goToNextIteration := s.checkAddEpicCommand(ctx, line, schema.ContainerTypeStory, id); goToNextIteration {
+			continue
+		}
+
+		if goToNextIteration := s.checkAddDefinitionCommand(ctx, line, schema.ContainerTypeStory, id, scanner); goToNextIteration {
+			continue
+		}
+
+		if wasIt := s.checkSelectDefinitionCommand(ctx, line, definitions); wasIt {
 			continue
 		}
 
@@ -1261,9 +1301,11 @@ func (s *CLIService) ViewEpicInteractive(ctx context.Context, id int) {
 		questions, _ := s.containerService.GetOpenQuestions(ctx, schema.ContainerTypeEpic, currentID)
 		stories, _ := s.containerService.GetOpenStories(ctx, schema.ContainerTypeEpic, currentID)
 		epics, _ := s.containerService.GetOpenEpics(ctx, schema.ContainerTypeEpic, currentID)
+		definitions, _ := s.containerService.GetOpenDefinitions(ctx, schema.ContainerTypeEpic, currentID)
 		aliases, _ := s.aliasesService.GetAliasesByTaskContainer(ctx, schema.ContainerTypeEpic, currentID)
 
 		s.PrintEpicInfo(ctx, epic, subtasks, problems, questions, stories, epics, aliases)
+		s.containerService.PrintDefinitions(definitions)
 
 		line := utils.GetUserInput(scanner)
 		if line == "" {
@@ -1287,6 +1329,14 @@ func (s *CLIService) ViewEpicInteractive(ctx context.Context, id int) {
 		}
 
 		if goToNextIteration := s.checkAddEpicCommand(ctx, line, schema.ContainerTypeEpic, id); goToNextIteration {
+			continue
+		}
+
+		if goToNextIteration := s.checkAddDefinitionCommand(ctx, line, schema.ContainerTypeEpic, id, scanner); goToNextIteration {
+			continue
+		}
+
+		if wasIt := s.checkSelectDefinitionCommand(ctx, line, definitions); wasIt {
 			continue
 		}
 
@@ -1387,6 +1437,8 @@ func (s *CLIService) ViewContainerInteractive(ctx context.Context, containerType
 		s.ViewEpicInteractive(ctx, ID)
 	case schema.ContainerTypeKnowledgeNode:
 		s.ViewKnowledgeNodeInteractive(ctx, ID)
+	case schema.ContainerTypeDefinition:
+		s.ViewDefinitionInteractive(ctx, ID)
 	}
 }
 
@@ -1449,6 +1501,7 @@ func (s *CLIService) ViewKnowledgeNodeInteractive(ctx context.Context, id int) {
 		stories, _ := s.containerService.GetOpenStories(ctx, schema.ContainerTypeKnowledgeNode, currentID)
 		epics, _ := s.containerService.GetOpenEpics(ctx, schema.ContainerTypeKnowledgeNode, currentID)
 		knowledgeNodes, _ := s.containerService.GetOpenKnowledgeNodes(ctx, schema.ContainerTypeKnowledgeNode, currentID)
+		definitions, _ := s.containerService.GetOpenDefinitions(ctx, schema.ContainerTypeKnowledgeNode, currentID)
 		filesDir := s.containerService.GetFilesFolder(ctx, schema.ContainerTypeKnowledgeNode, currentID)
 		files, _ := getDirectoryEntries(filesDir)
 		if err != nil {
@@ -1457,6 +1510,7 @@ func (s *CLIService) ViewKnowledgeNodeInteractive(ctx context.Context, id int) {
 		}
 		aliases, _ := s.aliasesService.GetAliasesByTaskContainer(ctx, schema.ContainerTypeKnowledgeNode, currentID)
 		s.printKnowledgeNodeInfo(ctx, knowledgeNode, subtasks, problems, questions, stories, epics, knowledgeNodes, files, aliases)
+		s.containerService.PrintDefinitions(definitions)
 
 		line := utils.GetUserInput(scanner)
 		if line == "" {
@@ -1478,6 +1532,12 @@ func (s *CLIService) ViewKnowledgeNodeInteractive(ctx context.Context, id int) {
 			continue
 		}
 		if goToNextIteration := s.checkAddKnowledgeNodeCommand(ctx, line, schema.ContainerTypeKnowledgeNode, id); goToNextIteration {
+			continue
+		}
+		if goToNextIteration := s.checkAddDefinitionCommand(ctx, line, schema.ContainerTypeKnowledgeNode, id, scanner); goToNextIteration {
+			continue
+		}
+		if wasIt := s.checkSelectDefinitionCommand(ctx, line, definitions); wasIt {
 			continue
 		}
 		// Prefer child knowledge-node selection (kn / n / bare number) over task index.
@@ -1614,6 +1674,207 @@ func (s *CLIService) ViewFileInteractive(ctx context.Context, filePath string) {
 		}
 	}
 
+}
+
+func (s *CLIService) checkAddDefinitionCommand(ctx context.Context, line string, containerType schema.ContainerType, id int, scanner *bufio.Scanner) bool {
+	if !strings.HasPrefix(line, "d+ ") {
+		return false
+	}
+	name := strings.TrimSpace(line[3:])
+	if name == "" {
+		fmt.Println("Error: Name required. Usage: d+ <name>")
+		utils.WaitForUserInput()
+		return true
+	}
+	fmt.Print("Enter definition value> ")
+	value := ""
+	if scanner.Scan() {
+		value = strings.TrimSpace(scanner.Text())
+	}
+	if err := s.containerService.AddSubDefinition(ctx, containerType, id, name, value); err != nil {
+		fmt.Printf("Error adding definition: %v\n", err)
+		utils.WaitForUserInput()
+	}
+	return true
+}
+
+func (s *CLIService) checkSelectDefinitionCommand(ctx context.Context, line string, definitions []*ent.Definition) bool {
+	var indexPart string
+	switch {
+	case strings.HasPrefix(line, "def "):
+		indexPart = strings.TrimSpace(line[4:])
+	case strings.HasPrefix(line, "d "):
+		indexPart = strings.TrimSpace(line[2:])
+	default:
+		return false
+	}
+
+	index, err := strconv.Atoi(indexPart)
+	if err != nil {
+		return false
+	}
+	if index < 1 || index > len(definitions) {
+		utils.PrintAndWait(fmt.Sprintf("Invalid index. Please enter a number between 1 and %d.\n", len(definitions)))
+		return true
+	}
+	s.ViewDefinitionInteractive(ctx, definitions[index-1].ID)
+	return true
+}
+
+func (s *CLIService) ViewDefinitionInteractive(ctx context.Context, id int) {
+	scanner := bufio.NewScanner(os.Stdin)
+	currentID := id
+
+	for {
+		utils.ClearScreen()
+		definition, err := s.client.Definition.Get(ctx, currentID)
+		if err != nil {
+			if ent.IsNotFound(err) {
+				fmt.Printf("Definition %d not found.\n", currentID)
+			} else {
+				fmt.Printf("Error getting definition: %v\n", err)
+			}
+			return
+		}
+
+		subtasks, _ := s.containerService.GetOpenSubtasks(ctx, schema.ContainerTypeDefinition, currentID)
+		problems, _ := s.containerService.GetOpenProblems(ctx, schema.ContainerTypeDefinition, currentID)
+		questions, _ := s.containerService.GetOpenQuestions(ctx, schema.ContainerTypeDefinition, currentID)
+		stories, _ := s.containerService.GetOpenStories(ctx, schema.ContainerTypeDefinition, currentID)
+		epics, _ := s.containerService.GetOpenEpics(ctx, schema.ContainerTypeDefinition, currentID)
+		knowledgeNodes, _ := s.containerService.GetOpenKnowledgeNodes(ctx, schema.ContainerTypeDefinition, currentID)
+		definitions, _ := s.containerService.GetOpenDefinitions(ctx, schema.ContainerTypeDefinition, currentID)
+		filesDir := s.containerService.GetFilesFolder(ctx, schema.ContainerTypeDefinition, currentID)
+		files, _ := getDirectoryEntries(filesDir)
+		aliases, _ := s.aliasesService.GetAliasesByTaskContainer(ctx, schema.ContainerTypeDefinition, currentID)
+
+		s.printDefinitionInfo(ctx, definition, subtasks, problems, questions, stories, epics, knowledgeNodes, definitions, files, aliases)
+
+		line := utils.GetUserInput(scanner)
+		if line == "" {
+			continue
+		}
+
+		if goToNextIteration := s.checkAddTaskCommand(ctx, line, schema.ContainerTypeDefinition, currentID); goToNextIteration {
+			continue
+		}
+		if goToNextIteration := s.checkAddProblemCommand(ctx, line, schema.ContainerTypeDefinition, currentID); goToNextIteration {
+			continue
+		}
+		if goToNextIteration := s.checkAddQuestionCommand(ctx, line, schema.ContainerTypeDefinition, currentID); goToNextIteration {
+			continue
+		}
+		if goToNextIteration := s.checkAddStoryCommand(ctx, line, schema.ContainerTypeDefinition, currentID); goToNextIteration {
+			continue
+		}
+		if goToNextIteration := s.checkAddEpicCommand(ctx, line, schema.ContainerTypeDefinition, currentID); goToNextIteration {
+			continue
+		}
+		if goToNextIteration := s.checkAddKnowledgeNodeCommand(ctx, line, schema.ContainerTypeDefinition, currentID); goToNextIteration {
+			continue
+		}
+		if goToNextIteration := s.checkAddDefinitionCommand(ctx, line, schema.ContainerTypeDefinition, currentID, scanner); goToNextIteration {
+			continue
+		}
+		if wasIt := s.checkSelectDefinitionCommand(ctx, line, definitions); wasIt {
+			continue
+		}
+		if wasIt := s.checkSelectTaskCommand(ctx, line, subtasks); wasIt {
+			continue
+		}
+		if wasIt := s.checkSelectProblemCommand(ctx, line, problems); wasIt {
+			continue
+		}
+		if wasIt := s.checkSelectQuestionCommand(ctx, line, questions); wasIt {
+			continue
+		}
+		if wasIt := s.checkSelectStoryCommand(ctx, line, stories); wasIt {
+			continue
+		}
+		if wasIt := s.checkSelectEpicCommand(ctx, line, epics); wasIt {
+			continue
+		}
+		if wasIt := s.checkSelectKnowledgeNodeCommand(ctx, line, knowledgeNodes); wasIt {
+			continue
+		}
+		if wasIt := s.checkOpenDirCommand(ctx, line, schema.ContainerTypeDefinition, currentID); wasIt {
+			continue
+		}
+		if wasIt := s.checkAddMindMapTemplateCommand(ctx, line, schema.ContainerTypeDefinition, currentID); wasIt {
+			continue
+		}
+		if wasIt := s.checkSelectFileCommand(ctx, line, filesDir, files); wasIt {
+			continue
+		}
+		if wasIt := s.checkAppendAliasToContainerCommand(ctx, line, schema.ContainerTypeDefinition, currentID); wasIt {
+			continue
+		}
+		if wasIt := s.checkRemoveAliasFromContainerCommand(ctx, line, schema.ContainerTypeDefinition, currentID); wasIt {
+			continue
+		}
+		if line == "clip" {
+			fmt.Println(definition.Value)
+			continue
+		}
+		if line == "u" {
+			_ = s.NavigateToParent(ctx, schema.ContainerTypeDefinition, currentID)
+			continue
+		}
+
+		lineLower := strings.ToLower(line)
+		switch lineLower {
+		case "q", "quit", "exit", "x":
+			os.Exit(0)
+			return
+		case "r", "refresh":
+			continue
+		default:
+			fmt.Printf("Unknown command: %s. Type 'q' to quit, 'd+ <name>' to add definition, 'def <n>' to open definition, 'clip' to copy value.\n", line)
+			utils.WaitForUserInput()
+		}
+	}
+}
+
+func (s *CLIService) printDefinitionInfo(
+	ctx context.Context,
+	def *ent.Definition,
+	subtasks []*ent.Task,
+	problems []*ent.Problem,
+	questions []*ent.Question,
+	stories []*ent.Story,
+	epics []*ent.Epic,
+	knowledgeNodes []*ent.KnowledgeNode,
+	definitions []*ent.Definition,
+	files []os.DirEntry,
+	aliases []*models.AliasModel,
+) {
+	s.containerService.PrintParentsPath(ctx, schema.ContainerTypeDefinition, def.ID)
+
+	fmt.Println(strings.Repeat("=", 80))
+	color.Cyan("\tDefinition ID: %d\n", def.ID)
+	fmt.Printf("\tName: %s\n", def.Name)
+	color.Yellow("\n\t%s\n", def.Value)
+	if def.Notes != "" {
+		fmt.Printf("Notes: %s\n", def.Notes)
+	}
+	if len(def.Tags) > 0 {
+		fmt.Printf("Tags: %s\n", strings.Join(def.Tags, ", "))
+	}
+	filesDir := s.containerService.GetFilesFolder(ctx, schema.ContainerTypeDefinition, def.ID)
+	s.aliasesService.PrintAliases(aliases)
+	fmt.Println(strings.Repeat("=", 80))
+
+	s.containerService.PrintSubtasks(subtasks)
+	s.containerService.PrintProblems(problems)
+	s.containerService.PrintQuestions(questions)
+	s.containerService.PrintStories(stories)
+	s.containerService.PrintEpics(epics)
+	s.containerService.PrintKnowledgeNodes(knowledgeNodes)
+	s.containerService.PrintDefinitions(definitions)
+	if filesDir != nil {
+		s.printDirectoryContents(*filesDir)
+	}
+	fmt.Println()
 }
 
 func (s *CLIService) NavigateToParent(ctx context.Context, containerType schema.ContainerType, ID int) error {

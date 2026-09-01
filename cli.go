@@ -41,6 +41,7 @@ func runCLI(application *app.App) {
 	fs := flag.NewFlagSet("cli", flag.ContinueOnError)
 	taskID := fs.Int("task", 0, "View task by ID interactively")
 	knowledgeNodeID := fs.Int("knowledge-node", 0, "View knowledge node by ID interactively")
+	definitionID := fs.Int("definition-interactive", 0, "View definition by ID interactively")
 	epicInteractiveID := fs.Int("epic-interactive", 0, "View epic by ID interactively")
 	tempFlag := fs.Bool("temp", false, "Run temporary method")
 	alias := fs.String("alias", "", "Open item interactive by alias")
@@ -77,6 +78,12 @@ func runCLI(application *app.App) {
 	// If --knowledge-node flag is provided, enter interactive knowledge node view
 	if *knowledgeNodeID > 0 {
 		application.CLIService.ViewKnowledgeNodeInteractive(ctx, *knowledgeNodeID)
+		return
+	}
+
+	// If --definition-interactive flag is provided, enter interactive definition view
+	if *definitionID > 0 {
+		application.CLIService.ViewDefinitionInteractive(ctx, *definitionID)
 		return
 	}
 

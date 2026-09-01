@@ -12,6 +12,7 @@ var CapitalisedContainerTypes = map[schema.ContainerType]string{
 	schema.ContainerTypeQuestion:      "Question",
 	schema.ContainerTypeKnowledgeBit:  "KnowledgeBit",
 	schema.ContainerTypeKnowledgeNode: "KnowledgeNode",
+	schema.ContainerTypeDefinition:    "Definition",
 	schema.ContainerTypeLongTask:      "LongTask",
 	schema.ContainerTypeDirection:     "Direction",
 }

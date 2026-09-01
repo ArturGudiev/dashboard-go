@@ -37,6 +37,8 @@ type App struct {
 	EpicsService             *services.EpicsService
 	KnowledgeNodesRepository *repositories.KnowledgeNodesRepository
 	KnowledgeNodesService    *services.KnowledgeNodesService
+	DefinitionsRepository    *repositories.DefinitionsRepository
+	DefinitionsService       *services.DefinitionsService
 	AliasesRepository        *repositories.AliasesRepository
 	AliasesService           *services.AliasesService
 	ChildContainerRepository *services.ChildContainerRepository

@@ -7,6 +7,7 @@ import (
 	"arturgudiev/dashboard/ent/containercheck"
 	"arturgudiev/dashboard/ent/containerchild"
 	"arturgudiev/dashboard/ent/containervariables"
+	"arturgudiev/dashboard/ent/definition"
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
 	"arturgudiev/dashboard/ent/epic"
@@ -110,6 +111,28 @@ func init() {
 	containervariablesDescID := containervariablesFields[0].Descriptor()
 	// containervariables.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	containervariables.IDValidator = containervariablesDescID.Validators[0].(func(int) error)
+	definitionFields := schema.Definition{}.Fields()
+	_ = definitionFields
+	// definitionDescName is the schema descriptor for name field.
+	definitionDescName := definitionFields[1].Descriptor()
+	// definition.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	definition.NameValidator = definitionDescName.Validators[0].(func(string) error)
+	// definitionDescValue is the schema descriptor for value field.
+	definitionDescValue := definitionFields[2].Descriptor()
+	// definition.DefaultValue holds the default value on creation for the value field.
+	definition.DefaultValue = definitionDescValue.Default.(string)
+	// definitionDescTags is the schema descriptor for tags field.
+	definitionDescTags := definitionFields[3].Descriptor()
+	// definition.DefaultTags holds the default value on creation for the tags field.
+	definition.DefaultTags = definitionDescTags.Default.([]string)
+	// definitionDescNotes is the schema descriptor for notes field.
+	definitionDescNotes := definitionFields[4].Descriptor()
+	// definition.DefaultNotes holds the default value on creation for the notes field.
+	definition.DefaultNotes = definitionDescNotes.Default.(string)
+	// definitionDescID is the schema descriptor for id field.
+	definitionDescID := definitionFields[0].Descriptor()
+	// definition.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	definition.IDValidator = definitionDescID.Validators[0].(func(int) error)
 	directionFields := schema.Direction{}.Fields()
 	_ = directionFields
 	// directionDescDescription is the schema descriptor for description field.
