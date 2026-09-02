@@ -43,19 +43,12 @@ func main() {
 	// Load .env file (ignore error if file doesn't exist)
 	_ = godotenv.Load()
 
-	// Initialize app with all dependencies
-	application, err := app.NewApp()
-	if err != nil {
-		log.Fatalf("Failed to initialize app: %v", err)
-	}
-	defer application.Close()
-
 	// Check command-line arguments
 	if len(os.Args) > 1 {
 		command := os.Args[1]
 		switch command {
 		case "cli", "interactive":
-			runCLI(application)
+			runCLI()
 			return
 		case "import":
 			// Import tasks/epics/stories/knowledge-nodes/aliases from JSON file
@@ -106,6 +99,12 @@ func main() {
 			return
 		}
 	}
+
+	application, err := app.NewApp()
+	if err != nil {
+		log.Fatalf("Failed to initialize app: %v", err)
+	}
+	defer application.Close()
 
 	// Swagger UI uses docs.SwaggerInfo.Host for "Try it out" requests.
 	// Default empty host = same origin as the Swagger page (works with any published port).

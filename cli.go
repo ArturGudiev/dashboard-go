@@ -4,6 +4,7 @@ import (
 	"arturgudiev/dashboard/app"
 	"arturgudiev/dashboard/ent"
 	"arturgudiev/dashboard/ent/task"
+	"arturgudiev/dashboard/internal/remotetunnel"
 
 	"arturgudiev/dashboard/utils"
 	"bufio"
@@ -16,29 +17,11 @@ import (
 	"strings"
 )
 
-func runCLI(application *app.App) {
+func runCLI() {
 	args := os.Args[1:]
 
-	// Check if first arg is "epics" or second arg (after "cli") is "epics"
-	if len(args) > 0 && args[0] == "epics" {
-		ctx := context.Background()
-		application.CLIService.ViewEpicsInteractive(ctx)
-		return
-	}
-	// if len(args) == 2 && args[0] == "knowledge-node" {
-	// 	if id, err := strconv.Atoi(args[1]); err == nil {
-	// 		ctx := context.Background()
-	// 		application.CLIService.ViewKnowledgeNodeInteractive(ctx, id)
-	// 		return
-	// 	}
-	// }
-	if len(args) > 1 && (args[0] == "cli" || args[0] == "interactive") && args[1] == "epics" {
-		ctx := context.Background()
-		application.CLIService.ViewEpicsInteractive(ctx)
-		return
-	}
-
 	fs := flag.NewFlagSet("cli", flag.ContinueOnError)
+	remote := fs.String("remote", "", "SSH URL for remote DB tunnel (e.g. ssh://user@host)")
 	taskID := fs.Int("task", 0, "View task by ID interactively")
 	knowledgeNodeID := fs.Int("knowledge-node", 0, "View knowledge node by ID interactively")
 	definitionID := fs.Int("definition-interactive", 0, "View definition by ID interactively")
@@ -57,7 +40,26 @@ func runCLI(application *app.App) {
 		log.Fatalf("Error parsing flags: %v", err)
 	}
 
+	if *remote != "" {
+		stopTunnel, err := remotetunnel.StartPostgresTunnel(*remote)
+		if err != nil {
+			log.Fatalf("Failed to start remote DB tunnel: %v", err)
+		}
+		defer stopTunnel()
+	}
+
+	application, err := app.NewApp()
+	if err != nil {
+		log.Fatalf("Failed to initialize app: %v", err)
+	}
+	defer application.Close()
+
 	ctx := context.Background()
+
+	if len(fs.Args()) > 0 && fs.Args()[0] == "epics" {
+		application.CLIService.ViewEpicsInteractive(ctx)
+		return
+	}
 
 	// If --temp flag is provided, run temporary method
 	if *tempFlag {
