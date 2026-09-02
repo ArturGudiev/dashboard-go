@@ -1677,10 +1677,18 @@ func (s *CLIService) ViewFileInteractive(ctx context.Context, filePath string) {
 }
 
 func (s *CLIService) checkAddDefinitionCommand(ctx context.Context, line string, containerType schema.ContainerType, id int, scanner *bufio.Scanner) bool {
-	if !strings.HasPrefix(line, "d+ ") {
+	var name string
+	switch {
+	case line == "d+":
+		fmt.Print("Enter definition name> ")
+		if scanner.Scan() {
+			name = strings.TrimSpace(scanner.Text())
+		}
+	case strings.HasPrefix(line, "d+ "):
+		name = strings.TrimSpace(line[3:])
+	default:
 		return false
 	}
-	name := strings.TrimSpace(line[3:])
 	if name == "" {
 		fmt.Println("Error: Name required. Usage: d+ <name>")
 		utils.WaitForUserInput()
