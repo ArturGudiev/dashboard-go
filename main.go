@@ -57,6 +57,34 @@ func main() {
 		case "cli", "interactive":
 			runCLI(application)
 			return
+		case "export":
+			exportType := "definitions"
+			jsonPath := ""
+			if len(os.Args) > 2 {
+				exportType = os.Args[2]
+			}
+			if len(os.Args) > 3 {
+				jsonPath = os.Args[3]
+			}
+			var err error
+			switch exportType {
+			case "definitions":
+				err = exportDefinitions(jsonPath)
+			case "definition-aliases":
+				err = exportDefinitionAliases(jsonPath)
+			default:
+				log.Fatalf("Unknown export type: %s. Use 'definitions' or 'definition-aliases'", exportType)
+			}
+			if err != nil {
+				log.Fatalf("Export failed: %v", err)
+			}
+			return
+		case "sync-sequences":
+			tables := os.Args[2:]
+			if err := syncSequencesCLI(tables...); err != nil {
+				log.Fatalf("Sync sequences failed: %v", err)
+			}
+			return
 		case "import":
 			// Import tasks/epics/stories/knowledge-nodes/aliases from JSON file
 			importType := "tasks"

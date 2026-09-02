@@ -246,6 +246,8 @@ func importTasks(jsonPath string) error {
 	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
 		relationshipsCreated, relationshipsSkipped)
 
+	syncSequenceAfterImport("tasks")
+
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
 	fmt.Printf("  Tasks inserted: %d\n", inserted)
@@ -524,6 +526,8 @@ func importEpics(jsonPath string) error {
 
 	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
 		relationshipsCreated, relationshipsSkipped)
+
+	syncSequenceAfterImport("epics")
 
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
@@ -914,6 +918,8 @@ func importStories(jsonPath string) error {
 	log.Printf("Step 3 complete: Created %d parent relationships, skipped %d existing parent relationships",
 		parentRelationshipsCreated, parentRelationshipsSkipped)
 
+	syncSequenceAfterImport("stories")
+
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
 	fmt.Printf("  Stories inserted: %d\n", inserted)
@@ -1168,6 +1174,8 @@ func importKnowledgeNodes(jsonPath string) error {
 	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
 		relationshipsCreated, relationshipsSkipped)
 
+	syncSequenceAfterImport("knowledge_nodes")
+
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
 	fmt.Printf("  Knowledge nodes inserted: %d\n", inserted)
@@ -1420,6 +1428,8 @@ func importDefinitions(jsonPath string) error {
 
 	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
 		relationshipsCreated, relationshipsSkipped)
+
+	syncSequenceAfterImport("definitions")
 
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
