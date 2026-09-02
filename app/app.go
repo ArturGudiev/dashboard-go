@@ -39,6 +39,8 @@ type App struct {
 	KnowledgeNodesService    *services.KnowledgeNodesService
 	DefinitionsRepository    *repositories.DefinitionsRepository
 	DefinitionsService       *services.DefinitionsService
+	KnowledgeBitsRepository  *repositories.KnowledgeBitsRepository
+	KnowledgeBitsService     *services.KnowledgeBitsService
 	AliasesRepository        *repositories.AliasesRepository
 	AliasesService           *services.AliasesService
 	ChildContainerRepository *services.ChildContainerRepository

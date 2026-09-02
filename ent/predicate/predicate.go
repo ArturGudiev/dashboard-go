@@ -30,6 +30,9 @@ type DirectionSubmission func(*sql.Selector)
 // Epic is the predicate function for epic builders.
 type Epic func(*sql.Selector)
 
+// KnowledgeBit is the predicate function for knowledgebit builders.
+type KnowledgeBit func(*sql.Selector)
+
 // KnowledgeNode is the predicate function for knowledgenode builders.
 type KnowledgeNode func(*sql.Selector)
 

@@ -18,6 +18,7 @@ var importSequenceTables = []string{
 	"stories",
 	"knowledge_nodes",
 	"definitions",
+	"knowledge_bits",
 }
 
 func postgresDBURL() string {

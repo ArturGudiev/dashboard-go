@@ -44,10 +44,11 @@ func (s *DefinitionsService) GetDefinitionFull(ctx context.Context, ID int) (*mo
 	epics, errEpics := s.containerService.GetOpenEpicsIDs(ctx, schema.ContainerTypeDefinition, ID)
 	knowledgeNodes, errKnowledgeNodes := s.containerService.GetChildKnowledgeNodesIDs(ctx, schema.ContainerTypeDefinition, ID)
 	definitions, errDefinitions := s.containerService.GetChildDefinitionsIDs(ctx, schema.ContainerTypeDefinition, ID)
+	knowledgeBits, errKnowledgeBits := s.containerService.GetChildKnowledgeBitsIDs(ctx, schema.ContainerTypeDefinition, ID)
 	parentContainers, errParentContainers := s.childContainerRepository.GetParentContainers(ctx, schema.ContainerTypeDefinition, ID)
 
 	if errSubtasks != nil || errParentContainers != nil || errSubproblems != nil || errSubquestions != nil ||
-		errStories != nil || errEpics != nil || errKnowledgeNodes != nil || errDefinitions != nil {
+		errStories != nil || errEpics != nil || errKnowledgeNodes != nil || errDefinitions != nil || errKnowledgeBits != nil {
 		return nil, errors.New("definition not found")
 	}
 
@@ -64,7 +65,7 @@ func (s *DefinitionsService) GetDefinitionFull(ctx context.Context, ID int) (*mo
 		Epics:            epics,
 		Actions:          []int{},
 		Definitions:      definitions,
-		KnowledgeBits:    []int{},
+		KnowledgeBits:    knowledgeBits,
 		ParentContainers: parentContainers,
 		KnowledgeNodes:   knowledgeNodes,
 	}, nil

@@ -467,6 +467,35 @@ func (s *ContainerService) GetChildDefinitionsIDs(ctx context.Context, container
 	return definitions, nil
 }
 
+func (s *ContainerService) GetChildKnowledgeBitsIDs(ctx context.Context, containerType schema.ContainerType, ID int) ([]int, error) {
+	knowledgeBits := []int{}
+	childRelations, err := s.childContainerRepository.GetChildContainers(ctx, containerType, ID, schema.ContainerTypeKnowledgeBit)
+
+	if err == nil && len(childRelations) > 0 {
+		for _, relation := range childRelations {
+			knowledgeBits = append(knowledgeBits, relation.ChildID)
+		}
+	}
+	return knowledgeBits, nil
+}
+
+func (s *ContainerService) GetOpenKnowledgeBits(ctx context.Context, containerType schema.ContainerType, ID int) ([]*ent.KnowledgeBit, error) {
+	knowledgeBits := []*ent.KnowledgeBit{}
+	childRelations, err := s.childContainerRepository.GetChildContainers(ctx, containerType, ID, schema.ContainerTypeKnowledgeBit)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, relation := range childRelations {
+		childKnowledgeBit, err := s.client.KnowledgeBit.Get(ctx, relation.ChildID)
+		if err != nil {
+			continue
+		}
+		knowledgeBits = append(knowledgeBits, childKnowledgeBit)
+	}
+	return knowledgeBits, nil
+}
+
 func (s *ContainerService) GetOpenDefinitions(ctx context.Context, containerType schema.ContainerType, ID int) ([]*ent.Definition, error) {
 	definitions := []*ent.Definition{}
 	childRelations, err := s.childContainerRepository.GetChildContainers(ctx, containerType, ID, schema.ContainerTypeDefinition)
@@ -573,6 +602,13 @@ func (s *ContainerService) GetDescription(ctx context.Context, containerType sch
 			return nil, err
 		}
 		result := fmt.Sprintf("%s-%d %s", capitalContainerType, ID, definition.Name)
+		return &result, nil
+	case schema.ContainerTypeKnowledgeBit:
+		knowledgeBit, err := s.client.KnowledgeBit.Get(ctx, ID)
+		if err != nil {
+			return nil, err
+		}
+		result := fmt.Sprintf("%s-%d %s", capitalContainerType, ID, knowledgeBit.Name)
 		return &result, nil
 	case schema.ContainerTypeLongTask:
 		longTask, err := s.client.LongTask.Get(ctx, ID)

@@ -11,6 +11,7 @@ import (
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
 	"arturgudiev/dashboard/ent/epic"
+	"arturgudiev/dashboard/ent/knowledgebit"
 	"arturgudiev/dashboard/ent/knowledgenode"
 	"arturgudiev/dashboard/ent/logmessage"
 	"arturgudiev/dashboard/ent/longtask"
@@ -187,6 +188,32 @@ func init() {
 	epicDescID := epicFields[0].Descriptor()
 	// epic.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	epic.IDValidator = epicDescID.Validators[0].(func(int) error)
+	knowledgebitFields := schema.KnowledgeBit{}.Fields()
+	_ = knowledgebitFields
+	// knowledgebitDescName is the schema descriptor for name field.
+	knowledgebitDescName := knowledgebitFields[1].Descriptor()
+	// knowledgebit.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	knowledgebit.NameValidator = knowledgebitDescName.Validators[0].(func(string) error)
+	// knowledgebitDescValue is the schema descriptor for value field.
+	knowledgebitDescValue := knowledgebitFields[2].Descriptor()
+	// knowledgebit.DefaultValue holds the default value on creation for the value field.
+	knowledgebit.DefaultValue = knowledgebitDescValue.Default.(string)
+	// knowledgebitDescTags is the schema descriptor for tags field.
+	knowledgebitDescTags := knowledgebitFields[3].Descriptor()
+	// knowledgebit.DefaultTags holds the default value on creation for the tags field.
+	knowledgebit.DefaultTags = knowledgebitDescTags.Default.([]string)
+	// knowledgebitDescNotes is the schema descriptor for notes field.
+	knowledgebitDescNotes := knowledgebitFields[4].Descriptor()
+	// knowledgebit.DefaultNotes holds the default value on creation for the notes field.
+	knowledgebit.DefaultNotes = knowledgebitDescNotes.Default.(string)
+	// knowledgebitDescExtension is the schema descriptor for extension field.
+	knowledgebitDescExtension := knowledgebitFields[5].Descriptor()
+	// knowledgebit.DefaultExtension holds the default value on creation for the extension field.
+	knowledgebit.DefaultExtension = knowledgebitDescExtension.Default.(string)
+	// knowledgebitDescID is the schema descriptor for id field.
+	knowledgebitDescID := knowledgebitFields[0].Descriptor()
+	// knowledgebit.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	knowledgebit.IDValidator = knowledgebitDescID.Validators[0].(func(int) error)
 	knowledgenodeFields := schema.KnowledgeNode{}.Fields()
 	_ = knowledgenodeFields
 	// knowledgenodeDescName is the schema descriptor for name field.

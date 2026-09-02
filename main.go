@@ -72,8 +72,10 @@ func main() {
 				err = exportDefinitions(jsonPath)
 			case "definition-aliases":
 				err = exportDefinitionAliases(jsonPath)
+			case "knowledge-bits", "knowledgebits":
+				err = exportKnowledgeBits(jsonPath)
 			default:
-				log.Fatalf("Unknown export type: %s. Use 'definitions' or 'definition-aliases'", exportType)
+				log.Fatalf("Unknown export type: %s. Use 'definitions', 'definition-aliases', or 'knowledge-bits'", exportType)
 			}
 			if err != nil {
 				log.Fatalf("Export failed: %v", err)
@@ -107,12 +109,14 @@ func main() {
 				err = importKnowledgeNodes(jsonPath)
 			case "definitions":
 				err = importDefinitions(jsonPath)
+			case "knowledge-bits", "knowledgebits":
+				err = importKnowledgeBits(jsonPath)
 			case "aliases":
 				err = importAliases(jsonPath)
 			case "aliases-files":
 				err = importFileAliases(jsonPath)
 			default:
-				log.Fatalf("Unknown import type: %s. Use 'tasks', 'epics', 'stories', 'knowledge-nodes', 'definitions', or 'aliases'", importType)
+				log.Fatalf("Unknown import type: %s. Use 'tasks', 'epics', 'stories', 'knowledge-nodes', 'definitions', 'knowledge-bits', or 'aliases'", importType)
 			}
 			if err != nil {
 				log.Fatalf("Import failed: %v", err)
@@ -285,6 +289,12 @@ func main() {
 	router.POST("/get-definitions", h.GetDefinitionsByIDs)
 	router.POST("/new-definition", h.NewDefinition)
 	router.PUT("/update-definition", h.UpdateDefinition)
+
+	router.GET("/knowledge-bit/:id", h.GetKnowledgeBitByID)
+	router.PATCH("/knowledge-bit/:id", h.PatchKnowledgeBitByID)
+	router.POST("/get-knowledge-bits", h.GetKnowledgeBitsByIDs)
+	router.POST("/new-knowledge-bit", h.NewKnowledgeBit)
+	router.PUT("/update-knowledge-bit", h.UpdateKnowledgeBit)
 
 	// Question routes
 	router.GET("/question/:id", h.GetQuestionByID)
