@@ -33,9 +33,10 @@ func (s *KnowledgeNodesService) GetKnowledgeNodeFull(ctx context.Context, ID int
 	epics, errEpics := s.containerService.GetOpenEpicsIDs(ctx, schema.ContainerTypeKnowledgeNode, ID)
 	knowledgeNodes, errKnowledgeNodes := s.containerService.GetChildKnowledgeNodesIDs(ctx, schema.ContainerTypeKnowledgeNode, ID)
 	definitions, errDefinitions := s.containerService.GetChildDefinitionsIDs(ctx, schema.ContainerTypeKnowledgeNode, ID)
+	knowledgeBits, errKnowledgeBits := s.containerService.GetChildKnowledgeBitsIDs(ctx, schema.ContainerTypeKnowledgeNode, ID)
 	parentContainers, errParentContainers := s.childContainerRepository.GetParentContainers(ctx, schema.ContainerTypeKnowledgeNode, ID)
 	if errSubtasks != nil || errParentContainers != nil || errSubproblems != nil || errKnowledgeNodes != nil ||
-		errQuestions != nil || errStories != nil || errEpics != nil || errDefinitions != nil {
+		errQuestions != nil || errStories != nil || errEpics != nil || errDefinitions != nil || errKnowledgeBits != nil {
 		return nil, errors.New("knowledgeNode not found")
 	}
 	KnowledgeNodeFull := &models.KnowledgeNodeFull{
@@ -50,7 +51,7 @@ func (s *KnowledgeNodesService) GetKnowledgeNodeFull(ctx context.Context, ID int
 		Epics:            epics,
 		Actions:          []int{},
 		Definitions:      definitions,
-		KnowledgeBits:    []int{},
+		KnowledgeBits:    knowledgeBits,
 		ParentContainers: parentContainers,
 		KnowledgeNodes:   knowledgeNodes,
 	}

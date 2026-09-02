@@ -183,6 +183,21 @@ var (
 		Columns:    EpicsColumns,
 		PrimaryKey: []*schema.Column{EpicsColumns[0]},
 	}
+	// KnowledgeBitsColumns holds the columns for the "knowledge_bits" table.
+	KnowledgeBitsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "value", Type: field.TypeString, Default: ""},
+		{Name: "tags", Type: field.TypeJSON},
+		{Name: "notes", Type: field.TypeString, Default: ""},
+		{Name: "extension", Type: field.TypeString, Default: ""},
+	}
+	// KnowledgeBitsTable holds the schema information for the "knowledge_bits" table.
+	KnowledgeBitsTable = &schema.Table{
+		Name:       "knowledge_bits",
+		Columns:    KnowledgeBitsColumns,
+		PrimaryKey: []*schema.Column{KnowledgeBitsColumns[0]},
+	}
 	// KnowledgeNodesColumns holds the columns for the "knowledge_nodes" table.
 	KnowledgeNodesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -556,6 +571,7 @@ var (
 		DirectionsTable,
 		DirectionSubmissionsTable,
 		EpicsTable,
+		KnowledgeBitsTable,
 		KnowledgeNodesTable,
 		LogMessagesTable,
 		LongTasksTable,

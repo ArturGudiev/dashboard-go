@@ -19,6 +19,7 @@ import (
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
 	"arturgudiev/dashboard/ent/epic"
+	"arturgudiev/dashboard/ent/knowledgebit"
 	"arturgudiev/dashboard/ent/knowledgenode"
 	"arturgudiev/dashboard/ent/logmessage"
 	"arturgudiev/dashboard/ent/longtask"
@@ -67,6 +68,8 @@ type Client struct {
 	DirectionSubmission *DirectionSubmissionClient
 	// Epic is the client for interacting with the Epic builders.
 	Epic *EpicClient
+	// KnowledgeBit is the client for interacting with the KnowledgeBit builders.
+	KnowledgeBit *KnowledgeBitClient
 	// KnowledgeNode is the client for interacting with the KnowledgeNode builders.
 	KnowledgeNode *KnowledgeNodeClient
 	// LogMessage is the client for interacting with the LogMessage builders.
@@ -126,6 +129,7 @@ func (c *Client) init() {
 	c.Direction = NewDirectionClient(c.config)
 	c.DirectionSubmission = NewDirectionSubmissionClient(c.config)
 	c.Epic = NewEpicClient(c.config)
+	c.KnowledgeBit = NewKnowledgeBitClient(c.config)
 	c.KnowledgeNode = NewKnowledgeNodeClient(c.config)
 	c.LogMessage = NewLogMessageClient(c.config)
 	c.LongTask = NewLongTaskClient(c.config)
@@ -246,6 +250,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Direction:                  NewDirectionClient(cfg),
 		DirectionSubmission:        NewDirectionSubmissionClient(cfg),
 		Epic:                       NewEpicClient(cfg),
+		KnowledgeBit:               NewKnowledgeBitClient(cfg),
 		KnowledgeNode:              NewKnowledgeNodeClient(cfg),
 		LogMessage:                 NewLogMessageClient(cfg),
 		LongTask:                   NewLongTaskClient(cfg),
@@ -293,6 +298,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Direction:                  NewDirectionClient(cfg),
 		DirectionSubmission:        NewDirectionSubmissionClient(cfg),
 		Epic:                       NewEpicClient(cfg),
+		KnowledgeBit:               NewKnowledgeBitClient(cfg),
 		KnowledgeNode:              NewKnowledgeNodeClient(cfg),
 		LogMessage:                 NewLogMessageClient(cfg),
 		LongTask:                   NewLongTaskClient(cfg),
@@ -343,8 +349,8 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Alias, c.ContainerCheck, c.ContainerChild, c.ContainerVariables, c.Definition,
-		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeNode, c.LogMessage,
-		c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
+		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeBit, c.KnowledgeNode,
+		c.LogMessage, c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
 		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
 		c.RepetitiveTaskExecution, c.Script, c.State, c.StateRequirement,
 		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
@@ -358,8 +364,8 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Alias, c.ContainerCheck, c.ContainerChild, c.ContainerVariables, c.Definition,
-		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeNode, c.LogMessage,
-		c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
+		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeBit, c.KnowledgeNode,
+		c.LogMessage, c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
 		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
 		c.RepetitiveTaskExecution, c.Script, c.State, c.StateRequirement,
 		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
@@ -387,6 +393,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.DirectionSubmission.mutate(ctx, m)
 	case *EpicMutation:
 		return c.Epic.mutate(ctx, m)
+	case *KnowledgeBitMutation:
+		return c.KnowledgeBit.mutate(ctx, m)
 	case *KnowledgeNodeMutation:
 		return c.KnowledgeNode.mutate(ctx, m)
 	case *LogMessageMutation:
@@ -1541,6 +1549,139 @@ func (c *EpicClient) mutate(ctx context.Context, m *EpicMutation) (Value, error)
 		return (&EpicDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Epic mutation op: %q", m.Op())
+	}
+}
+
+// KnowledgeBitClient is a client for the KnowledgeBit schema.
+type KnowledgeBitClient struct {
+	config
+}
+
+// NewKnowledgeBitClient returns a client for the KnowledgeBit from the given config.
+func NewKnowledgeBitClient(c config) *KnowledgeBitClient {
+	return &KnowledgeBitClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knowledgebit.Hooks(f(g(h())))`.
+func (c *KnowledgeBitClient) Use(hooks ...Hook) {
+	c.hooks.KnowledgeBit = append(c.hooks.KnowledgeBit, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knowledgebit.Intercept(f(g(h())))`.
+func (c *KnowledgeBitClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnowledgeBit = append(c.inters.KnowledgeBit, interceptors...)
+}
+
+// Create returns a builder for creating a KnowledgeBit entity.
+func (c *KnowledgeBitClient) Create() *KnowledgeBitCreate {
+	mutation := newKnowledgeBitMutation(c.config, OpCreate)
+	return &KnowledgeBitCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnowledgeBit entities.
+func (c *KnowledgeBitClient) CreateBulk(builders ...*KnowledgeBitCreate) *KnowledgeBitCreateBulk {
+	return &KnowledgeBitCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnowledgeBitClient) MapCreateBulk(slice any, setFunc func(*KnowledgeBitCreate, int)) *KnowledgeBitCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnowledgeBitCreateBulk{err: fmt.Errorf("calling to KnowledgeBitClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnowledgeBitCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnowledgeBitCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnowledgeBit.
+func (c *KnowledgeBitClient) Update() *KnowledgeBitUpdate {
+	mutation := newKnowledgeBitMutation(c.config, OpUpdate)
+	return &KnowledgeBitUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnowledgeBitClient) UpdateOne(_m *KnowledgeBit) *KnowledgeBitUpdateOne {
+	mutation := newKnowledgeBitMutation(c.config, OpUpdateOne, withKnowledgeBit(_m))
+	return &KnowledgeBitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnowledgeBitClient) UpdateOneID(id int) *KnowledgeBitUpdateOne {
+	mutation := newKnowledgeBitMutation(c.config, OpUpdateOne, withKnowledgeBitID(id))
+	return &KnowledgeBitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnowledgeBit.
+func (c *KnowledgeBitClient) Delete() *KnowledgeBitDelete {
+	mutation := newKnowledgeBitMutation(c.config, OpDelete)
+	return &KnowledgeBitDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnowledgeBitClient) DeleteOne(_m *KnowledgeBit) *KnowledgeBitDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnowledgeBitClient) DeleteOneID(id int) *KnowledgeBitDeleteOne {
+	builder := c.Delete().Where(knowledgebit.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnowledgeBitDeleteOne{builder}
+}
+
+// Query returns a query builder for KnowledgeBit.
+func (c *KnowledgeBitClient) Query() *KnowledgeBitQuery {
+	return &KnowledgeBitQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnowledgeBit},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnowledgeBit entity by its id.
+func (c *KnowledgeBitClient) Get(ctx context.Context, id int) (*KnowledgeBit, error) {
+	return c.Query().Where(knowledgebit.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnowledgeBitClient) GetX(ctx context.Context, id int) *KnowledgeBit {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KnowledgeBitClient) Hooks() []Hook {
+	return c.hooks.KnowledgeBit
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnowledgeBitClient) Interceptors() []Interceptor {
+	return c.inters.KnowledgeBit
+}
+
+func (c *KnowledgeBitClient) mutate(ctx context.Context, m *KnowledgeBitMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnowledgeBitCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnowledgeBitUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnowledgeBitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnowledgeBitDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnowledgeBit mutation op: %q", m.Op())
 	}
 }
 
@@ -4448,18 +4589,18 @@ func (c *VariablesStackClient) mutate(ctx context.Context, m *VariablesStackMuta
 type (
 	hooks struct {
 		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
-		Direction, DirectionSubmission, Epic, KnowledgeNode, LogMessage, LongTask,
-		LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission, Problem,
-		Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution, Script, State,
-		StateRequirement, StateRequirementCheck, Story, Task, Test, User,
-		VariablesStack []ent.Hook
+		Direction, DirectionSubmission, Epic, KnowledgeBit, KnowledgeNode, LogMessage,
+		LongTask, LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission,
+		Problem, Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution,
+		Script, State, StateRequirement, StateRequirementCheck, Story, Task, Test,
+		User, VariablesStack []ent.Hook
 	}
 	inters struct {
 		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
-		Direction, DirectionSubmission, Epic, KnowledgeNode, LogMessage, LongTask,
-		LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission, Problem,
-		Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution, Script, State,
-		StateRequirement, StateRequirementCheck, Story, Task, Test, User,
-		VariablesStack []ent.Interceptor
+		Direction, DirectionSubmission, Epic, KnowledgeBit, KnowledgeNode, LogMessage,
+		LongTask, LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission,
+		Problem, Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution,
+		Script, State, StateRequirement, StateRequirementCheck, Story, Task, Test,
+		User, VariablesStack []ent.Interceptor
 	}
 )

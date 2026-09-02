@@ -118,12 +118,13 @@ func (s *TaskService) GetTaskFull(ctx context.Context, ID int) (*models.TaskFull
 	subquestions, errQuestions := s.containerService.GetOpenQuestionsIDs(ctx, schema.ContainerTypeTask, ID)
 	longTasks, errLongTasks := s.containerService.GetOpenLongTasksIDs(ctx, schema.ContainerTypeTask, ID)
 	definitions, errDefinitions := s.containerService.GetChildDefinitionsIDs(ctx, schema.ContainerTypeTask, ID)
+	knowledgeBits, errKnowledgeBits := s.containerService.GetChildKnowledgeBitsIDs(ctx, schema.ContainerTypeTask, ID)
 
 	parentContainers, errParentContainers := s.childContainerRepository.GetParentContainers(ctx, schema.ContainerTypeTask, ID)
 	variables, errVariables := s.containerVariablesRepository.GetVariablesByContainer(ctx, schema.ContainerTypeTask, ID)
 	checks, errChecks := s.containerChecksService.GetChecksByContainer(ctx, schema.ContainerTypeTask, ID)
 
-	if errSubtasks != nil || errParentContainers != nil || errSubproblems != nil || errQuestions != nil || errLongTasks != nil || errVariables != nil || errChecks != nil || errDefinitions != nil {
+	if errSubtasks != nil || errParentContainers != nil || errSubproblems != nil || errQuestions != nil || errLongTasks != nil || errVariables != nil || errChecks != nil || errDefinitions != nil || errKnowledgeBits != nil {
 		return nil, errors.New("problem not found")
 	}
 
@@ -139,7 +140,7 @@ func (s *TaskService) GetTaskFull(ctx context.Context, ID int) (*models.TaskFull
 		LongTasks:        longTasks,
 		Actions:          []int{},
 		Definitions:      definitions,
-		KnowledgeBits:    []int{},
+		KnowledgeBits:    knowledgeBits,
 		ParentContainers: parentContainers,
 		KnowledgeNodes:   []int{},
 		Variables:        toContainerVariables(variables),

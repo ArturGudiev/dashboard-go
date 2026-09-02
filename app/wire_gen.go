@@ -73,12 +73,14 @@ func InitializeApp() (*App, error) {
 	knowledgeNodesService := services.NewKnowledgeNodesService(client, containerService, knowledgeNodesRepository, childContainerRepository)
 	definitionsRepository := repositories.NewDefinitionsRepository(client)
 	definitionsService := services.NewDefinitionsService(client, containerService, definitionsRepository, childContainerRepository)
+	knowledgeBitsRepository := repositories.NewKnowledgeBitsRepository(client)
+	knowledgeBitsService := services.NewKnowledgeBitsService(client, containerService, knowledgeBitsRepository, childContainerRepository)
 	logMessagesRepository := repositories.NewLogMessagesRepository(client)
 	scriptsRepository := repositories.NewScriptsRepository(client)
 	scriptsService := services.NewScriptsService(scriptsRepository, taskService, problemService, containerVariablesRepository)
 	usersRepository := repositories.NewUsersRepository(client)
 	refreshTokensRepository := repositories.NewRefreshTokensRepository(client)
-	app := provideApp(client, taskService, repetitiveTaskService, repetitiveTaskExecutionService, longTasksService, longTaskSubmissionsService, longTaskProgressesService, directionsService, problemService, containerService, cliService, statesService, tasksRepository, problemsRepository, questionsRepository, questionService, storiesRepository, storiesService, epicsRepository, epicsService, aliasesRepository, aliasesService, knowledgeNodesRepository, knowledgeNodesService, definitionsRepository, definitionsService, childContainerRepository, logMessagesRepository, variablesStackRepository, containerVariablesRepository, containerChecksRepository, containerChecksService, scriptsRepository, scriptsService, repetitiveTasksRepository, repetitiveTaskExecutionsRepository, longTasksRepository, longTaskSubmissionsRepository, directionsRepository, directionSubmissionsRepository, longTasksProgressesSubmissionsRepository, longTasksProgressesRepository, statesRepository, stateRequirementsRepository, stateRequirementChecksRepository, usersRepository, refreshTokensRepository)
+	app := provideApp(client, taskService, repetitiveTaskService, repetitiveTaskExecutionService, longTasksService, longTaskSubmissionsService, longTaskProgressesService, directionsService, problemService, containerService, cliService, statesService, tasksRepository, problemsRepository, questionsRepository, questionService, storiesRepository, storiesService, epicsRepository, epicsService, aliasesRepository, aliasesService, knowledgeNodesRepository, knowledgeNodesService, definitionsRepository, definitionsService, knowledgeBitsRepository, knowledgeBitsService, childContainerRepository, logMessagesRepository, variablesStackRepository, containerVariablesRepository, containerChecksRepository, containerChecksService, scriptsRepository, scriptsService, repetitiveTasksRepository, repetitiveTaskExecutionsRepository, longTasksRepository, longTaskSubmissionsRepository, directionsRepository, directionSubmissionsRepository, longTasksProgressesSubmissionsRepository, longTasksProgressesRepository, statesRepository, stateRequirementsRepository, stateRequirementChecksRepository, usersRepository, refreshTokensRepository)
 	return app, nil
 }
 
@@ -166,6 +168,8 @@ func provideApp(
 	knowledgeNodesService *services.KnowledgeNodesService,
 	definitionsRepository *repositories.DefinitionsRepository,
 	definitionsService *services.DefinitionsService,
+	knowledgeBitsRepository *repositories.KnowledgeBitsRepository,
+	knowledgeBitsService *services.KnowledgeBitsService,
 	childContainerRepository *services.ChildContainerRepository,
 	logMessagesRepository *repositories.LogMessagesRepository,
 	variablesStackRepository *repositories.VariablesStackRepository,
@@ -219,6 +223,8 @@ func provideApp(
 		KnowledgeNodesService:                    knowledgeNodesService,
 		DefinitionsRepository:                    definitionsRepository,
 		DefinitionsService:                       definitionsService,
+		KnowledgeBitsRepository:                  knowledgeBitsRepository,
+		KnowledgeBitsService:                     knowledgeBitsService,
 		AliasesRepository:                        aliasesRepository,
 		AliasesService:                           aliasesService,
 		ChildContainerRepository:                 childContainerRepository,

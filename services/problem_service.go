@@ -146,8 +146,9 @@ func (s *ProblemService) GetProblemFull(ctx context.Context, ID int) (*models.Pr
 	subproblems, errSubproblems := s.containerService.GetOpenProblemsIDs(ctx, schema.ContainerTypeProblem, ID)
 	subquestions, errSubquestions := s.containerService.GetOpenQuestionsIDs(ctx, schema.ContainerTypeProblem, ID)
 	definitions, errDefinitions := s.containerService.GetChildDefinitionsIDs(ctx, schema.ContainerTypeProblem, ID)
+	knowledgeBits, errKnowledgeBits := s.containerService.GetChildKnowledgeBitsIDs(ctx, schema.ContainerTypeProblem, ID)
 	parentContainers, errParentContainers := s.childContainerRepository.GetParentContainers(ctx, schema.ContainerTypeProblem, ID)
-	if errSubtasks != nil || errParentContainers != nil || errSubproblems != nil || errSubquestions != nil || errDefinitions != nil {
+	if errSubtasks != nil || errParentContainers != nil || errSubproblems != nil || errSubquestions != nil || errDefinitions != nil || errKnowledgeBits != nil {
 		return nil, errors.New("problem not found")
 	}
 	ProblemFull := &models.ProblemFull{
@@ -161,7 +162,7 @@ func (s *ProblemService) GetProblemFull(ctx context.Context, ID int) (*models.Pr
 		Questions:        subquestions,
 		Actions:          []int{},
 		Definitions:      definitions,
-		KnowledgeBits:    []int{},
+		KnowledgeBits:    knowledgeBits,
 		ParentContainers: parentContainers,
 		KnowledgeNodes:   []int{},
 		DoneDateTime:     problem.DoneDateTime,

@@ -13,6 +13,7 @@ import (
 	"arturgudiev/dashboard/ent/containerchild"
 	"arturgudiev/dashboard/ent/definition"
 	"arturgudiev/dashboard/ent/epic"
+	"arturgudiev/dashboard/ent/knowledgebit"
 	"arturgudiev/dashboard/ent/knowledgenode"
 	"arturgudiev/dashboard/ent/problem"
 	"arturgudiev/dashboard/ent/question"
@@ -245,6 +246,8 @@ func importTasks(jsonPath string) error {
 
 	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
 		relationshipsCreated, relationshipsSkipped)
+
+	syncSequenceAfterImport("tasks")
 
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
@@ -524,6 +527,8 @@ func importEpics(jsonPath string) error {
 
 	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
 		relationshipsCreated, relationshipsSkipped)
+
+	syncSequenceAfterImport("epics")
 
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
@@ -914,6 +919,8 @@ func importStories(jsonPath string) error {
 	log.Printf("Step 3 complete: Created %d parent relationships, skipped %d existing parent relationships",
 		parentRelationshipsCreated, parentRelationshipsSkipped)
 
+	syncSequenceAfterImport("stories")
+
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
 	fmt.Printf("  Stories inserted: %d\n", inserted)
@@ -1168,6 +1175,8 @@ func importKnowledgeNodes(jsonPath string) error {
 	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
 		relationshipsCreated, relationshipsSkipped)
 
+	syncSequenceAfterImport("knowledge_nodes")
+
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
 	fmt.Printf("  Knowledge nodes inserted: %d\n", inserted)
@@ -1421,10 +1430,268 @@ func importDefinitions(jsonPath string) error {
 	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
 		relationshipsCreated, relationshipsSkipped)
 
+	syncSequenceAfterImport("definitions")
+
 	log.Println("Import completed successfully!")
 	fmt.Printf("\nSummary:\n")
 	fmt.Printf("  Definitions inserted: %d\n", inserted)
 	fmt.Printf("  Definitions skipped (already exist): %d\n", skipped)
+	fmt.Printf("  Relationships created: %d\n", relationshipsCreated)
+	fmt.Printf("  Relationships skipped (already exist): %d\n", relationshipsSkipped)
+
+	return nil
+}
+
+// KnowledgeBitJSON represents the structure of knowledge bits in the JSON file
+type KnowledgeBitJSON struct {
+	ID               int             `json:"_id"`
+	Name             string          `json:"name"`
+	Value            string          `json:"value"`
+	Tags             []string        `json:"tags"`
+	Notes            string          `json:"notes"`
+	Extension        string          `json:"extension"`
+	Tasks            []int           `json:"tasks"`
+	Problems         []int           `json:"problems"`
+	Questions        []int           `json:"questions"`
+	Definitions      []int           `json:"definitions"`
+	KnowledgeBits    []int           `json:"knowledgeBits"`
+	KnowledgeNodes   []int           `json:"knowledgeNodes"`
+	Actions          []int           `json:"actions"`
+	ParentContainers [][]interface{} `json:"parents"`
+}
+
+func importKnowledgeBits(jsonPath string) error {
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		dbURL = "postgres://postgres:postgres@localhost/dashboard?sslmode=disable"
+	}
+
+	client, err := ent.Open("postgres", dbURL)
+	if err != nil {
+		return fmt.Errorf("failed opening connection to postgres: %v", err)
+	}
+	defer client.Close()
+
+	ctx := context.Background()
+
+	if jsonPath == "" {
+		jsonPath = `C:\Programming\NodeJS\Dashboard\data\knowledge.json`
+	}
+	log.Printf("Reading knowledge bits from: %s", jsonPath)
+
+	jsonData, err := os.ReadFile(jsonPath)
+	if err != nil {
+		return fmt.Errorf("failed to read JSON file: %v", err)
+	}
+
+	var knowledgeBits []KnowledgeBitJSON
+	if err := json.Unmarshal(jsonData, &knowledgeBits); err != nil {
+		return fmt.Errorf("failed to parse JSON: %v", err)
+	}
+
+	log.Printf("Found %d knowledge bits to import", len(knowledgeBits))
+
+	knowledgeBitMap := make(map[int]bool)
+	inserted := 0
+	skipped := 0
+
+	log.Println("Step 1: Inserting knowledge bits into database...")
+	for _, kbJSON := range knowledgeBits {
+		exists, err := client.KnowledgeBit.Query().
+			Where(knowledgebit.ID(kbJSON.ID)).
+			Exist(ctx)
+		if err != nil {
+			log.Printf("Error checking if knowledge bit %d exists: %v", kbJSON.ID, err)
+			continue
+		}
+
+		if exists {
+			log.Printf("Knowledge bit %d already exists, skipping...", kbJSON.ID)
+			skipped++
+			knowledgeBitMap[kbJSON.ID] = true
+			continue
+		}
+
+		_, err = client.KnowledgeBit.Create().
+			SetID(kbJSON.ID).
+			SetName(kbJSON.Name).
+			SetValue(kbJSON.Value).
+			SetTags(kbJSON.Tags).
+			SetNotes(kbJSON.Notes).
+			SetExtension(kbJSON.Extension).
+			Save(ctx)
+		if err != nil {
+			log.Printf("Error inserting knowledge bit %d: %v", kbJSON.ID, err)
+			continue
+		}
+
+		knowledgeBitMap[kbJSON.ID] = true
+		inserted++
+	}
+
+	log.Printf("Step 1 complete: Inserted %d knowledge bits, skipped %d existing knowledge bits", inserted, skipped)
+
+	log.Println("Step 2: Creating parent-child relationships...")
+	relationshipsCreated := 0
+	relationshipsSkipped := 0
+	parentChildCounts := make(map[string]int)
+
+	nextChildOrder := func(parentType schema.ContainerType, parentID int, childType schema.ContainerType) int {
+		key := fmt.Sprintf("%s:%d:%s", parentType, parentID, childType)
+		order := parentChildCounts[key]
+		parentChildCounts[key] = order + 1
+		return order
+	}
+
+	childExists := func(childType schema.ContainerType, childID int) bool {
+		switch childType {
+		case schema.ContainerTypeKnowledgeBit:
+			exists, _ := client.KnowledgeBit.Query().Where(knowledgebit.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeDefinition:
+			exists, _ := client.Definition.Query().Where(definition.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeTask:
+			exists, _ := client.Task.Query().Where(task.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeProblem:
+			exists, _ := client.Problem.Query().Where(problem.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeQuestion:
+			exists, _ := client.Question.Query().Where(question.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeKnowledgeNode:
+			exists, _ := client.KnowledgeNode.Query().Where(knowledgenode.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeStory:
+			exists, _ := client.Story.Query().Where(story.ID(childID)).Exist(ctx)
+			return exists
+		case schema.ContainerTypeEpic:
+			exists, _ := client.Epic.Query().Where(epic.ID(childID)).Exist(ctx)
+			return exists
+		default:
+			return false
+		}
+	}
+
+	createRelationship := func(parentType schema.ContainerType, parentID int, childType schema.ContainerType, childID int, childOrder, parentOrder int) {
+		if !childExists(childType, childID) {
+			log.Printf("Warning: Child %s %d does not exist, skipping relationship", childType, childID)
+			return
+		}
+
+		exists, err := client.ContainerChild.Query().
+			Where(
+				containerchild.ParentTypeEQ(parentType),
+				containerchild.ParentID(parentID),
+				containerchild.ChildTypeEQ(childType),
+				containerchild.ChildID(childID),
+			).
+			Exist(ctx)
+		if err != nil {
+			log.Printf("Error checking relationship %s %d -> %s %d: %v", parentType, parentID, childType, childID, err)
+			return
+		}
+		if exists {
+			relationshipsSkipped++
+			return
+		}
+
+		_, err = client.ContainerChild.Create().
+			SetParentType(parentType).
+			SetParentID(parentID).
+			SetChildType(childType).
+			SetChildID(childID).
+			SetChildOrder(childOrder).
+			SetParentOrder(parentOrder).
+			Save(ctx)
+		if err != nil {
+			log.Printf("Error creating relationship %s %d -> %s %d: %v", parentType, parentID, childType, childID, err)
+			return
+		}
+		relationshipsCreated++
+	}
+
+	parseParentType := func(parentTypeStr string) (schema.ContainerType, bool) {
+		switch parentTypeStr {
+		case "task":
+			return schema.ContainerTypeTask, true
+		case "problem":
+			return schema.ContainerTypeProblem, true
+		case "question":
+			return schema.ContainerTypeQuestion, true
+		case "story":
+			return schema.ContainerTypeStory, true
+		case "epic":
+			return schema.ContainerTypeEpic, true
+		case "knowledge-node":
+			return schema.ContainerTypeKnowledgeNode, true
+		case "definition":
+			return schema.ContainerTypeDefinition, true
+		case "knowledge-bit":
+			return schema.ContainerTypeKnowledgeBit, true
+		default:
+			return "", false
+		}
+	}
+
+	for _, kbJSON := range knowledgeBits {
+		if !knowledgeBitMap[kbJSON.ID] {
+			continue
+		}
+
+		for parentOrder, parentDesc := range kbJSON.ParentContainers {
+			if len(parentDesc) < 2 {
+				continue
+			}
+			parentTypeStr, ok := parentDesc[0].(string)
+			if !ok {
+				continue
+			}
+			var parentID int
+			switch v := parentDesc[1].(type) {
+			case float64:
+				parentID = int(v)
+			case int:
+				parentID = v
+			default:
+				continue
+			}
+
+			parentType, ok := parseParentType(parentTypeStr)
+			if !ok {
+				log.Printf("Warning: Unknown parent type '%s' for knowledge bit %d, skipping", parentTypeStr, kbJSON.ID)
+				continue
+			}
+
+			childOrder := nextChildOrder(parentType, parentID, schema.ContainerTypeKnowledgeBit)
+			createRelationship(parentType, parentID, schema.ContainerTypeKnowledgeBit, kbJSON.ID, childOrder, parentOrder)
+		}
+
+		createChildRelationships := func(childIDs []int, childType schema.ContainerType) {
+			for _, childID := range childIDs {
+				childOrder := nextChildOrder(schema.ContainerTypeKnowledgeBit, kbJSON.ID, childType)
+				createRelationship(schema.ContainerTypeKnowledgeBit, kbJSON.ID, childType, childID, childOrder, 0)
+			}
+		}
+
+		createChildRelationships(kbJSON.Tasks, schema.ContainerTypeTask)
+		createChildRelationships(kbJSON.Problems, schema.ContainerTypeProblem)
+		createChildRelationships(kbJSON.Questions, schema.ContainerTypeQuestion)
+		createChildRelationships(kbJSON.Definitions, schema.ContainerTypeDefinition)
+		createChildRelationships(kbJSON.KnowledgeBits, schema.ContainerTypeKnowledgeBit)
+		createChildRelationships(kbJSON.KnowledgeNodes, schema.ContainerTypeKnowledgeNode)
+	}
+
+	log.Printf("Step 2 complete: Created %d relationships, skipped %d existing relationships",
+		relationshipsCreated, relationshipsSkipped)
+
+	syncSequenceAfterImport("knowledge_bits")
+
+	log.Println("Import completed successfully!")
+	fmt.Printf("\nSummary:\n")
+	fmt.Printf("  Knowledge bits inserted: %d\n", inserted)
+	fmt.Printf("  Knowledge bits skipped (already exist): %d\n", skipped)
 	fmt.Printf("  Relationships created: %d\n", relationshipsCreated)
 	fmt.Printf("  Relationships skipped (already exist): %d\n", relationshipsSkipped)
 

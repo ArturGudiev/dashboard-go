@@ -104,6 +104,18 @@ func (f EpicFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EpicMutation", m)
 }
 
+// The KnowledgeBitFunc type is an adapter to allow the use of ordinary
+// function as KnowledgeBit mutator.
+type KnowledgeBitFunc func(context.Context, *ent.KnowledgeBitMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnowledgeBitFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnowledgeBitMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnowledgeBitMutation", m)
+}
+
 // The KnowledgeNodeFunc type is an adapter to allow the use of ordinary
 // function as KnowledgeNode mutator.
 type KnowledgeNodeFunc func(context.Context, *ent.KnowledgeNodeMutation) (ent.Value, error)
