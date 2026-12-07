@@ -69,6 +69,9 @@ type RepetitiveTaskExecution func(*sql.Selector)
 // Script is the predicate function for script builders.
 type Script func(*sql.Selector)
 
+// SequenceItem is the predicate function for sequenceitem builders.
+type SequenceItem func(*sql.Selector)
+
 // State is the predicate function for state builders.
 type State func(*sql.Selector)
 

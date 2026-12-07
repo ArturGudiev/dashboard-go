@@ -32,6 +32,7 @@ import (
 	"arturgudiev/dashboard/ent/repetitivetask"
 	"arturgudiev/dashboard/ent/repetitivetaskexecution"
 	"arturgudiev/dashboard/ent/script"
+	"arturgudiev/dashboard/ent/sequenceitem"
 	"arturgudiev/dashboard/ent/state"
 	"arturgudiev/dashboard/ent/staterequirement"
 	"arturgudiev/dashboard/ent/staterequirementcheck"
@@ -94,6 +95,8 @@ type Client struct {
 	RepetitiveTaskExecution *RepetitiveTaskExecutionClient
 	// Script is the client for interacting with the Script builders.
 	Script *ScriptClient
+	// SequenceItem is the client for interacting with the SequenceItem builders.
+	SequenceItem *SequenceItemClient
 	// State is the client for interacting with the State builders.
 	State *StateClient
 	// StateRequirement is the client for interacting with the StateRequirement builders.
@@ -142,6 +145,7 @@ func (c *Client) init() {
 	c.RepetitiveTask = NewRepetitiveTaskClient(c.config)
 	c.RepetitiveTaskExecution = NewRepetitiveTaskExecutionClient(c.config)
 	c.Script = NewScriptClient(c.config)
+	c.SequenceItem = NewSequenceItemClient(c.config)
 	c.State = NewStateClient(c.config)
 	c.StateRequirement = NewStateRequirementClient(c.config)
 	c.StateRequirementCheck = NewStateRequirementCheckClient(c.config)
@@ -263,6 +267,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RepetitiveTask:             NewRepetitiveTaskClient(cfg),
 		RepetitiveTaskExecution:    NewRepetitiveTaskExecutionClient(cfg),
 		Script:                     NewScriptClient(cfg),
+		SequenceItem:               NewSequenceItemClient(cfg),
 		State:                      NewStateClient(cfg),
 		StateRequirement:           NewStateRequirementClient(cfg),
 		StateRequirementCheck:      NewStateRequirementCheckClient(cfg),
@@ -311,6 +316,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RepetitiveTask:             NewRepetitiveTaskClient(cfg),
 		RepetitiveTaskExecution:    NewRepetitiveTaskExecutionClient(cfg),
 		Script:                     NewScriptClient(cfg),
+		SequenceItem:               NewSequenceItemClient(cfg),
 		State:                      NewStateClient(cfg),
 		StateRequirement:           NewStateRequirementClient(cfg),
 		StateRequirementCheck:      NewStateRequirementCheckClient(cfg),
@@ -352,8 +358,9 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeBit, c.KnowledgeNode,
 		c.LogMessage, c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
 		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
-		c.RepetitiveTaskExecution, c.Script, c.State, c.StateRequirement,
-		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
+		c.RepetitiveTaskExecution, c.Script, c.SequenceItem, c.State,
+		c.StateRequirement, c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User,
+		c.VariablesStack,
 	} {
 		n.Use(hooks...)
 	}
@@ -367,8 +374,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeBit, c.KnowledgeNode,
 		c.LogMessage, c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
 		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
-		c.RepetitiveTaskExecution, c.Script, c.State, c.StateRequirement,
-		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
+		c.RepetitiveTaskExecution, c.Script, c.SequenceItem, c.State,
+		c.StateRequirement, c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User,
+		c.VariablesStack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -419,6 +427,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RepetitiveTaskExecution.mutate(ctx, m)
 	case *ScriptMutation:
 		return c.Script.mutate(ctx, m)
+	case *SequenceItemMutation:
+		return c.SequenceItem.mutate(ctx, m)
 	case *StateMutation:
 		return c.State.mutate(ctx, m)
 	case *StateRequirementMutation:
@@ -3425,6 +3435,139 @@ func (c *ScriptClient) mutate(ctx context.Context, m *ScriptMutation) (Value, er
 	}
 }
 
+// SequenceItemClient is a client for the SequenceItem schema.
+type SequenceItemClient struct {
+	config
+}
+
+// NewSequenceItemClient returns a client for the SequenceItem from the given config.
+func NewSequenceItemClient(c config) *SequenceItemClient {
+	return &SequenceItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sequenceitem.Hooks(f(g(h())))`.
+func (c *SequenceItemClient) Use(hooks ...Hook) {
+	c.hooks.SequenceItem = append(c.hooks.SequenceItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sequenceitem.Intercept(f(g(h())))`.
+func (c *SequenceItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SequenceItem = append(c.inters.SequenceItem, interceptors...)
+}
+
+// Create returns a builder for creating a SequenceItem entity.
+func (c *SequenceItemClient) Create() *SequenceItemCreate {
+	mutation := newSequenceItemMutation(c.config, OpCreate)
+	return &SequenceItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SequenceItem entities.
+func (c *SequenceItemClient) CreateBulk(builders ...*SequenceItemCreate) *SequenceItemCreateBulk {
+	return &SequenceItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SequenceItemClient) MapCreateBulk(slice any, setFunc func(*SequenceItemCreate, int)) *SequenceItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SequenceItemCreateBulk{err: fmt.Errorf("calling to SequenceItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SequenceItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SequenceItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SequenceItem.
+func (c *SequenceItemClient) Update() *SequenceItemUpdate {
+	mutation := newSequenceItemMutation(c.config, OpUpdate)
+	return &SequenceItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SequenceItemClient) UpdateOne(_m *SequenceItem) *SequenceItemUpdateOne {
+	mutation := newSequenceItemMutation(c.config, OpUpdateOne, withSequenceItem(_m))
+	return &SequenceItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SequenceItemClient) UpdateOneID(id int) *SequenceItemUpdateOne {
+	mutation := newSequenceItemMutation(c.config, OpUpdateOne, withSequenceItemID(id))
+	return &SequenceItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SequenceItem.
+func (c *SequenceItemClient) Delete() *SequenceItemDelete {
+	mutation := newSequenceItemMutation(c.config, OpDelete)
+	return &SequenceItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SequenceItemClient) DeleteOne(_m *SequenceItem) *SequenceItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SequenceItemClient) DeleteOneID(id int) *SequenceItemDeleteOne {
+	builder := c.Delete().Where(sequenceitem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SequenceItemDeleteOne{builder}
+}
+
+// Query returns a query builder for SequenceItem.
+func (c *SequenceItemClient) Query() *SequenceItemQuery {
+	return &SequenceItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSequenceItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SequenceItem entity by its id.
+func (c *SequenceItemClient) Get(ctx context.Context, id int) (*SequenceItem, error) {
+	return c.Query().Where(sequenceitem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SequenceItemClient) GetX(ctx context.Context, id int) *SequenceItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SequenceItemClient) Hooks() []Hook {
+	return c.hooks.SequenceItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *SequenceItemClient) Interceptors() []Interceptor {
+	return c.inters.SequenceItem
+}
+
+func (c *SequenceItemClient) mutate(ctx context.Context, m *SequenceItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SequenceItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SequenceItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SequenceItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SequenceItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SequenceItem mutation op: %q", m.Op())
+	}
+}
+
 // StateClient is a client for the State schema.
 type StateClient struct {
 	config
@@ -4592,15 +4735,15 @@ type (
 		Direction, DirectionSubmission, Epic, KnowledgeBit, KnowledgeNode, LogMessage,
 		LongTask, LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission,
 		Problem, Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution,
-		Script, State, StateRequirement, StateRequirementCheck, Story, Task, Test,
-		User, VariablesStack []ent.Hook
+		Script, SequenceItem, State, StateRequirement, StateRequirementCheck, Story,
+		Task, Test, User, VariablesStack []ent.Hook
 	}
 	inters struct {
 		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
 		Direction, DirectionSubmission, Epic, KnowledgeBit, KnowledgeNode, LogMessage,
 		LongTask, LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission,
 		Problem, Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution,
-		Script, State, StateRequirement, StateRequirementCheck, Story, Task, Test,
-		User, VariablesStack []ent.Interceptor
+		Script, SequenceItem, State, StateRequirement, StateRequirementCheck, Story,
+		Task, Test, User, VariablesStack []ent.Interceptor
 	}
 )

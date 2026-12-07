@@ -235,6 +235,11 @@ func main() {
 	router.PUT("/update-task", h.UpdateTask)
 	router.POST("/change-tasks-order", h.ChangeTasksOrder)
 
+	router.GET("/sequence-items", h.GetSequenceItems)
+	router.GET("/sequence-owners", h.GetSequenceOwners)
+	router.POST("/sequence-items", h.AppendSequenceItems)
+	router.DELETE("/sequence-items", h.DeleteSequenceItem)
+
 	// Repetitive task routes
 	router.GET("/repetitive-tasks", h.GetRepetitiveTasks)
 	router.GET("/repetitive-tasks/:id", h.GetRepetitiveTaskById)
@@ -382,7 +387,7 @@ func main() {
 	router.GET("/users/me", h.GetMe)
 	router.GET("/users/:id", h.GetUser)
 	router.POST("/users", h.AddUser)
-	
+
 	router.POST("/users/login", h.LoginUser)
 	router.POST("/users/refresh", h.RefreshUserToken)
 	router.POST("/users/logout", h.LogoutUser)

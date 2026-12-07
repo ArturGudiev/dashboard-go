@@ -246,6 +246,7 @@ func provideApp(
 		UsersRepository:                          usersRepository,
 		RefreshTokensRepository:                  refreshTokensRepository,
 		FilesService:                             services.NewFilesService(),
+		SequenceService:                          services.NewSequenceService(client),
 		Hub:                                      hub,
 		ctx:                                      context.Background(),
 	}

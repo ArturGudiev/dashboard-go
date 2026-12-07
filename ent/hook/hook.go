@@ -260,6 +260,18 @@ func (f ScriptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ScriptMutation", m)
 }
 
+// The SequenceItemFunc type is an adapter to allow the use of ordinary
+// function as SequenceItem mutator.
+type SequenceItemFunc func(context.Context, *ent.SequenceItemMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SequenceItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SequenceItemMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SequenceItemMutation", m)
+}
+
 // The StateFunc type is an adapter to allow the use of ordinary
 // function as State mutator.
 type StateFunc func(context.Context, *ent.StateMutation) (ent.Value, error)

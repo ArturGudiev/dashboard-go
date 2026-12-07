@@ -24,6 +24,7 @@ import (
 	"arturgudiev/dashboard/ent/repetitivetask"
 	"arturgudiev/dashboard/ent/repetitivetaskexecution"
 	"arturgudiev/dashboard/ent/script"
+	"arturgudiev/dashboard/ent/sequenceitem"
 	"arturgudiev/dashboard/ent/state"
 	"arturgudiev/dashboard/ent/staterequirement"
 	"arturgudiev/dashboard/ent/staterequirementcheck"
@@ -122,6 +123,7 @@ func checkColumn(t, c string) error {
 			repetitivetask.Table:             repetitivetask.ValidColumn,
 			repetitivetaskexecution.Table:    repetitivetaskexecution.ValidColumn,
 			script.Table:                     script.ValidColumn,
+			sequenceitem.Table:               sequenceitem.ValidColumn,
 			state.Table:                      state.ValidColumn,
 			staterequirement.Table:           staterequirement.ValidColumn,
 			staterequirementcheck.Table:      staterequirementcheck.ValidColumn,

@@ -1453,10 +1453,15 @@ func (s *CLIService) ViewContainerByAlias(ctx context.Context, alias string) {
 	// Handle file type aliases
 	if aliasModel.Type == schema.AliasTypeFile {
 		if aliasModel.FilePath != nil {
-			fmt.Printf("File alias '%s' points to: %s\n", alias, *aliasModel.FilePath)
-			utils.OpenFile(*aliasModel.FilePath)
+			localPath := repositories.ResolveFileAliasLocalPath(*aliasModel.FilePath, filesBaseDir())
+			fmt.Printf("File alias '%s' points to: %s\n", alias, localPath)
+			if localPath != *aliasModel.FilePath {
+				fmt.Printf("(stored as: %s)\n", *aliasModel.FilePath)
+			}
+			if err := utils.OpenFile(localPath); err != nil {
+				fmt.Printf("Error opening file: %v\n", err)
+			}
 			os.Exit(0)
-			// TODO: Open file or show file contents
 		} else {
 			fmt.Printf("File alias '%s' has no file path specified\n", alias)
 		}

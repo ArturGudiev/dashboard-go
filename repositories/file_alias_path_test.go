@@ -2,6 +2,24 @@ package repositories
 
 import "testing"
 
+func TestLogicalFileRelPathWindowsDashboardFiles(t *testing.T) {
+	stored := `C:\Programming\NodeJS\Dashboard\files\knowledge-nodes\981_Go\go.mm`
+	got := LogicalFileRelPath(stored)
+	want := "knowledge-nodes/981_Go/go.mm"
+	if got != want {
+		t.Fatalf("LogicalFileRelPath(%q) = %q, want %q", stored, got, want)
+	}
+}
+
+func TestResolveFileAliasLocalPath(t *testing.T) {
+	stored := `C:\Programming\NodeJS\Dashboard\files\knowledge-nodes\981_Go\go.mm`
+	got := ResolveFileAliasLocalPath(stored, "/Users/arturgudiev/Data/dashboard_files")
+	want := "/Users/arturgudiev/Data/dashboard_files/knowledge-nodes/981_Go/go.mm"
+	if got != want {
+		t.Fatalf("ResolveFileAliasLocalPath(...) = %q, want %q", got, want)
+	}
+}
+
 func TestFileAliasPathMatches(t *testing.T) {
 	tests := []struct {
 		name   string

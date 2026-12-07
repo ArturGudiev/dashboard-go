@@ -25,6 +25,7 @@ import (
 	"arturgudiev/dashboard/ent/repetitivetaskexecution"
 	"arturgudiev/dashboard/ent/schema"
 	"arturgudiev/dashboard/ent/script"
+	"arturgudiev/dashboard/ent/sequenceitem"
 	"arturgudiev/dashboard/ent/state"
 	"arturgudiev/dashboard/ent/staterequirement"
 	"arturgudiev/dashboard/ent/staterequirementcheck"
@@ -432,6 +433,28 @@ func init() {
 	scriptDescID := scriptFields[0].Descriptor()
 	// script.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	script.IDValidator = scriptDescID.Validators[0].(func(int) error)
+	sequenceitemFields := schema.SequenceItem{}.Fields()
+	_ = sequenceitemFields
+	// sequenceitemDescOwnerID is the schema descriptor for owner_id field.
+	sequenceitemDescOwnerID := sequenceitemFields[3].Descriptor()
+	// sequenceitem.DefaultOwnerID holds the default value on creation for the owner_id field.
+	sequenceitem.DefaultOwnerID = sequenceitemDescOwnerID.Default.(int)
+	// sequenceitem.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	sequenceitem.OwnerIDValidator = sequenceitemDescOwnerID.Validators[0].(func(int) error)
+	// sequenceitemDescItemID is the schema descriptor for item_id field.
+	sequenceitemDescItemID := sequenceitemFields[5].Descriptor()
+	// sequenceitem.ItemIDValidator is a validator for the "item_id" field. It is called by the builders before save.
+	sequenceitem.ItemIDValidator = sequenceitemDescItemID.Validators[0].(func(int) error)
+	// sequenceitemDescPosition is the schema descriptor for position field.
+	sequenceitemDescPosition := sequenceitemFields[6].Descriptor()
+	// sequenceitem.DefaultPosition holds the default value on creation for the position field.
+	sequenceitem.DefaultPosition = sequenceitemDescPosition.Default.(int)
+	// sequenceitem.PositionValidator is a validator for the "position" field. It is called by the builders before save.
+	sequenceitem.PositionValidator = sequenceitemDescPosition.Validators[0].(func(int) error)
+	// sequenceitemDescID is the schema descriptor for id field.
+	sequenceitemDescID := sequenceitemFields[0].Descriptor()
+	// sequenceitem.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	sequenceitem.IDValidator = sequenceitemDescID.Validators[0].(func(int) error)
 	stateFields := schema.State{}.Fields()
 	_ = stateFields
 	// stateDescDescription is the schema descriptor for description field.

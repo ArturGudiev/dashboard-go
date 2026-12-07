@@ -430,6 +430,34 @@ var (
 			},
 		},
 	}
+	// SequenceItemsColumns holds the columns for the "sequence_items" table.
+	SequenceItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"stack", "queue"}},
+		{Name: "owner_type", Type: field.TypeEnum, Enums: []string{"global", "epic", "story", "task"}},
+		{Name: "owner_id", Type: field.TypeInt, Default: 0},
+		{Name: "item_type", Type: field.TypeEnum, Enums: []string{"task", "problem", "question"}},
+		{Name: "item_id", Type: field.TypeInt},
+		{Name: "position", Type: field.TypeInt, Default: 0},
+	}
+	// SequenceItemsTable holds the schema information for the "sequence_items" table.
+	SequenceItemsTable = &schema.Table{
+		Name:       "sequence_items",
+		Columns:    SequenceItemsColumns,
+		PrimaryKey: []*schema.Column{SequenceItemsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "sequenceitem_kind_owner_type_owner_id_item_type_item_id",
+				Unique:  true,
+				Columns: []*schema.Column{SequenceItemsColumns[1], SequenceItemsColumns[2], SequenceItemsColumns[3], SequenceItemsColumns[4], SequenceItemsColumns[5]},
+			},
+			{
+				Name:    "sequenceitem_kind_owner_type_owner_id_position",
+				Unique:  false,
+				Columns: []*schema.Column{SequenceItemsColumns[1], SequenceItemsColumns[2], SequenceItemsColumns[3], SequenceItemsColumns[6]},
+			},
+		},
+	}
 	// StatesColumns holds the columns for the "states" table.
 	StatesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -584,6 +612,7 @@ var (
 		RepetitiveTasksTable,
 		RepetitiveTaskExecutionsTable,
 		ScriptsTable,
+		SequenceItemsTable,
 		StatesTable,
 		StateRequirementsTable,
 		StateRequirementChecksTable,
@@ -617,6 +646,9 @@ func init() {
 	RepetitiveTaskExecutionsTable.ForeignKeys[0].RefTable = RepetitiveTasksTable
 	ScriptsTable.Annotation = &entsql.Annotation{
 		Table: "scripts",
+	}
+	SequenceItemsTable.Annotation = &entsql.Annotation{
+		Table: "sequence_items",
 	}
 	StateRequirementsTable.ForeignKeys[0].RefTable = StatesTable
 	StateRequirementChecksTable.ForeignKeys[0].RefTable = StateRequirementsTable

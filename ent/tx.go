@@ -54,6 +54,8 @@ type Tx struct {
 	RepetitiveTaskExecution *RepetitiveTaskExecutionClient
 	// Script is the client for interacting with the Script builders.
 	Script *ScriptClient
+	// SequenceItem is the client for interacting with the SequenceItem builders.
+	SequenceItem *SequenceItemClient
 	// State is the client for interacting with the State builders.
 	State *StateClient
 	// StateRequirement is the client for interacting with the StateRequirement builders.
@@ -222,6 +224,7 @@ func (tx *Tx) init() {
 	tx.RepetitiveTask = NewRepetitiveTaskClient(tx.config)
 	tx.RepetitiveTaskExecution = NewRepetitiveTaskExecutionClient(tx.config)
 	tx.Script = NewScriptClient(tx.config)
+	tx.SequenceItem = NewSequenceItemClient(tx.config)
 	tx.State = NewStateClient(tx.config)
 	tx.StateRequirement = NewStateRequirementClient(tx.config)
 	tx.StateRequirementCheck = NewStateRequirementCheckClient(tx.config)
