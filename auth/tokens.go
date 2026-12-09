@@ -10,7 +10,9 @@ import (
 )
 
 const (
-	accessTokenTTL  = 15 * time.Minute
+	// Access is short-lived; clients refresh via the refresh cookie.
+	accessTokenTTL = 1 * time.Hour
+	// Refresh lasts a week, and is rotated (new 1-week expiry) on each successful refresh.
 	refreshTokenTTL = 7 * 24 * time.Hour
 )
 
