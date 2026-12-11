@@ -32,9 +32,11 @@ type User struct {
 type UserEdges struct {
 	// RefreshTokens holds the value of the refresh_tokens edge.
 	RefreshTokens []*RefreshToken `json:"refresh_tokens,omitempty"`
+	// StateRecords holds the value of the state_records edge.
+	StateRecords []*StateRecord `json:"state_records,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // RefreshTokensOrErr returns the RefreshTokens value or an error if the edge
@@ -44,6 +46,15 @@ func (e UserEdges) RefreshTokensOrErr() ([]*RefreshToken, error) {
 		return e.RefreshTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "refresh_tokens"}
+}
+
+// StateRecordsOrErr returns the StateRecords value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) StateRecordsOrErr() ([]*StateRecord, error) {
+	if e.loadedTypes[1] {
+		return e.StateRecords, nil
+	}
+	return nil, &NotLoadedError{edge: "state_records"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -110,6 +121,11 @@ func (_m *User) Value(name string) (ent.Value, error) {
 // QueryRefreshTokens queries the "refresh_tokens" edge of the User entity.
 func (_m *User) QueryRefreshTokens() *RefreshTokenQuery {
 	return NewUserClient(_m.config).QueryRefreshTokens(_m)
+}
+
+// QueryStateRecords queries the "state_records" edge of the User entity.
+func (_m *User) QueryStateRecords() *StateRecordQuery {
+	return NewUserClient(_m.config).QueryStateRecords(_m)
 }
 
 // Update returns a builder for updating this User.

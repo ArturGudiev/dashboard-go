@@ -28,6 +28,7 @@ import (
 	"arturgudiev/dashboard/ent/script"
 	"arturgudiev/dashboard/ent/sequenceitem"
 	"arturgudiev/dashboard/ent/state"
+	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/staterequirement"
 	"arturgudiev/dashboard/ent/staterequirementcheck"
 	"arturgudiev/dashboard/ent/story"
@@ -77,6 +78,7 @@ const (
 	TypeScript                     = "Script"
 	TypeSequenceItem               = "SequenceItem"
 	TypeState                      = "State"
+	TypeStateRecord                = "StateRecord"
 	TypeStateRequirement           = "StateRequirement"
 	TypeStateRequirementCheck      = "StateRequirementCheck"
 	TypeStory                      = "Story"
@@ -15019,6 +15021,846 @@ func (m *StateMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown State edge %s", name)
 }
 
+// StateRecordMutation represents an operation that mutates the StateRecord nodes in the graph.
+type StateRecordMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *int
+	kind                    *staterecord.Kind
+	started_at              *time.Time
+	paused_at               *time.Time
+	accumulated_pause_ms    *int64
+	addaccumulated_pause_ms *int64
+	ended_at                *time.Time
+	duration_ms             *int64
+	addduration_ms          *int64
+	clearedFields           map[string]struct{}
+	user                    *int
+	cleareduser             bool
+	done                    bool
+	oldValue                func(context.Context) (*StateRecord, error)
+	predicates              []predicate.StateRecord
+}
+
+var _ ent.Mutation = (*StateRecordMutation)(nil)
+
+// staterecordOption allows management of the mutation configuration using functional options.
+type staterecordOption func(*StateRecordMutation)
+
+// newStateRecordMutation creates new mutation for the StateRecord entity.
+func newStateRecordMutation(c config, op Op, opts ...staterecordOption) *StateRecordMutation {
+	m := &StateRecordMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStateRecord,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStateRecordID sets the ID field of the mutation.
+func withStateRecordID(id int) staterecordOption {
+	return func(m *StateRecordMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StateRecord
+		)
+		m.oldValue = func(ctx context.Context) (*StateRecord, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StateRecord.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStateRecord sets the old StateRecord of the mutation.
+func withStateRecord(node *StateRecord) staterecordOption {
+	return func(m *StateRecordMutation) {
+		m.oldValue = func(context.Context) (*StateRecord, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StateRecordMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StateRecordMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StateRecord entities.
+func (m *StateRecordMutation) SetID(id int) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StateRecordMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StateRecordMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().StateRecord.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *StateRecordMutation) SetUserID(i int) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *StateRecordMutation) UserID() (r int, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the StateRecord entity.
+// If the StateRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StateRecordMutation) OldUserID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *StateRecordMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *StateRecordMutation) SetKind(s staterecord.Kind) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *StateRecordMutation) Kind() (r staterecord.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the StateRecord entity.
+// If the StateRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StateRecordMutation) OldKind(ctx context.Context) (v staterecord.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *StateRecordMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *StateRecordMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *StateRecordMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the StateRecord entity.
+// If the StateRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StateRecordMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *StateRecordMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetPausedAt sets the "paused_at" field.
+func (m *StateRecordMutation) SetPausedAt(t time.Time) {
+	m.paused_at = &t
+}
+
+// PausedAt returns the value of the "paused_at" field in the mutation.
+func (m *StateRecordMutation) PausedAt() (r time.Time, exists bool) {
+	v := m.paused_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPausedAt returns the old "paused_at" field's value of the StateRecord entity.
+// If the StateRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StateRecordMutation) OldPausedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPausedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPausedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPausedAt: %w", err)
+	}
+	return oldValue.PausedAt, nil
+}
+
+// ClearPausedAt clears the value of the "paused_at" field.
+func (m *StateRecordMutation) ClearPausedAt() {
+	m.paused_at = nil
+	m.clearedFields[staterecord.FieldPausedAt] = struct{}{}
+}
+
+// PausedAtCleared returns if the "paused_at" field was cleared in this mutation.
+func (m *StateRecordMutation) PausedAtCleared() bool {
+	_, ok := m.clearedFields[staterecord.FieldPausedAt]
+	return ok
+}
+
+// ResetPausedAt resets all changes to the "paused_at" field.
+func (m *StateRecordMutation) ResetPausedAt() {
+	m.paused_at = nil
+	delete(m.clearedFields, staterecord.FieldPausedAt)
+}
+
+// SetAccumulatedPauseMs sets the "accumulated_pause_ms" field.
+func (m *StateRecordMutation) SetAccumulatedPauseMs(i int64) {
+	m.accumulated_pause_ms = &i
+	m.addaccumulated_pause_ms = nil
+}
+
+// AccumulatedPauseMs returns the value of the "accumulated_pause_ms" field in the mutation.
+func (m *StateRecordMutation) AccumulatedPauseMs() (r int64, exists bool) {
+	v := m.accumulated_pause_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccumulatedPauseMs returns the old "accumulated_pause_ms" field's value of the StateRecord entity.
+// If the StateRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StateRecordMutation) OldAccumulatedPauseMs(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccumulatedPauseMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccumulatedPauseMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccumulatedPauseMs: %w", err)
+	}
+	return oldValue.AccumulatedPauseMs, nil
+}
+
+// AddAccumulatedPauseMs adds i to the "accumulated_pause_ms" field.
+func (m *StateRecordMutation) AddAccumulatedPauseMs(i int64) {
+	if m.addaccumulated_pause_ms != nil {
+		*m.addaccumulated_pause_ms += i
+	} else {
+		m.addaccumulated_pause_ms = &i
+	}
+}
+
+// AddedAccumulatedPauseMs returns the value that was added to the "accumulated_pause_ms" field in this mutation.
+func (m *StateRecordMutation) AddedAccumulatedPauseMs() (r int64, exists bool) {
+	v := m.addaccumulated_pause_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAccumulatedPauseMs resets all changes to the "accumulated_pause_ms" field.
+func (m *StateRecordMutation) ResetAccumulatedPauseMs() {
+	m.accumulated_pause_ms = nil
+	m.addaccumulated_pause_ms = nil
+}
+
+// SetEndedAt sets the "ended_at" field.
+func (m *StateRecordMutation) SetEndedAt(t time.Time) {
+	m.ended_at = &t
+}
+
+// EndedAt returns the value of the "ended_at" field in the mutation.
+func (m *StateRecordMutation) EndedAt() (r time.Time, exists bool) {
+	v := m.ended_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndedAt returns the old "ended_at" field's value of the StateRecord entity.
+// If the StateRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StateRecordMutation) OldEndedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndedAt: %w", err)
+	}
+	return oldValue.EndedAt, nil
+}
+
+// ClearEndedAt clears the value of the "ended_at" field.
+func (m *StateRecordMutation) ClearEndedAt() {
+	m.ended_at = nil
+	m.clearedFields[staterecord.FieldEndedAt] = struct{}{}
+}
+
+// EndedAtCleared returns if the "ended_at" field was cleared in this mutation.
+func (m *StateRecordMutation) EndedAtCleared() bool {
+	_, ok := m.clearedFields[staterecord.FieldEndedAt]
+	return ok
+}
+
+// ResetEndedAt resets all changes to the "ended_at" field.
+func (m *StateRecordMutation) ResetEndedAt() {
+	m.ended_at = nil
+	delete(m.clearedFields, staterecord.FieldEndedAt)
+}
+
+// SetDurationMs sets the "duration_ms" field.
+func (m *StateRecordMutation) SetDurationMs(i int64) {
+	m.duration_ms = &i
+	m.addduration_ms = nil
+}
+
+// DurationMs returns the value of the "duration_ms" field in the mutation.
+func (m *StateRecordMutation) DurationMs() (r int64, exists bool) {
+	v := m.duration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDurationMs returns the old "duration_ms" field's value of the StateRecord entity.
+// If the StateRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StateRecordMutation) OldDurationMs(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDurationMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDurationMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDurationMs: %w", err)
+	}
+	return oldValue.DurationMs, nil
+}
+
+// AddDurationMs adds i to the "duration_ms" field.
+func (m *StateRecordMutation) AddDurationMs(i int64) {
+	if m.addduration_ms != nil {
+		*m.addduration_ms += i
+	} else {
+		m.addduration_ms = &i
+	}
+}
+
+// AddedDurationMs returns the value that was added to the "duration_ms" field in this mutation.
+func (m *StateRecordMutation) AddedDurationMs() (r int64, exists bool) {
+	v := m.addduration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDurationMs clears the value of the "duration_ms" field.
+func (m *StateRecordMutation) ClearDurationMs() {
+	m.duration_ms = nil
+	m.addduration_ms = nil
+	m.clearedFields[staterecord.FieldDurationMs] = struct{}{}
+}
+
+// DurationMsCleared returns if the "duration_ms" field was cleared in this mutation.
+func (m *StateRecordMutation) DurationMsCleared() bool {
+	_, ok := m.clearedFields[staterecord.FieldDurationMs]
+	return ok
+}
+
+// ResetDurationMs resets all changes to the "duration_ms" field.
+func (m *StateRecordMutation) ResetDurationMs() {
+	m.duration_ms = nil
+	m.addduration_ms = nil
+	delete(m.clearedFields, staterecord.FieldDurationMs)
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *StateRecordMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[staterecord.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *StateRecordMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *StateRecordMutation) UserIDs() (ids []int) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *StateRecordMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the StateRecordMutation builder.
+func (m *StateRecordMutation) Where(ps ...predicate.StateRecord) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StateRecordMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StateRecordMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.StateRecord, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StateRecordMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StateRecordMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (StateRecord).
+func (m *StateRecordMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StateRecordMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.user != nil {
+		fields = append(fields, staterecord.FieldUserID)
+	}
+	if m.kind != nil {
+		fields = append(fields, staterecord.FieldKind)
+	}
+	if m.started_at != nil {
+		fields = append(fields, staterecord.FieldStartedAt)
+	}
+	if m.paused_at != nil {
+		fields = append(fields, staterecord.FieldPausedAt)
+	}
+	if m.accumulated_pause_ms != nil {
+		fields = append(fields, staterecord.FieldAccumulatedPauseMs)
+	}
+	if m.ended_at != nil {
+		fields = append(fields, staterecord.FieldEndedAt)
+	}
+	if m.duration_ms != nil {
+		fields = append(fields, staterecord.FieldDurationMs)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StateRecordMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case staterecord.FieldUserID:
+		return m.UserID()
+	case staterecord.FieldKind:
+		return m.Kind()
+	case staterecord.FieldStartedAt:
+		return m.StartedAt()
+	case staterecord.FieldPausedAt:
+		return m.PausedAt()
+	case staterecord.FieldAccumulatedPauseMs:
+		return m.AccumulatedPauseMs()
+	case staterecord.FieldEndedAt:
+		return m.EndedAt()
+	case staterecord.FieldDurationMs:
+		return m.DurationMs()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StateRecordMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case staterecord.FieldUserID:
+		return m.OldUserID(ctx)
+	case staterecord.FieldKind:
+		return m.OldKind(ctx)
+	case staterecord.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case staterecord.FieldPausedAt:
+		return m.OldPausedAt(ctx)
+	case staterecord.FieldAccumulatedPauseMs:
+		return m.OldAccumulatedPauseMs(ctx)
+	case staterecord.FieldEndedAt:
+		return m.OldEndedAt(ctx)
+	case staterecord.FieldDurationMs:
+		return m.OldDurationMs(ctx)
+	}
+	return nil, fmt.Errorf("unknown StateRecord field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StateRecordMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case staterecord.FieldUserID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case staterecord.FieldKind:
+		v, ok := value.(staterecord.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case staterecord.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case staterecord.FieldPausedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPausedAt(v)
+		return nil
+	case staterecord.FieldAccumulatedPauseMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccumulatedPauseMs(v)
+		return nil
+	case staterecord.FieldEndedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndedAt(v)
+		return nil
+	case staterecord.FieldDurationMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDurationMs(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StateRecord field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StateRecordMutation) AddedFields() []string {
+	var fields []string
+	if m.addaccumulated_pause_ms != nil {
+		fields = append(fields, staterecord.FieldAccumulatedPauseMs)
+	}
+	if m.addduration_ms != nil {
+		fields = append(fields, staterecord.FieldDurationMs)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StateRecordMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case staterecord.FieldAccumulatedPauseMs:
+		return m.AddedAccumulatedPauseMs()
+	case staterecord.FieldDurationMs:
+		return m.AddedDurationMs()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StateRecordMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case staterecord.FieldAccumulatedPauseMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAccumulatedPauseMs(v)
+		return nil
+	case staterecord.FieldDurationMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDurationMs(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StateRecord numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StateRecordMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(staterecord.FieldPausedAt) {
+		fields = append(fields, staterecord.FieldPausedAt)
+	}
+	if m.FieldCleared(staterecord.FieldEndedAt) {
+		fields = append(fields, staterecord.FieldEndedAt)
+	}
+	if m.FieldCleared(staterecord.FieldDurationMs) {
+		fields = append(fields, staterecord.FieldDurationMs)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StateRecordMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StateRecordMutation) ClearField(name string) error {
+	switch name {
+	case staterecord.FieldPausedAt:
+		m.ClearPausedAt()
+		return nil
+	case staterecord.FieldEndedAt:
+		m.ClearEndedAt()
+		return nil
+	case staterecord.FieldDurationMs:
+		m.ClearDurationMs()
+		return nil
+	}
+	return fmt.Errorf("unknown StateRecord nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StateRecordMutation) ResetField(name string) error {
+	switch name {
+	case staterecord.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case staterecord.FieldKind:
+		m.ResetKind()
+		return nil
+	case staterecord.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case staterecord.FieldPausedAt:
+		m.ResetPausedAt()
+		return nil
+	case staterecord.FieldAccumulatedPauseMs:
+		m.ResetAccumulatedPauseMs()
+		return nil
+	case staterecord.FieldEndedAt:
+		m.ResetEndedAt()
+		return nil
+	case staterecord.FieldDurationMs:
+		m.ResetDurationMs()
+		return nil
+	}
+	return fmt.Errorf("unknown StateRecord field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StateRecordMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.user != nil {
+		edges = append(edges, staterecord.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StateRecordMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case staterecord.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StateRecordMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StateRecordMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StateRecordMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareduser {
+		edges = append(edges, staterecord.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StateRecordMutation) EdgeCleared(name string) bool {
+	switch name {
+	case staterecord.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StateRecordMutation) ClearEdge(name string) error {
+	switch name {
+	case staterecord.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown StateRecord unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StateRecordMutation) ResetEdge(name string) error {
+	switch name {
+	case staterecord.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown StateRecord edge %s", name)
+}
+
 // StateRequirementMutation represents an operation that mutates the StateRequirement nodes in the graph.
 type StateRequirementMutation struct {
 	config
@@ -17814,6 +18656,9 @@ type UserMutation struct {
 	refresh_tokens        map[string]struct{}
 	removedrefresh_tokens map[string]struct{}
 	clearedrefresh_tokens bool
+	state_records         map[int]struct{}
+	removedstate_records  map[int]struct{}
+	clearedstate_records  bool
 	done                  bool
 	oldValue              func(context.Context) (*User, error)
 	predicates            []predicate.User
@@ -18085,6 +18930,60 @@ func (m *UserMutation) ResetRefreshTokens() {
 	m.removedrefresh_tokens = nil
 }
 
+// AddStateRecordIDs adds the "state_records" edge to the StateRecord entity by ids.
+func (m *UserMutation) AddStateRecordIDs(ids ...int) {
+	if m.state_records == nil {
+		m.state_records = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.state_records[ids[i]] = struct{}{}
+	}
+}
+
+// ClearStateRecords clears the "state_records" edge to the StateRecord entity.
+func (m *UserMutation) ClearStateRecords() {
+	m.clearedstate_records = true
+}
+
+// StateRecordsCleared reports if the "state_records" edge to the StateRecord entity was cleared.
+func (m *UserMutation) StateRecordsCleared() bool {
+	return m.clearedstate_records
+}
+
+// RemoveStateRecordIDs removes the "state_records" edge to the StateRecord entity by IDs.
+func (m *UserMutation) RemoveStateRecordIDs(ids ...int) {
+	if m.removedstate_records == nil {
+		m.removedstate_records = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.state_records, ids[i])
+		m.removedstate_records[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedStateRecords returns the removed IDs of the "state_records" edge to the StateRecord entity.
+func (m *UserMutation) RemovedStateRecordsIDs() (ids []int) {
+	for id := range m.removedstate_records {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// StateRecordsIDs returns the "state_records" edge IDs in the mutation.
+func (m *UserMutation) StateRecordsIDs() (ids []int) {
+	for id := range m.state_records {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetStateRecords resets all changes to the "state_records" edge.
+func (m *UserMutation) ResetStateRecords() {
+	m.state_records = nil
+	m.clearedstate_records = false
+	m.removedstate_records = nil
+}
+
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -18252,9 +19151,12 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.refresh_tokens != nil {
 		edges = append(edges, user.EdgeRefreshTokens)
+	}
+	if m.state_records != nil {
+		edges = append(edges, user.EdgeStateRecords)
 	}
 	return edges
 }
@@ -18269,15 +19171,24 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeStateRecords:
+		ids := make([]ent.Value, 0, len(m.state_records))
+		for id := range m.state_records {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.removedrefresh_tokens != nil {
 		edges = append(edges, user.EdgeRefreshTokens)
+	}
+	if m.removedstate_records != nil {
+		edges = append(edges, user.EdgeStateRecords)
 	}
 	return edges
 }
@@ -18292,15 +19203,24 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeStateRecords:
+		ids := make([]ent.Value, 0, len(m.removedstate_records))
+		for id := range m.removedstate_records {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedrefresh_tokens {
 		edges = append(edges, user.EdgeRefreshTokens)
+	}
+	if m.clearedstate_records {
+		edges = append(edges, user.EdgeStateRecords)
 	}
 	return edges
 }
@@ -18311,6 +19231,8 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 	switch name {
 	case user.EdgeRefreshTokens:
 		return m.clearedrefresh_tokens
+	case user.EdgeStateRecords:
+		return m.clearedstate_records
 	}
 	return false
 }
@@ -18329,6 +19251,9 @@ func (m *UserMutation) ResetEdge(name string) error {
 	switch name {
 	case user.EdgeRefreshTokens:
 		m.ResetRefreshTokens()
+		return nil
+	case user.EdgeStateRecords:
+		m.ResetStateRecords()
 		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)

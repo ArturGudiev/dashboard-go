@@ -75,6 +75,9 @@ type SequenceItem func(*sql.Selector)
 // State is the predicate function for state builders.
 type State func(*sql.Selector)
 
+// StateRecord is the predicate function for staterecord builders.
+type StateRecord func(*sql.Selector)
+
 // StateRequirement is the predicate function for staterequirement builders.
 type StateRequirement func(*sql.Selector)
 

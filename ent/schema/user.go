@@ -30,5 +30,6 @@ func (User) Fields() []ent.Field {
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("refresh_tokens", RefreshToken.Type),
+		edge.To("state_records", StateRecord.Type),
 	}
 }

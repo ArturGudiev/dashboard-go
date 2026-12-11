@@ -287,6 +287,29 @@ func HasRefreshTokensWith(preds ...predicate.RefreshToken) predicate.User {
 	})
 }
 
+// HasStateRecords applies the HasEdge predicate on the "state_records" edge.
+func HasStateRecords() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, StateRecordsTable, StateRecordsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasStateRecordsWith applies the HasEdge predicate on the "state_records" edge with a given conditions (other predicates).
+func HasStateRecordsWith(preds ...predicate.StateRecord) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newStateRecordsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.User) predicate.User {
 	return predicate.User(sql.AndPredicates(predicates...))

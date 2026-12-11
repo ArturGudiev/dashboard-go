@@ -58,6 +58,8 @@ type Tx struct {
 	SequenceItem *SequenceItemClient
 	// State is the client for interacting with the State builders.
 	State *StateClient
+	// StateRecord is the client for interacting with the StateRecord builders.
+	StateRecord *StateRecordClient
 	// StateRequirement is the client for interacting with the StateRequirement builders.
 	StateRequirement *StateRequirementClient
 	// StateRequirementCheck is the client for interacting with the StateRequirementCheck builders.
@@ -226,6 +228,7 @@ func (tx *Tx) init() {
 	tx.Script = NewScriptClient(tx.config)
 	tx.SequenceItem = NewSequenceItemClient(tx.config)
 	tx.State = NewStateClient(tx.config)
+	tx.StateRecord = NewStateRecordClient(tx.config)
 	tx.StateRequirement = NewStateRequirementClient(tx.config)
 	tx.StateRequirementCheck = NewStateRequirementCheckClient(tx.config)
 	tx.Story = NewStoryClient(tx.config)

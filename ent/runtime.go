@@ -27,6 +27,7 @@ import (
 	"arturgudiev/dashboard/ent/script"
 	"arturgudiev/dashboard/ent/sequenceitem"
 	"arturgudiev/dashboard/ent/state"
+	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/staterequirement"
 	"arturgudiev/dashboard/ent/staterequirementcheck"
 	"arturgudiev/dashboard/ent/story"
@@ -477,6 +478,26 @@ func init() {
 	stateDescID := stateFields[0].Descriptor()
 	// state.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	state.IDValidator = stateDescID.Validators[0].(func(int) error)
+	staterecordFields := schema.StateRecord{}.Fields()
+	_ = staterecordFields
+	// staterecordDescUserID is the schema descriptor for user_id field.
+	staterecordDescUserID := staterecordFields[1].Descriptor()
+	// staterecord.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	staterecord.UserIDValidator = staterecordDescUserID.Validators[0].(func(int) error)
+	// staterecordDescAccumulatedPauseMs is the schema descriptor for accumulated_pause_ms field.
+	staterecordDescAccumulatedPauseMs := staterecordFields[5].Descriptor()
+	// staterecord.DefaultAccumulatedPauseMs holds the default value on creation for the accumulated_pause_ms field.
+	staterecord.DefaultAccumulatedPauseMs = staterecordDescAccumulatedPauseMs.Default.(int64)
+	// staterecord.AccumulatedPauseMsValidator is a validator for the "accumulated_pause_ms" field. It is called by the builders before save.
+	staterecord.AccumulatedPauseMsValidator = staterecordDescAccumulatedPauseMs.Validators[0].(func(int64) error)
+	// staterecordDescDurationMs is the schema descriptor for duration_ms field.
+	staterecordDescDurationMs := staterecordFields[7].Descriptor()
+	// staterecord.DurationMsValidator is a validator for the "duration_ms" field. It is called by the builders before save.
+	staterecord.DurationMsValidator = staterecordDescDurationMs.Validators[0].(func(int64) error)
+	// staterecordDescID is the schema descriptor for id field.
+	staterecordDescID := staterecordFields[0].Descriptor()
+	// staterecord.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	staterecord.IDValidator = staterecordDescID.Validators[0].(func(int) error)
 	staterequirementFields := schema.StateRequirement{}.Fields()
 	_ = staterequirementFields
 	// staterequirementDescDescription is the schema descriptor for description field.

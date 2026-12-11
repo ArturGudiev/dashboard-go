@@ -50,6 +50,7 @@ func InitializeApp() (*App, error) {
 		repositories.NewStateRequirementChecksRepository,
 		repositories.NewUsersRepository,
 		repositories.NewRefreshTokensRepository,
+		repositories.NewStateRecordsRepository,
 		repositories.NewQuestionsRepository,
 		repositories.NewStoriesRepository,
 		repositories.NewEpicsRepository,
@@ -189,6 +190,7 @@ func provideApp(
 	stateRequirementChecksRepository *repositories.StateRequirementChecksRepository,
 	usersRepository *repositories.UsersRepository,
 	refreshTokensRepository *repositories.RefreshTokensRepository,
+	stateRecordsRepository *repositories.StateRecordsRepository,
 ) *App {
 	hub := ws.NewHub()
 	go hub.Run()
@@ -243,6 +245,7 @@ func provideApp(
 		LongTasksProgressesRepository:            longTasksProgressesRepository,
 		UsersRepository:                          usersRepository,
 		RefreshTokensRepository:                  refreshTokensRepository,
+		StateRecordsRepository:                   stateRecordsRepository,
 		FilesService:                             services.NewFilesService(),
 		SequenceService:                          services.NewSequenceService(client),
 		Hub:                                      hub,

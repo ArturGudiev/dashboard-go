@@ -60,6 +60,7 @@ type App struct {
 	LongTasksProgressesRepository            *repositories.LongTasksProgressesRepository
 	UsersRepository                          *repositories.UsersRepository
 	RefreshTokensRepository                  *repositories.RefreshTokensRepository
+	StateRecordsRepository                   *repositories.StateRecordsRepository
 	FilesService                             *services.FilesService
 	SequenceService                          *services.SequenceService
 	Hub                                      *ws.Hub

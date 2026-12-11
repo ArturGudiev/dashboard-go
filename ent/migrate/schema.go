@@ -472,6 +472,41 @@ var (
 		Columns:    StatesColumns,
 		PrimaryKey: []*schema.Column{StatesColumns[0]},
 	}
+	// StateRecordsColumns holds the columns for the "state_records" table.
+	StateRecordsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"active", "processing", "tired", "overloaded", "hard", "dont_know"}},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "paused_at", Type: field.TypeTime, Nullable: true},
+		{Name: "accumulated_pause_ms", Type: field.TypeInt64, Default: 0},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "duration_ms", Type: field.TypeInt64, Nullable: true},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// StateRecordsTable holds the schema information for the "state_records" table.
+	StateRecordsTable = &schema.Table{
+		Name:       "state_records",
+		Columns:    StateRecordsColumns,
+		PrimaryKey: []*schema.Column{StateRecordsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "state_records_users_state_records",
+				Columns:    []*schema.Column{StateRecordsColumns[7]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "staterecord_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{StateRecordsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "ended_at IS NULL",
+				},
+			},
+		},
+	}
 	// StateRequirementsColumns holds the columns for the "state_requirements" table.
 	StateRequirementsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -614,6 +649,7 @@ var (
 		ScriptsTable,
 		SequenceItemsTable,
 		StatesTable,
+		StateRecordsTable,
 		StateRequirementsTable,
 		StateRequirementChecksTable,
 		StoriesTable,
@@ -650,6 +686,7 @@ func init() {
 	SequenceItemsTable.Annotation = &entsql.Annotation{
 		Table: "sequence_items",
 	}
+	StateRecordsTable.ForeignKeys[0].RefTable = UsersTable
 	StateRequirementsTable.ForeignKeys[0].RefTable = StatesTable
 	StateRequirementChecksTable.ForeignKeys[0].RefTable = StateRequirementsTable
 	VariablesStacksTable.Annotation = &entsql.Annotation{

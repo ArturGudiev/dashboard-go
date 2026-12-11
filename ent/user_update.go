@@ -5,6 +5,7 @@ package ent
 import (
 	"arturgudiev/dashboard/ent/predicate"
 	"arturgudiev/dashboard/ent/refreshtoken"
+	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/user"
 	"context"
 	"errors"
@@ -85,6 +86,21 @@ func (_u *UserUpdate) AddRefreshTokens(v ...*RefreshToken) *UserUpdate {
 	return _u.AddRefreshTokenIDs(ids...)
 }
 
+// AddStateRecordIDs adds the "state_records" edge to the StateRecord entity by IDs.
+func (_u *UserUpdate) AddStateRecordIDs(ids ...int) *UserUpdate {
+	_u.mutation.AddStateRecordIDs(ids...)
+	return _u
+}
+
+// AddStateRecords adds the "state_records" edges to the StateRecord entity.
+func (_u *UserUpdate) AddStateRecords(v ...*StateRecord) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddStateRecordIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
@@ -109,6 +125,27 @@ func (_u *UserUpdate) RemoveRefreshTokens(v ...*RefreshToken) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRefreshTokenIDs(ids...)
+}
+
+// ClearStateRecords clears all "state_records" edges to the StateRecord entity.
+func (_u *UserUpdate) ClearStateRecords() *UserUpdate {
+	_u.mutation.ClearStateRecords()
+	return _u
+}
+
+// RemoveStateRecordIDs removes the "state_records" edge to StateRecord entities by IDs.
+func (_u *UserUpdate) RemoveStateRecordIDs(ids ...int) *UserUpdate {
+	_u.mutation.RemoveStateRecordIDs(ids...)
+	return _u
+}
+
+// RemoveStateRecords removes "state_records" edges to StateRecord entities.
+func (_u *UserUpdate) RemoveStateRecords(v ...*StateRecord) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveStateRecordIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -224,6 +261,51 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.StateRecordsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StateRecordsTable,
+			Columns: []string{user.StateRecordsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedStateRecordsIDs(); len(nodes) > 0 && !_u.mutation.StateRecordsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StateRecordsTable,
+			Columns: []string{user.StateRecordsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StateRecordsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StateRecordsTable,
+			Columns: []string{user.StateRecordsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{user.Label}
@@ -301,6 +383,21 @@ func (_u *UserUpdateOne) AddRefreshTokens(v ...*RefreshToken) *UserUpdateOne {
 	return _u.AddRefreshTokenIDs(ids...)
 }
 
+// AddStateRecordIDs adds the "state_records" edge to the StateRecord entity by IDs.
+func (_u *UserUpdateOne) AddStateRecordIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.AddStateRecordIDs(ids...)
+	return _u
+}
+
+// AddStateRecords adds the "state_records" edges to the StateRecord entity.
+func (_u *UserUpdateOne) AddStateRecords(v ...*StateRecord) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddStateRecordIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
@@ -325,6 +422,27 @@ func (_u *UserUpdateOne) RemoveRefreshTokens(v ...*RefreshToken) *UserUpdateOne 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRefreshTokenIDs(ids...)
+}
+
+// ClearStateRecords clears all "state_records" edges to the StateRecord entity.
+func (_u *UserUpdateOne) ClearStateRecords() *UserUpdateOne {
+	_u.mutation.ClearStateRecords()
+	return _u
+}
+
+// RemoveStateRecordIDs removes the "state_records" edge to StateRecord entities by IDs.
+func (_u *UserUpdateOne) RemoveStateRecordIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.RemoveStateRecordIDs(ids...)
+	return _u
+}
+
+// RemoveStateRecords removes "state_records" edges to StateRecord entities.
+func (_u *UserUpdateOne) RemoveStateRecords(v ...*StateRecord) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveStateRecordIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -463,6 +581,51 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(refreshtoken.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.StateRecordsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StateRecordsTable,
+			Columns: []string{user.StateRecordsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedStateRecordsIDs(); len(nodes) > 0 && !_u.mutation.StateRecordsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StateRecordsTable,
+			Columns: []string{user.StateRecordsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StateRecordsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StateRecordsTable,
+			Columns: []string{user.StateRecordsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

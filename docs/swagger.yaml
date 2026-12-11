@@ -722,6 +722,15 @@ definitions:
       variableValue:
         type: string
     type: object
+  handlers.PatchDefinitionByIDRequest:
+    properties:
+      description:
+        type: string
+      notes:
+        type: string
+      value:
+        type: string
+    type: object
   handlers.PatchDirectionByIDRequest:
     properties:
       closed:
@@ -738,6 +747,17 @@ definitions:
       description:
         type: string
       notes:
+        type: string
+    type: object
+  handlers.PatchKnowledgeBitByIDRequest:
+    properties:
+      description:
+        type: string
+      extension:
+        type: string
+      notes:
+        type: string
+      value:
         type: string
     type: object
   handlers.PatchLongTaskByIDRequest:
@@ -771,6 +791,32 @@ definitions:
         type: string
     required:
     - solution
+    type: object
+  handlers.StartStateRecordRequest:
+    properties:
+      kind:
+        type: string
+    required:
+    - kind
+    type: object
+  handlers.StateRecordResponse:
+    properties:
+      accumulated_pause_ms:
+        type: integer
+      duration_ms:
+        type: integer
+      ended_at:
+        type: string
+      id:
+        type: integer
+      kind:
+        type: string
+      paused_at:
+        type: string
+      started_at:
+        type: string
+      user_id:
+        type: integer
     type: object
   handlers.TaskIDRequest:
     properties:
@@ -859,6 +905,51 @@ definitions:
     required:
     - filePath
     type: object
+  handlers.appendSequenceItemsRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/handlers.sequenceItemRefRequest'
+        type: array
+      kind:
+        type: string
+      ownerId:
+        type: integer
+      ownerType:
+        type: string
+    required:
+    - items
+    - kind
+    - ownerType
+    type: object
+  handlers.deleteSequenceItemRequest:
+    properties:
+      itemId:
+        type: integer
+      itemType:
+        type: string
+      kind:
+        type: string
+      ownerId:
+        type: integer
+      ownerType:
+        type: string
+    required:
+    - itemId
+    - itemType
+    - kind
+    - ownerType
+    type: object
+  handlers.sequenceItemRefRequest:
+    properties:
+      id:
+        type: integer
+      type:
+        type: string
+    required:
+    - id
+    - type
+    type: object
   models.AliasModel:
     properties:
       alias:
@@ -905,6 +996,95 @@ definitions:
       variableName:
         type: string
       variableValue:
+        type: string
+    type: object
+  models.DefinitionFull:
+    properties:
+      actions:
+        items:
+          type: integer
+        type: array
+      definitions:
+        items:
+          type: integer
+        type: array
+      epics:
+        items:
+          type: integer
+        type: array
+      id:
+        type: integer
+      knowledgeBits:
+        items:
+          type: integer
+        type: array
+      knowledgeNodes:
+        items:
+          type: integer
+        type: array
+      name:
+        type: string
+      notes:
+        type: string
+      parentContainers:
+        items:
+          $ref: '#/definitions/models.ContainerDescription'
+        type: array
+      problems:
+        items:
+          type: integer
+        type: array
+      questions:
+        items:
+          type: integer
+        type: array
+      stories:
+        items:
+          type: integer
+        type: array
+      tags:
+        items:
+          type: string
+        type: array
+      tasks:
+        items:
+          type: integer
+        type: array
+      value:
+        type: string
+    type: object
+  models.DefinitionPartial:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      notes:
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      value:
+        type: string
+    type: object
+  models.DefinitionShort:
+    properties:
+      name:
+        example: absolute value
+        type: string
+      notes:
+        example: ""
+        type: string
+      tags:
+        example:
+        - math
+        - symbols
+        items:
+          type: string
+        type: array
+      value:
+        example: \lvert \rvert
         type: string
     type: object
   models.DirectionFull:
@@ -1074,6 +1254,95 @@ definitions:
           $ref: '#/definitions/models.HierarchicalTaskNode'
         type: array
       description:
+        type: string
+    type: object
+  models.KnowledgeBitFull:
+    properties:
+      actions:
+        items:
+          type: integer
+        type: array
+      definitions:
+        items:
+          type: integer
+        type: array
+      epics:
+        items:
+          type: integer
+        type: array
+      extension:
+        type: string
+      id:
+        type: integer
+      knowledgeBits:
+        items:
+          type: integer
+        type: array
+      knowledgeNodes:
+        items:
+          type: integer
+        type: array
+      name:
+        type: string
+      notes:
+        type: string
+      parentContainers:
+        items:
+          $ref: '#/definitions/models.ContainerDescription'
+        type: array
+      problems:
+        items:
+          type: integer
+        type: array
+      questions:
+        items:
+          type: integer
+        type: array
+      stories:
+        items:
+          type: integer
+        type: array
+      tags:
+        items:
+          type: string
+        type: array
+      tasks:
+        items:
+          type: integer
+        type: array
+      value:
+        type: string
+    type: object
+  models.KnowledgeBitPartial:
+    properties:
+      extension:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      notes:
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      value:
+        type: string
+    type: object
+  models.KnowledgeBitShort:
+    properties:
+      extension:
+        type: string
+      name:
+        type: string
+      notes:
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      value:
         type: string
     type: object
   models.KnowledgeNodeFull:
@@ -1292,10 +1561,24 @@ definitions:
           type: string
         type: array
     type: object
+  models.NewDefinitionRequest:
+    properties:
+      definition:
+        $ref: '#/definitions/models.DefinitionShort'
+      parent:
+        $ref: '#/definitions/models.ContainerDescription'
+    type: object
   models.NewEpicRequest:
     properties:
       epic:
         $ref: '#/definitions/models.EpicShort'
+      parent:
+        $ref: '#/definitions/models.ContainerDescription'
+    type: object
+  models.NewKnowledgeBitRequest:
+    properties:
+      knowledgeBit:
+        $ref: '#/definitions/models.KnowledgeBitShort'
       parent:
         $ref: '#/definitions/models.ContainerDescription'
     type: object
@@ -2032,6 +2315,33 @@ definitions:
       encrypted:
         type: boolean
     type: object
+  services.SequenceEntry:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      type:
+        type: string
+    type: object
+  services.SequenceList:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/services.SequenceEntry'
+        type: array
+      ownerDescription:
+        type: string
+    type: object
+  services.SequenceOwner:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      type:
+        type: string
+    type: object
 host: localhost:8080
 info:
   contact:
@@ -2637,6 +2947,87 @@ paths:
       summary: Update container variable
       tags:
       - container variables
+  /definition/{id}:
+    get:
+      description: Returns a definition by its ID
+      parameters:
+      - description: Definition ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.DefinitionFull'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get definition by ID
+      tags:
+      - definitions
+    patch:
+      consumes:
+      - application/json
+      description: Partially updates a definition's name and/or value and/or notes
+      parameters:
+      - description: Definition ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Fields to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.PatchDefinitionByIDRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.DefinitionFull'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Patch definition by ID
+      tags:
+      - definitions
   /directions:
     get:
       consumes:
@@ -3452,6 +3843,42 @@ paths:
       summary: Finish multiple tasks recursively
       tags:
       - tasks
+  /get-definitions:
+    post:
+      consumes:
+      - application/json
+      description: Returns multiple definitions by their IDs
+      parameters:
+      - description: List of definition IDs
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.IDsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.DefinitionFull'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get definitions by IDs
+      tags:
+      - definitions
   /get-epics:
     post:
       consumes:
@@ -3488,6 +3915,42 @@ paths:
       summary: Get epics by IDs
       tags:
       - epics
+  /get-knowledge-bits:
+    post:
+      consumes:
+      - application/json
+      description: Returns multiple knowledge bits by their IDs
+      parameters:
+      - description: List of knowledge bit IDs
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.IDsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.KnowledgeBitFull'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get knowledge bits by IDs
+      tags:
+      - knowledge-bits
   /get-knowledge-nodes:
     post:
       consumes:
@@ -3668,6 +4131,87 @@ paths:
       summary: Get tasks by IDs
       tags:
       - tasks
+  /knowledge-bit/{id}:
+    get:
+      description: Returns a knowledge bit by its ID
+      parameters:
+      - description: Knowledge bit ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.KnowledgeBitFull'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get knowledge bit by ID
+      tags:
+      - knowledge-bits
+    patch:
+      consumes:
+      - application/json
+      description: Partially updates a knowledge bit's name and/or value and/or notes
+      parameters:
+      - description: Knowledge bit ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Fields to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.PatchKnowledgeBitByIDRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.KnowledgeBitFull'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Patch knowledge bit by ID
+      tags:
+      - knowledge-bits
   /knowledge-node/{id}:
     get:
       description: Returns a knowledge node by its ID
@@ -4358,6 +4902,46 @@ paths:
       summary: Add long task submission
       tags:
       - long-tasks
+  /new-definition:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new definition with optional parent relationship
+      parameters:
+      - description: Definition creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.NewDefinitionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.DefinitionFull'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create new definition
+      tags:
+      - definitions
   /new-epic:
     post:
       consumes:
@@ -4442,6 +5026,46 @@ paths:
       summary: Create hierarchical tasks
       tags:
       - tasks
+  /new-knowledge-bit:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new knowledge bit with optional parent relationship
+      parameters:
+      - description: Knowledge bit creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.NewKnowledgeBitRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.KnowledgeBitFull'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create new knowledge bit
+      tags:
+      - knowledge-bits
   /new-knowledge-node:
     post:
       consumes:
@@ -5359,6 +5983,150 @@ paths:
       summary: Validate script code
       tags:
       - scripts
+  /sequence-items:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: Item to remove
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.deleteSequenceItemRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/services.SequenceList'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Remove one item from a stack or queue
+      tags:
+      - sequences
+    get:
+      description: Returns tasks, problems, and questions in stack or queue order
+      parameters:
+      - description: stack or queue
+        in: query
+        name: kind
+        required: true
+        type: string
+      - description: global, epic, story, or task
+        in: query
+        name: ownerType
+        required: true
+        type: string
+      - description: 0 for global
+        in: query
+        name: ownerId
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/services.SequenceList'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List stack or queue items
+      tags:
+      - sequences
+    post:
+      consumes:
+      - application/json
+      description: Skips items that are already in the list. Creates the container
+        list on first append.
+      parameters:
+      - description: Items to append
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.appendSequenceItemsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/services.SequenceList'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Append items to a stack or queue
+      tags:
+      - sequences
+  /sequence-owners:
+    get:
+      parameters:
+      - description: stack or queue
+        in: query
+        name: kind
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/services.SequenceOwner'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List containers that have a stack or queue
+      tags:
+      - sequences
   /solve-problem/{id}:
     put:
       consumes:
@@ -5404,6 +6172,168 @@ paths:
       summary: Solve problem
       tags:
       - problems
+  /state-records:
+    post:
+      consumes:
+      - application/json
+      description: Closes any open session for the current user, then starts the given
+        kind
+      parameters:
+      - description: State kind
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.StartStateRecordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.StateRecordResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Start a work-state session
+      tags:
+      - state records
+  /state-records/current:
+    get:
+      description: Returns the current user's open state record, or null when none
+        is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.StateRecordResponse'
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get the open work-state session
+      tags:
+      - state records
+  /state-records/current/pause:
+    post:
+      description: Freezes the current user's open state timer. Pausing again is a
+        no-op.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.StateRecordResponse'
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Pause the open work-state session
+      tags:
+      - state records
+  /state-records/current/resume:
+    post:
+      description: Continues a paused state timer. Resuming a running timer is a no-op.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.StateRecordResponse'
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Resume the open work-state session
+      tags:
+      - state records
+  /state-records/current/stop:
+    post:
+      description: Closes the current user's open state record and stores its duration,
+        excluding paused time
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.StateRecordResponse'
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Stop the open work-state session
+      tags:
+      - state records
   /state-requirements:
     get:
       consumes:
@@ -5963,6 +6893,40 @@ paths:
       summary: Get all tests
       tags:
       - tests
+  /update-definition:
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing definition by ID
+      parameters:
+      - description: Definition update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.DefinitionPartial'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.DefinitionFull'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update definition
+      tags:
+      - definitions
   /update-epic:
     put:
       consumes:
@@ -6003,6 +6967,40 @@ paths:
       summary: Update epic
       tags:
       - epics
+  /update-knowledge-bit:
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing knowledge bit by ID
+      parameters:
+      - description: Knowledge bit update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.KnowledgeBitPartial'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.KnowledgeBitFull'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update knowledge bit
+      tags:
+      - knowledge-bits
   /update-knowledge-node:
     put:
       consumes:

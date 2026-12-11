@@ -4,6 +4,7 @@ package ent
 
 import (
 	"arturgudiev/dashboard/ent/refreshtoken"
+	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/user"
 	"context"
 	"errors"
@@ -57,6 +58,21 @@ func (_c *UserCreate) AddRefreshTokens(v ...*RefreshToken) *UserCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddRefreshTokenIDs(ids...)
+}
+
+// AddStateRecordIDs adds the "state_records" edge to the StateRecord entity by IDs.
+func (_c *UserCreate) AddStateRecordIDs(ids ...int) *UserCreate {
+	_c.mutation.AddStateRecordIDs(ids...)
+	return _c
+}
+
+// AddStateRecords adds the "state_records" edges to the StateRecord entity.
+func (_c *UserCreate) AddStateRecords(v ...*StateRecord) *UserCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddStateRecordIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -175,6 +191,22 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(refreshtoken.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.StateRecordsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StateRecordsTable,
+			Columns: []string{user.StateRecordsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

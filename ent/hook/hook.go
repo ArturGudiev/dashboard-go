@@ -284,6 +284,18 @@ func (f StateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StateMutation", m)
 }
 
+// The StateRecordFunc type is an adapter to allow the use of ordinary
+// function as StateRecord mutator.
+type StateRecordFunc func(context.Context, *ent.StateRecordMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StateRecordFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StateRecordMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StateRecordMutation", m)
+}
+
 // The StateRequirementFunc type is an adapter to allow the use of ordinary
 // function as StateRequirement mutator.
 type StateRequirementFunc func(context.Context, *ent.StateRequirementMutation) (ent.Value, error)

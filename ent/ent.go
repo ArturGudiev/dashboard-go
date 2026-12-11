@@ -26,6 +26,7 @@ import (
 	"arturgudiev/dashboard/ent/script"
 	"arturgudiev/dashboard/ent/sequenceitem"
 	"arturgudiev/dashboard/ent/state"
+	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/staterequirement"
 	"arturgudiev/dashboard/ent/staterequirementcheck"
 	"arturgudiev/dashboard/ent/story"
@@ -125,6 +126,7 @@ func checkColumn(t, c string) error {
 			script.Table:                     script.ValidColumn,
 			sequenceitem.Table:               sequenceitem.ValidColumn,
 			state.Table:                      state.ValidColumn,
+			staterecord.Table:                staterecord.ValidColumn,
 			staterequirement.Table:           staterequirement.ValidColumn,
 			staterequirementcheck.Table:      staterequirementcheck.ValidColumn,
 			story.Table:                      story.ValidColumn,

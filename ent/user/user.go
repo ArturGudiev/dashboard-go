@@ -20,6 +20,8 @@ const (
 	FieldPassword = "password"
 	// EdgeRefreshTokens holds the string denoting the refresh_tokens edge name in mutations.
 	EdgeRefreshTokens = "refresh_tokens"
+	// EdgeStateRecords holds the string denoting the state_records edge name in mutations.
+	EdgeStateRecords = "state_records"
 	// Table holds the table name of the user in the database.
 	Table = "users"
 	// RefreshTokensTable is the table that holds the refresh_tokens relation/edge.
@@ -29,6 +31,13 @@ const (
 	RefreshTokensInverseTable = "refresh_tokens"
 	// RefreshTokensColumn is the table column denoting the refresh_tokens relation/edge.
 	RefreshTokensColumn = "user_id"
+	// StateRecordsTable is the table that holds the state_records relation/edge.
+	StateRecordsTable = "state_records"
+	// StateRecordsInverseTable is the table name for the StateRecord entity.
+	// It exists in this package in order to avoid circular dependency with the "staterecord" package.
+	StateRecordsInverseTable = "state_records"
+	// StateRecordsColumn is the table column denoting the state_records relation/edge.
+	StateRecordsColumn = "user_id"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -96,10 +105,31 @@ func ByRefreshTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newRefreshTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByStateRecordsCount orders the results by state_records count.
+func ByStateRecordsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newStateRecordsStep(), opts...)
+	}
+}
+
+// ByStateRecords orders the results by state_records terms.
+func ByStateRecords(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newStateRecordsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newRefreshTokensStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RefreshTokensInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, RefreshTokensTable, RefreshTokensColumn),
+	)
+}
+func newStateRecordsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(StateRecordsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, StateRecordsTable, StateRecordsColumn),
 	)
 }

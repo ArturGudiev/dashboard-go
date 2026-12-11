@@ -34,6 +34,7 @@ import (
 	"arturgudiev/dashboard/ent/script"
 	"arturgudiev/dashboard/ent/sequenceitem"
 	"arturgudiev/dashboard/ent/state"
+	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/staterequirement"
 	"arturgudiev/dashboard/ent/staterequirementcheck"
 	"arturgudiev/dashboard/ent/story"
@@ -99,6 +100,8 @@ type Client struct {
 	SequenceItem *SequenceItemClient
 	// State is the client for interacting with the State builders.
 	State *StateClient
+	// StateRecord is the client for interacting with the StateRecord builders.
+	StateRecord *StateRecordClient
 	// StateRequirement is the client for interacting with the StateRequirement builders.
 	StateRequirement *StateRequirementClient
 	// StateRequirementCheck is the client for interacting with the StateRequirementCheck builders.
@@ -147,6 +150,7 @@ func (c *Client) init() {
 	c.Script = NewScriptClient(c.config)
 	c.SequenceItem = NewSequenceItemClient(c.config)
 	c.State = NewStateClient(c.config)
+	c.StateRecord = NewStateRecordClient(c.config)
 	c.StateRequirement = NewStateRequirementClient(c.config)
 	c.StateRequirementCheck = NewStateRequirementCheckClient(c.config)
 	c.Story = NewStoryClient(c.config)
@@ -269,6 +273,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Script:                     NewScriptClient(cfg),
 		SequenceItem:               NewSequenceItemClient(cfg),
 		State:                      NewStateClient(cfg),
+		StateRecord:                NewStateRecordClient(cfg),
 		StateRequirement:           NewStateRequirementClient(cfg),
 		StateRequirementCheck:      NewStateRequirementCheckClient(cfg),
 		Story:                      NewStoryClient(cfg),
@@ -318,6 +323,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Script:                     NewScriptClient(cfg),
 		SequenceItem:               NewSequenceItemClient(cfg),
 		State:                      NewStateClient(cfg),
+		StateRecord:                NewStateRecordClient(cfg),
 		StateRequirement:           NewStateRequirementClient(cfg),
 		StateRequirementCheck:      NewStateRequirementCheckClient(cfg),
 		Story:                      NewStoryClient(cfg),
@@ -358,7 +364,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeBit, c.KnowledgeNode,
 		c.LogMessage, c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
 		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
-		c.RepetitiveTaskExecution, c.Script, c.SequenceItem, c.State,
+		c.RepetitiveTaskExecution, c.Script, c.SequenceItem, c.State, c.StateRecord,
 		c.StateRequirement, c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User,
 		c.VariablesStack,
 	} {
@@ -374,7 +380,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeBit, c.KnowledgeNode,
 		c.LogMessage, c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
 		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
-		c.RepetitiveTaskExecution, c.Script, c.SequenceItem, c.State,
+		c.RepetitiveTaskExecution, c.Script, c.SequenceItem, c.State, c.StateRecord,
 		c.StateRequirement, c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User,
 		c.VariablesStack,
 	} {
@@ -431,6 +437,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SequenceItem.mutate(ctx, m)
 	case *StateMutation:
 		return c.State.mutate(ctx, m)
+	case *StateRecordMutation:
+		return c.StateRecord.mutate(ctx, m)
 	case *StateRequirementMutation:
 		return c.StateRequirement.mutate(ctx, m)
 	case *StateRequirementCheckMutation:
@@ -3717,6 +3725,155 @@ func (c *StateClient) mutate(ctx context.Context, m *StateMutation) (Value, erro
 	}
 }
 
+// StateRecordClient is a client for the StateRecord schema.
+type StateRecordClient struct {
+	config
+}
+
+// NewStateRecordClient returns a client for the StateRecord from the given config.
+func NewStateRecordClient(c config) *StateRecordClient {
+	return &StateRecordClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `staterecord.Hooks(f(g(h())))`.
+func (c *StateRecordClient) Use(hooks ...Hook) {
+	c.hooks.StateRecord = append(c.hooks.StateRecord, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `staterecord.Intercept(f(g(h())))`.
+func (c *StateRecordClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StateRecord = append(c.inters.StateRecord, interceptors...)
+}
+
+// Create returns a builder for creating a StateRecord entity.
+func (c *StateRecordClient) Create() *StateRecordCreate {
+	mutation := newStateRecordMutation(c.config, OpCreate)
+	return &StateRecordCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StateRecord entities.
+func (c *StateRecordClient) CreateBulk(builders ...*StateRecordCreate) *StateRecordCreateBulk {
+	return &StateRecordCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StateRecordClient) MapCreateBulk(slice any, setFunc func(*StateRecordCreate, int)) *StateRecordCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StateRecordCreateBulk{err: fmt.Errorf("calling to StateRecordClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StateRecordCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StateRecordCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StateRecord.
+func (c *StateRecordClient) Update() *StateRecordUpdate {
+	mutation := newStateRecordMutation(c.config, OpUpdate)
+	return &StateRecordUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StateRecordClient) UpdateOne(_m *StateRecord) *StateRecordUpdateOne {
+	mutation := newStateRecordMutation(c.config, OpUpdateOne, withStateRecord(_m))
+	return &StateRecordUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StateRecordClient) UpdateOneID(id int) *StateRecordUpdateOne {
+	mutation := newStateRecordMutation(c.config, OpUpdateOne, withStateRecordID(id))
+	return &StateRecordUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StateRecord.
+func (c *StateRecordClient) Delete() *StateRecordDelete {
+	mutation := newStateRecordMutation(c.config, OpDelete)
+	return &StateRecordDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StateRecordClient) DeleteOne(_m *StateRecord) *StateRecordDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StateRecordClient) DeleteOneID(id int) *StateRecordDeleteOne {
+	builder := c.Delete().Where(staterecord.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StateRecordDeleteOne{builder}
+}
+
+// Query returns a query builder for StateRecord.
+func (c *StateRecordClient) Query() *StateRecordQuery {
+	return &StateRecordQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStateRecord},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StateRecord entity by its id.
+func (c *StateRecordClient) Get(ctx context.Context, id int) (*StateRecord, error) {
+	return c.Query().Where(staterecord.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StateRecordClient) GetX(ctx context.Context, id int) *StateRecord {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a StateRecord.
+func (c *StateRecordClient) QueryUser(_m *StateRecord) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(staterecord.Table, staterecord.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, staterecord.UserTable, staterecord.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StateRecordClient) Hooks() []Hook {
+	return c.hooks.StateRecord
+}
+
+// Interceptors returns the client interceptors.
+func (c *StateRecordClient) Interceptors() []Interceptor {
+	return c.inters.StateRecord
+}
+
+func (c *StateRecordClient) mutate(ctx context.Context, m *StateRecordMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StateRecordCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StateRecordUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StateRecordUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StateRecordDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StateRecord mutation op: %q", m.Op())
+	}
+}
+
 // StateRequirementClient is a client for the StateRequirement schema.
 type StateRequirementClient struct {
 	config
@@ -4554,6 +4711,22 @@ func (c *UserClient) QueryRefreshTokens(_m *User) *RefreshTokenQuery {
 	return query
 }
 
+// QueryStateRecords queries the state_records edge of a User.
+func (c *UserClient) QueryStateRecords(_m *User) *StateRecordQuery {
+	query := (&StateRecordClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(staterecord.Table, staterecord.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.StateRecordsTable, user.StateRecordsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *UserClient) Hooks() []Hook {
 	return c.hooks.User
@@ -4735,15 +4908,16 @@ type (
 		Direction, DirectionSubmission, Epic, KnowledgeBit, KnowledgeNode, LogMessage,
 		LongTask, LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission,
 		Problem, Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution,
-		Script, SequenceItem, State, StateRequirement, StateRequirementCheck, Story,
-		Task, Test, User, VariablesStack []ent.Hook
+		Script, SequenceItem, State, StateRecord, StateRequirement,
+		StateRequirementCheck, Story, Task, Test, User, VariablesStack []ent.Hook
 	}
 	inters struct {
 		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
 		Direction, DirectionSubmission, Epic, KnowledgeBit, KnowledgeNode, LogMessage,
 		LongTask, LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission,
 		Problem, Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution,
-		Script, SequenceItem, State, StateRequirement, StateRequirementCheck, Story,
-		Task, Test, User, VariablesStack []ent.Interceptor
+		Script, SequenceItem, State, StateRecord, StateRequirement,
+		StateRequirementCheck, Story, Task, Test, User,
+		VariablesStack []ent.Interceptor
 	}
 )

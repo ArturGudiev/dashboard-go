@@ -347,6 +347,13 @@ func main() {
 	router.DELETE("/scripts/:id", h.DeleteScript)
 	router.POST("/scripts/:id/run", h.RunScript)
 
+	// Work-state timer. Static /current paths before any /state-records/:id route.
+	router.GET("/state-records/current", h.GetCurrentStateRecord)
+	router.POST("/state-records/current/pause", h.PauseStateRecord)
+	router.POST("/state-records/current/resume", h.ResumeStateRecord)
+	router.POST("/state-records/current/stop", h.StopStateRecord)
+	router.POST("/state-records", h.StartStateRecord)
+
 	// State routes
 	router.GET("/states/:id", h.GetStateByID)
 	router.GET("/states", h.GetAllStates)
