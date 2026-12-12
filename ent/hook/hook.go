@@ -104,6 +104,18 @@ func (f EpicFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EpicMutation", m)
 }
 
+// The InboxItemFunc type is an adapter to allow the use of ordinary
+// function as InboxItem mutator.
+type InboxItemFunc func(context.Context, *ent.InboxItemMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InboxItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InboxItemMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InboxItemMutation", m)
+}
+
 // The KnowledgeBitFunc type is an adapter to allow the use of ordinary
 // function as KnowledgeBit mutator.
 type KnowledgeBitFunc func(context.Context, *ent.KnowledgeBitMutation) (ent.Value, error)

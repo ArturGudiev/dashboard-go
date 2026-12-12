@@ -49,9 +49,10 @@ type NewTaskRequest struct {
 	Parent *models.ContainerDescription `json:"parent,omitempty"`
 }
 
-// NewHierarchicalTasksRequest represents a request to create a tree of tasks
+// NewHierarchicalTasksRequest represents a request to create a tree of tasks.
+// Parent is optional: without it, the root tasks have no container.
 type NewHierarchicalTasksRequest struct {
-	Parent models.ContainerDescription   `json:"parent" binding:"required"`
+	Parent *models.ContainerDescription  `json:"parent,omitempty"`
 	Nodes  []models.HierarchicalTaskNode `json:"nodes" binding:"required"`
 }
 

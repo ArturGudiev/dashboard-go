@@ -11,6 +11,7 @@ import (
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
 	"arturgudiev/dashboard/ent/epic"
+	"arturgudiev/dashboard/ent/inboxitem"
 	"arturgudiev/dashboard/ent/knowledgebit"
 	"arturgudiev/dashboard/ent/knowledgenode"
 	"arturgudiev/dashboard/ent/logmessage"
@@ -190,6 +191,20 @@ func init() {
 	epicDescID := epicFields[0].Descriptor()
 	// epic.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	epic.IDValidator = epicDescID.Validators[0].(func(int) error)
+	inboxitemFields := schema.InboxItem{}.Fields()
+	_ = inboxitemFields
+	// inboxitemDescDescription is the schema descriptor for description field.
+	inboxitemDescDescription := inboxitemFields[2].Descriptor()
+	// inboxitem.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	inboxitem.DescriptionValidator = inboxitemDescDescription.Validators[0].(func(string) error)
+	// inboxitemDescCreatedAt is the schema descriptor for created_at field.
+	inboxitemDescCreatedAt := inboxitemFields[3].Descriptor()
+	// inboxitem.DefaultCreatedAt holds the default value on creation for the created_at field.
+	inboxitem.DefaultCreatedAt = inboxitemDescCreatedAt.Default.(func() time.Time)
+	// inboxitemDescID is the schema descriptor for id field.
+	inboxitemDescID := inboxitemFields[0].Descriptor()
+	// inboxitem.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	inboxitem.IDValidator = inboxitemDescID.Validators[0].(func(int) error)
 	knowledgebitFields := schema.KnowledgeBit{}.Fields()
 	_ = knowledgebitFields
 	// knowledgebitDescName is the schema descriptor for name field.

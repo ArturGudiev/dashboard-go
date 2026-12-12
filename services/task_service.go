@@ -265,7 +265,7 @@ func (s *TaskService) GetOpenTasksFullByDueDate(ctx context.Context, dayStart ti
 	return s.GetTasksFull(ctx, ids)
 }
 
-func (s *TaskService) AddHierarchicalTasks(ctx context.Context, parent models.ContainerDescription, nodes []models.HierarchicalTaskNode) ([]*models.TaskFull, error) {
+func (s *TaskService) AddHierarchicalTasks(ctx context.Context, parent *models.ContainerDescription, nodes []models.HierarchicalTaskNode) ([]*models.TaskFull, error) {
 	created := make([]*models.TaskFull, 0, len(nodes))
 	for _, node := range nodes {
 		taskFull, err := s.addHierarchicalTaskNode(ctx, parent, node)
@@ -277,12 +277,12 @@ func (s *TaskService) AddHierarchicalTasks(ctx context.Context, parent models.Co
 	return created, nil
 }
 
-func (s *TaskService) addHierarchicalTaskNode(ctx context.Context, parent models.ContainerDescription, node models.HierarchicalTaskNode) (*models.TaskFull, error) {
+func (s *TaskService) addHierarchicalTaskNode(ctx context.Context, parent *models.ContainerDescription, node models.HierarchicalTaskNode) (*models.TaskFull, error) {
 	taskFull, err := s.AddTask(ctx, models.TaskShort{
 		Description: node.Description,
 		Tags:        []string{},
 		Notes:       "",
-	}, &parent)
+	}, parent)
 	if err != nil {
 		return nil, err
 	}
@@ -291,7 +291,7 @@ func (s *TaskService) addHierarchicalTaskNode(ctx context.Context, parent models
 		return taskFull, nil
 	}
 
-	taskParent := models.ContainerDescription{
+	taskParent := &models.ContainerDescription{
 		Type: schema.ContainerTypeTask,
 		ID:   taskFull.ID,
 	}

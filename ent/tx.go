@@ -28,6 +28,8 @@ type Tx struct {
 	DirectionSubmission *DirectionSubmissionClient
 	// Epic is the client for interacting with the Epic builders.
 	Epic *EpicClient
+	// InboxItem is the client for interacting with the InboxItem builders.
+	InboxItem *InboxItemClient
 	// KnowledgeBit is the client for interacting with the KnowledgeBit builders.
 	KnowledgeBit *KnowledgeBitClient
 	// KnowledgeNode is the client for interacting with the KnowledgeNode builders.
@@ -213,6 +215,7 @@ func (tx *Tx) init() {
 	tx.Direction = NewDirectionClient(tx.config)
 	tx.DirectionSubmission = NewDirectionSubmissionClient(tx.config)
 	tx.Epic = NewEpicClient(tx.config)
+	tx.InboxItem = NewInboxItemClient(tx.config)
 	tx.KnowledgeBit = NewKnowledgeBitClient(tx.config)
 	tx.KnowledgeNode = NewKnowledgeNodeClient(tx.config)
 	tx.LogMessage = NewLogMessageClient(tx.config)

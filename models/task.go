@@ -58,7 +58,6 @@ type HierarchicalTaskNode struct {
 }
 
 type NewHierarchicalTasksRequest struct {
-	Parent ContainerDescription   `json:"parent"`
+	Parent *ContainerDescription  `json:"parent,omitempty"`
 	Nodes  []HierarchicalTaskNode `json:"nodes"`
 }
-

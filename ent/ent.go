@@ -11,6 +11,7 @@ import (
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
 	"arturgudiev/dashboard/ent/epic"
+	"arturgudiev/dashboard/ent/inboxitem"
 	"arturgudiev/dashboard/ent/knowledgebit"
 	"arturgudiev/dashboard/ent/knowledgenode"
 	"arturgudiev/dashboard/ent/logmessage"
@@ -111,6 +112,7 @@ func checkColumn(t, c string) error {
 			direction.Table:                  direction.ValidColumn,
 			directionsubmission.Table:        directionsubmission.ValidColumn,
 			epic.Table:                       epic.ValidColumn,
+			inboxitem.Table:                  inboxitem.ValidColumn,
 			knowledgebit.Table:               knowledgebit.ValidColumn,
 			knowledgenode.Table:              knowledgenode.ValidColumn,
 			logmessage.Table:                 logmessage.ValidColumn,

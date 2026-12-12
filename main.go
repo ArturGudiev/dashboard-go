@@ -240,6 +240,12 @@ func main() {
 	router.POST("/sequence-items", h.AppendSequenceItems)
 	router.DELETE("/sequence-items", h.DeleteSequenceItem)
 
+	router.GET("/inbox", h.ListInbox)
+	router.POST("/inbox", h.CreateInboxItem)
+	router.POST("/inbox/move", h.MoveInboxItems)
+	router.DELETE("/inbox/:id", h.DeleteInboxItem)
+	router.GET("/container-search", h.SearchContainers)
+
 	// Repetitive task routes
 	router.GET("/repetitive-tasks", h.GetRepetitiveTasks)
 	router.GET("/repetitive-tasks/:id", h.GetRepetitiveTaskById)

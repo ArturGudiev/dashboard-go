@@ -248,6 +248,7 @@ func provideApp(
 		StateRecordsRepository:                   stateRecordsRepository,
 		FilesService:                             services.NewFilesService(),
 		SequenceService:                          services.NewSequenceService(client),
+		InboxService:                             services.NewInboxService(client, taskService, questionsService, problemService),
 		Hub:                                      hub,
 		ctx:                                      context.Background(), // Default context for CLI
 	}

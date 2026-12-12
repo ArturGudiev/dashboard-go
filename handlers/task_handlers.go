@@ -369,7 +369,7 @@ func (h *Handler) NewTask(c *gin.Context) {
 
 // NewHierarchicalTasks handles POST /new-hierarchical-tasks
 // @Summary      Create hierarchical tasks
-// @Description  Creates a tree of tasks under a parent container
+// @Description  Creates a tree of tasks. Parent is optional; without it the roots have no container.
 // @Tags         tasks
 // @Accept       json
 // @Produce      json

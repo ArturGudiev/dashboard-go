@@ -183,6 +183,19 @@ var (
 		Columns:    EpicsColumns,
 		PrimaryKey: []*schema.Column{EpicsColumns[0]},
 	}
+	// InboxItemsColumns holds the columns for the "inbox_items" table.
+	InboxItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "item_type", Type: field.TypeEnum, Enums: []string{"task", "question", "problem"}},
+		{Name: "description", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// InboxItemsTable holds the schema information for the "inbox_items" table.
+	InboxItemsTable = &schema.Table{
+		Name:       "inbox_items",
+		Columns:    InboxItemsColumns,
+		PrimaryKey: []*schema.Column{InboxItemsColumns[0]},
+	}
 	// KnowledgeBitsColumns holds the columns for the "knowledge_bits" table.
 	KnowledgeBitsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -634,6 +647,7 @@ var (
 		DirectionsTable,
 		DirectionSubmissionsTable,
 		EpicsTable,
+		InboxItemsTable,
 		KnowledgeBitsTable,
 		KnowledgeNodesTable,
 		LogMessagesTable,
@@ -675,6 +689,9 @@ func init() {
 		Table: "container_variables",
 	}
 	DirectionSubmissionsTable.ForeignKeys[0].RefTable = DirectionsTable
+	InboxItemsTable.Annotation = &entsql.Annotation{
+		Table: "inbox_items",
+	}
 	LongTaskProgressesTable.ForeignKeys[0].RefTable = LongTasksTable
 	LongTaskProgressSubmissionsTable.ForeignKeys[0].RefTable = LongTaskProgressesTable
 	LongTaskSubmissionsTable.ForeignKeys[0].RefTable = LongTasksTable

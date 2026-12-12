@@ -19,6 +19,7 @@ import (
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
 	"arturgudiev/dashboard/ent/epic"
+	"arturgudiev/dashboard/ent/inboxitem"
 	"arturgudiev/dashboard/ent/knowledgebit"
 	"arturgudiev/dashboard/ent/knowledgenode"
 	"arturgudiev/dashboard/ent/logmessage"
@@ -70,6 +71,8 @@ type Client struct {
 	DirectionSubmission *DirectionSubmissionClient
 	// Epic is the client for interacting with the Epic builders.
 	Epic *EpicClient
+	// InboxItem is the client for interacting with the InboxItem builders.
+	InboxItem *InboxItemClient
 	// KnowledgeBit is the client for interacting with the KnowledgeBit builders.
 	KnowledgeBit *KnowledgeBitClient
 	// KnowledgeNode is the client for interacting with the KnowledgeNode builders.
@@ -135,6 +138,7 @@ func (c *Client) init() {
 	c.Direction = NewDirectionClient(c.config)
 	c.DirectionSubmission = NewDirectionSubmissionClient(c.config)
 	c.Epic = NewEpicClient(c.config)
+	c.InboxItem = NewInboxItemClient(c.config)
 	c.KnowledgeBit = NewKnowledgeBitClient(c.config)
 	c.KnowledgeNode = NewKnowledgeNodeClient(c.config)
 	c.LogMessage = NewLogMessageClient(c.config)
@@ -258,6 +262,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Direction:                  NewDirectionClient(cfg),
 		DirectionSubmission:        NewDirectionSubmissionClient(cfg),
 		Epic:                       NewEpicClient(cfg),
+		InboxItem:                  NewInboxItemClient(cfg),
 		KnowledgeBit:               NewKnowledgeBitClient(cfg),
 		KnowledgeNode:              NewKnowledgeNodeClient(cfg),
 		LogMessage:                 NewLogMessageClient(cfg),
@@ -308,6 +313,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Direction:                  NewDirectionClient(cfg),
 		DirectionSubmission:        NewDirectionSubmissionClient(cfg),
 		Epic:                       NewEpicClient(cfg),
+		InboxItem:                  NewInboxItemClient(cfg),
 		KnowledgeBit:               NewKnowledgeBitClient(cfg),
 		KnowledgeNode:              NewKnowledgeNodeClient(cfg),
 		LogMessage:                 NewLogMessageClient(cfg),
@@ -361,12 +367,12 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Alias, c.ContainerCheck, c.ContainerChild, c.ContainerVariables, c.Definition,
-		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeBit, c.KnowledgeNode,
-		c.LogMessage, c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
-		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
-		c.RepetitiveTaskExecution, c.Script, c.SequenceItem, c.State, c.StateRecord,
-		c.StateRequirement, c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User,
-		c.VariablesStack,
+		c.Direction, c.DirectionSubmission, c.Epic, c.InboxItem, c.KnowledgeBit,
+		c.KnowledgeNode, c.LogMessage, c.LongTask, c.LongTaskProgress,
+		c.LongTaskProgressSubmission, c.LongTaskSubmission, c.Problem, c.Question,
+		c.RefreshToken, c.RepetitiveTask, c.RepetitiveTaskExecution, c.Script,
+		c.SequenceItem, c.State, c.StateRecord, c.StateRequirement,
+		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
 	} {
 		n.Use(hooks...)
 	}
@@ -377,12 +383,12 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Alias, c.ContainerCheck, c.ContainerChild, c.ContainerVariables, c.Definition,
-		c.Direction, c.DirectionSubmission, c.Epic, c.KnowledgeBit, c.KnowledgeNode,
-		c.LogMessage, c.LongTask, c.LongTaskProgress, c.LongTaskProgressSubmission,
-		c.LongTaskSubmission, c.Problem, c.Question, c.RefreshToken, c.RepetitiveTask,
-		c.RepetitiveTaskExecution, c.Script, c.SequenceItem, c.State, c.StateRecord,
-		c.StateRequirement, c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User,
-		c.VariablesStack,
+		c.Direction, c.DirectionSubmission, c.Epic, c.InboxItem, c.KnowledgeBit,
+		c.KnowledgeNode, c.LogMessage, c.LongTask, c.LongTaskProgress,
+		c.LongTaskProgressSubmission, c.LongTaskSubmission, c.Problem, c.Question,
+		c.RefreshToken, c.RepetitiveTask, c.RepetitiveTaskExecution, c.Script,
+		c.SequenceItem, c.State, c.StateRecord, c.StateRequirement,
+		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -407,6 +413,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.DirectionSubmission.mutate(ctx, m)
 	case *EpicMutation:
 		return c.Epic.mutate(ctx, m)
+	case *InboxItemMutation:
+		return c.InboxItem.mutate(ctx, m)
 	case *KnowledgeBitMutation:
 		return c.KnowledgeBit.mutate(ctx, m)
 	case *KnowledgeNodeMutation:
@@ -1567,6 +1575,139 @@ func (c *EpicClient) mutate(ctx context.Context, m *EpicMutation) (Value, error)
 		return (&EpicDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Epic mutation op: %q", m.Op())
+	}
+}
+
+// InboxItemClient is a client for the InboxItem schema.
+type InboxItemClient struct {
+	config
+}
+
+// NewInboxItemClient returns a client for the InboxItem from the given config.
+func NewInboxItemClient(c config) *InboxItemClient {
+	return &InboxItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `inboxitem.Hooks(f(g(h())))`.
+func (c *InboxItemClient) Use(hooks ...Hook) {
+	c.hooks.InboxItem = append(c.hooks.InboxItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `inboxitem.Intercept(f(g(h())))`.
+func (c *InboxItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InboxItem = append(c.inters.InboxItem, interceptors...)
+}
+
+// Create returns a builder for creating a InboxItem entity.
+func (c *InboxItemClient) Create() *InboxItemCreate {
+	mutation := newInboxItemMutation(c.config, OpCreate)
+	return &InboxItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InboxItem entities.
+func (c *InboxItemClient) CreateBulk(builders ...*InboxItemCreate) *InboxItemCreateBulk {
+	return &InboxItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InboxItemClient) MapCreateBulk(slice any, setFunc func(*InboxItemCreate, int)) *InboxItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InboxItemCreateBulk{err: fmt.Errorf("calling to InboxItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InboxItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InboxItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InboxItem.
+func (c *InboxItemClient) Update() *InboxItemUpdate {
+	mutation := newInboxItemMutation(c.config, OpUpdate)
+	return &InboxItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InboxItemClient) UpdateOne(_m *InboxItem) *InboxItemUpdateOne {
+	mutation := newInboxItemMutation(c.config, OpUpdateOne, withInboxItem(_m))
+	return &InboxItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InboxItemClient) UpdateOneID(id int) *InboxItemUpdateOne {
+	mutation := newInboxItemMutation(c.config, OpUpdateOne, withInboxItemID(id))
+	return &InboxItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InboxItem.
+func (c *InboxItemClient) Delete() *InboxItemDelete {
+	mutation := newInboxItemMutation(c.config, OpDelete)
+	return &InboxItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InboxItemClient) DeleteOne(_m *InboxItem) *InboxItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InboxItemClient) DeleteOneID(id int) *InboxItemDeleteOne {
+	builder := c.Delete().Where(inboxitem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InboxItemDeleteOne{builder}
+}
+
+// Query returns a query builder for InboxItem.
+func (c *InboxItemClient) Query() *InboxItemQuery {
+	return &InboxItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInboxItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InboxItem entity by its id.
+func (c *InboxItemClient) Get(ctx context.Context, id int) (*InboxItem, error) {
+	return c.Query().Where(inboxitem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InboxItemClient) GetX(ctx context.Context, id int) *InboxItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *InboxItemClient) Hooks() []Hook {
+	return c.hooks.InboxItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *InboxItemClient) Interceptors() []Interceptor {
+	return c.inters.InboxItem
+}
+
+func (c *InboxItemClient) mutate(ctx context.Context, m *InboxItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InboxItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InboxItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InboxItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InboxItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InboxItem mutation op: %q", m.Op())
 	}
 }
 
@@ -4905,19 +5046,20 @@ func (c *VariablesStackClient) mutate(ctx context.Context, m *VariablesStackMuta
 type (
 	hooks struct {
 		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
-		Direction, DirectionSubmission, Epic, KnowledgeBit, KnowledgeNode, LogMessage,
-		LongTask, LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission,
-		Problem, Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution,
-		Script, SequenceItem, State, StateRecord, StateRequirement,
-		StateRequirementCheck, Story, Task, Test, User, VariablesStack []ent.Hook
+		Direction, DirectionSubmission, Epic, InboxItem, KnowledgeBit, KnowledgeNode,
+		LogMessage, LongTask, LongTaskProgress, LongTaskProgressSubmission,
+		LongTaskSubmission, Problem, Question, RefreshToken, RepetitiveTask,
+		RepetitiveTaskExecution, Script, SequenceItem, State, StateRecord,
+		StateRequirement, StateRequirementCheck, Story, Task, Test, User,
+		VariablesStack []ent.Hook
 	}
 	inters struct {
 		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
-		Direction, DirectionSubmission, Epic, KnowledgeBit, KnowledgeNode, LogMessage,
-		LongTask, LongTaskProgress, LongTaskProgressSubmission, LongTaskSubmission,
-		Problem, Question, RefreshToken, RepetitiveTask, RepetitiveTaskExecution,
-		Script, SequenceItem, State, StateRecord, StateRequirement,
-		StateRequirementCheck, Story, Task, Test, User,
+		Direction, DirectionSubmission, Epic, InboxItem, KnowledgeBit, KnowledgeNode,
+		LogMessage, LongTask, LongTaskProgress, LongTaskProgressSubmission,
+		LongTaskSubmission, Problem, Question, RefreshToken, RepetitiveTask,
+		RepetitiveTaskExecution, Script, SequenceItem, State, StateRecord,
+		StateRequirement, StateRequirementCheck, Story, Task, Test, User,
 		VariablesStack []ent.Interceptor
 	}
 )

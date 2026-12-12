@@ -63,6 +63,7 @@ type App struct {
 	StateRecordsRepository                   *repositories.StateRecordsRepository
 	FilesService                             *services.FilesService
 	SequenceService                          *services.SequenceService
+	InboxService                             *services.InboxService
 	Hub                                      *ws.Hub
 	ctx                                      context.Context // Default context for CLI operations
 }
