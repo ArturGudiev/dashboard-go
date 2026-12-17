@@ -268,6 +268,34 @@ func (r *TaskSetsRepository) SetState(ctx context.Context, userID int, kind *tas
 	return set, nil
 }
 
+// AddDistractions changes the open set's distraction count by delta.
+// The count never goes below zero.
+func (r *TaskSetsRepository) AddDistractions(ctx context.Context, userID int, delta int) (*ent.TaskSet, error) {
+	set, err := r.client.TaskSet.Query().
+		Where(
+			taskset.UserIDEQ(userID),
+			taskset.EndedAtIsNil(),
+		).
+		Order(taskset.ByID(sql.OrderDesc())).
+		First(ctx)
+	if ent.IsNotFound(err) {
+		return nil, ErrNoOpenTaskSet
+	}
+	if err != nil {
+		return nil, err
+	}
+	next := set.DistractionCount + delta
+	if next < 0 {
+		next = 0
+	}
+	if next == set.DistractionCount {
+		return set, nil
+	}
+	return r.client.TaskSet.UpdateOneID(set.ID).
+		SetDistractionCount(next).
+		Save(ctx)
+}
+
 func closeOpenSetStates(ctx context.Context, tx *ent.Tx, setID int, now time.Time) error {
 	openStates, err := tx.TaskSetState.Query().
 		Where(

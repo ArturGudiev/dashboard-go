@@ -361,6 +361,7 @@ func main() {
 	router.GET("/task-sets/current", h.GetCurrentTaskSet)
 	router.POST("/task-sets/current/close", h.CloseTaskSet)
 	router.POST("/task-sets/current/state", h.SetTaskSetState)
+	router.POST("/task-sets/current/distractions", h.AddTaskSetDistractions)
 	router.GET("/task-sets", h.ListTaskSets)
 	router.GET("/task-sets/:id/report", h.GetTaskSetReport)
 

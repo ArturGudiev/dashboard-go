@@ -599,6 +599,7 @@ var (
 		{Name: "name", Type: field.TypeString, Size: 200, Default: ""},
 		{Name: "size", Type: field.TypeInt, Default: 25},
 		{Name: "baseline_count", Type: field.TypeInt, Default: 0},
+		{Name: "distraction_count", Type: field.TypeInt, Default: 0},
 		{Name: "started_at", Type: field.TypeTime},
 		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
 		{Name: "user_id", Type: field.TypeInt},
@@ -611,7 +612,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "task_sets_users_task_sets",
-				Columns:    []*schema.Column{TaskSetsColumns[6]},
+				Columns:    []*schema.Column{TaskSetsColumns[7]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -620,7 +621,7 @@ var (
 			{
 				Name:    "taskset_user_id",
 				Unique:  true,
-				Columns: []*schema.Column{TaskSetsColumns[6]},
+				Columns: []*schema.Column{TaskSetsColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "ended_at IS NULL",
 				},

@@ -18,6 +18,9 @@ const taskSetNameLimit = 200
 // ErrTaskSetNameTooLong is returned when a set name is longer than 200 characters.
 var ErrTaskSetNameTooLong = errors.New("name is too long")
 
+// ErrInvalidDistractionDelta is returned when a distraction change is not +1 or -1.
+var ErrInvalidDistractionDelta = errors.New("delta must be 1 or -1")
+
 // TaskSetDetails is an open or closed set plus the numbers the panel shows.
 type TaskSetDetails struct {
 	Set            *ent.TaskSet
@@ -113,6 +116,18 @@ func (s *TaskSetService) SetState(ctx context.Context, userID int, kind string) 
 		parsed = &value
 	}
 	set, err := s.sets.SetState(ctx, userID, parsed)
+	if err != nil {
+		return nil, err
+	}
+	return s.details(ctx, set)
+}
+
+// AddDistractions changes the open set's distraction count by 1 or -1.
+func (s *TaskSetService) AddDistractions(ctx context.Context, userID int, delta int) (*TaskSetDetails, error) {
+	if delta != 1 && delta != -1 {
+		return nil, ErrInvalidDistractionDelta
+	}
+	set, err := s.sets.AddDistractions(ctx, userID, delta)
 	if err != nil {
 		return nil, err
 	}

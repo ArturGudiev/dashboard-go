@@ -100,6 +100,27 @@ func (_u *TaskSetUpdate) AddBaselineCount(v int) *TaskSetUpdate {
 	return _u
 }
 
+// SetDistractionCount sets the "distraction_count" field.
+func (_u *TaskSetUpdate) SetDistractionCount(v int) *TaskSetUpdate {
+	_u.mutation.ResetDistractionCount()
+	_u.mutation.SetDistractionCount(v)
+	return _u
+}
+
+// SetNillableDistractionCount sets the "distraction_count" field if the given value is not nil.
+func (_u *TaskSetUpdate) SetNillableDistractionCount(v *int) *TaskSetUpdate {
+	if v != nil {
+		_u.SetDistractionCount(*v)
+	}
+	return _u
+}
+
+// AddDistractionCount adds value to the "distraction_count" field.
+func (_u *TaskSetUpdate) AddDistractionCount(v int) *TaskSetUpdate {
+	_u.mutation.AddDistractionCount(v)
+	return _u
+}
+
 // SetStartedAt sets the "started_at" field.
 func (_u *TaskSetUpdate) SetStartedAt(v time.Time) *TaskSetUpdate {
 	_u.mutation.SetStartedAt(v)
@@ -235,6 +256,11 @@ func (_u *TaskSetUpdate) check() error {
 			return &ValidationError{Name: "baseline_count", err: fmt.Errorf(`ent: validator failed for field "TaskSet.baseline_count": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.DistractionCount(); ok {
+		if err := taskset.DistractionCountValidator(v); err != nil {
+			return &ValidationError{Name: "distraction_count", err: fmt.Errorf(`ent: validator failed for field "TaskSet.distraction_count": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "TaskSet.user"`)
 	}
@@ -267,6 +293,12 @@ func (_u *TaskSetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedBaselineCount(); ok {
 		_spec.AddField(taskset.FieldBaselineCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.DistractionCount(); ok {
+		_spec.SetField(taskset.FieldDistractionCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedDistractionCount(); ok {
+		_spec.AddField(taskset.FieldDistractionCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.StartedAt(); ok {
 		_spec.SetField(taskset.FieldStartedAt, field.TypeTime, value)
@@ -441,6 +473,27 @@ func (_u *TaskSetUpdateOne) AddBaselineCount(v int) *TaskSetUpdateOne {
 	return _u
 }
 
+// SetDistractionCount sets the "distraction_count" field.
+func (_u *TaskSetUpdateOne) SetDistractionCount(v int) *TaskSetUpdateOne {
+	_u.mutation.ResetDistractionCount()
+	_u.mutation.SetDistractionCount(v)
+	return _u
+}
+
+// SetNillableDistractionCount sets the "distraction_count" field if the given value is not nil.
+func (_u *TaskSetUpdateOne) SetNillableDistractionCount(v *int) *TaskSetUpdateOne {
+	if v != nil {
+		_u.SetDistractionCount(*v)
+	}
+	return _u
+}
+
+// AddDistractionCount adds value to the "distraction_count" field.
+func (_u *TaskSetUpdateOne) AddDistractionCount(v int) *TaskSetUpdateOne {
+	_u.mutation.AddDistractionCount(v)
+	return _u
+}
+
 // SetStartedAt sets the "started_at" field.
 func (_u *TaskSetUpdateOne) SetStartedAt(v time.Time) *TaskSetUpdateOne {
 	_u.mutation.SetStartedAt(v)
@@ -589,6 +642,11 @@ func (_u *TaskSetUpdateOne) check() error {
 			return &ValidationError{Name: "baseline_count", err: fmt.Errorf(`ent: validator failed for field "TaskSet.baseline_count": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.DistractionCount(); ok {
+		if err := taskset.DistractionCountValidator(v); err != nil {
+			return &ValidationError{Name: "distraction_count", err: fmt.Errorf(`ent: validator failed for field "TaskSet.distraction_count": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "TaskSet.user"`)
 	}
@@ -638,6 +696,12 @@ func (_u *TaskSetUpdateOne) sqlSave(ctx context.Context) (_node *TaskSet, err er
 	}
 	if value, ok := _u.mutation.AddedBaselineCount(); ok {
 		_spec.AddField(taskset.FieldBaselineCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.DistractionCount(); ok {
+		_spec.SetField(taskset.FieldDistractionCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedDistractionCount(); ok {
+		_spec.AddField(taskset.FieldDistractionCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.StartedAt(); ok {
 		_spec.SetField(taskset.FieldStartedAt, field.TypeTime, value)

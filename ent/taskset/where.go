@@ -75,6 +75,11 @@ func BaselineCount(v int) predicate.TaskSet {
 	return predicate.TaskSet(sql.FieldEQ(FieldBaselineCount, v))
 }
 
+// DistractionCount applies equality check predicate on the "distraction_count" field. It's identical to DistractionCountEQ.
+func DistractionCount(v int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldEQ(FieldDistractionCount, v))
+}
+
 // StartedAt applies equality check predicate on the "started_at" field. It's identical to StartedAtEQ.
 func StartedAt(v time.Time) predicate.TaskSet {
 	return predicate.TaskSet(sql.FieldEQ(FieldStartedAt, v))
@@ -248,6 +253,46 @@ func BaselineCountLT(v int) predicate.TaskSet {
 // BaselineCountLTE applies the LTE predicate on the "baseline_count" field.
 func BaselineCountLTE(v int) predicate.TaskSet {
 	return predicate.TaskSet(sql.FieldLTE(FieldBaselineCount, v))
+}
+
+// DistractionCountEQ applies the EQ predicate on the "distraction_count" field.
+func DistractionCountEQ(v int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldEQ(FieldDistractionCount, v))
+}
+
+// DistractionCountNEQ applies the NEQ predicate on the "distraction_count" field.
+func DistractionCountNEQ(v int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldNEQ(FieldDistractionCount, v))
+}
+
+// DistractionCountIn applies the In predicate on the "distraction_count" field.
+func DistractionCountIn(vs ...int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldIn(FieldDistractionCount, vs...))
+}
+
+// DistractionCountNotIn applies the NotIn predicate on the "distraction_count" field.
+func DistractionCountNotIn(vs ...int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldNotIn(FieldDistractionCount, vs...))
+}
+
+// DistractionCountGT applies the GT predicate on the "distraction_count" field.
+func DistractionCountGT(v int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldGT(FieldDistractionCount, v))
+}
+
+// DistractionCountGTE applies the GTE predicate on the "distraction_count" field.
+func DistractionCountGTE(v int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldGTE(FieldDistractionCount, v))
+}
+
+// DistractionCountLT applies the LT predicate on the "distraction_count" field.
+func DistractionCountLT(v int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldLT(FieldDistractionCount, v))
+}
+
+// DistractionCountLTE applies the LTE predicate on the "distraction_count" field.
+func DistractionCountLTE(v int) predicate.TaskSet {
+	return predicate.TaskSet(sql.FieldLTE(FieldDistractionCount, v))
 }
 
 // StartedAtEQ applies the EQ predicate on the "started_at" field.

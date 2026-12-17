@@ -20,6 +20,8 @@ const (
 	FieldSize = "size"
 	// FieldBaselineCount holds the string denoting the baseline_count field in the database.
 	FieldBaselineCount = "baseline_count"
+	// FieldDistractionCount holds the string denoting the distraction_count field in the database.
+	FieldDistractionCount = "distraction_count"
 	// FieldStartedAt holds the string denoting the started_at field in the database.
 	FieldStartedAt = "started_at"
 	// FieldEndedAt holds the string denoting the ended_at field in the database.
@@ -53,6 +55,7 @@ var Columns = []string{
 	FieldName,
 	FieldSize,
 	FieldBaselineCount,
+	FieldDistractionCount,
 	FieldStartedAt,
 	FieldEndedAt,
 }
@@ -82,6 +85,10 @@ var (
 	DefaultBaselineCount int
 	// BaselineCountValidator is a validator for the "baseline_count" field. It is called by the builders before save.
 	BaselineCountValidator func(int) error
+	// DefaultDistractionCount holds the default value on creation for the "distraction_count" field.
+	DefaultDistractionCount int
+	// DistractionCountValidator is a validator for the "distraction_count" field. It is called by the builders before save.
+	DistractionCountValidator func(int) error
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(int) error
 )
@@ -112,6 +119,11 @@ func BySize(opts ...sql.OrderTermOption) OrderOption {
 // ByBaselineCount orders the results by the baseline_count field.
 func ByBaselineCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBaselineCount, opts...).ToFunc()
+}
+
+// ByDistractionCount orders the results by the distraction_count field.
+func ByDistractionCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDistractionCount, opts...).ToFunc()
 }
 
 // ByStartedAt orders the results by the started_at field.

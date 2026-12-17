@@ -25,8 +25,9 @@ type TaskSetResponse struct {
 	BaselineCount  int        `json:"baseline_count"`
 	StartedAt      time.Time  `json:"started_at"`
 	EndedAt        *time.Time `json:"ended_at,omitempty"`
-	DoneSinceStart int        `json:"done_since_start"`
-	State          *string    `json:"state,omitempty"`
+	DoneSinceStart   int        `json:"done_since_start"`
+	DistractionCount int        `json:"distraction_count"`
+	State            *string    `json:"state,omitempty"`
 }
 
 // TaskSetStateResponse is one mood segment inside a set.
@@ -55,6 +56,11 @@ type SetTaskSetStateRequest struct {
 	Kind string `json:"kind"`
 }
 
+// AddTaskSetDistractionsRequest is the body for POST /task-sets/current/distractions.
+type AddTaskSetDistractionsRequest struct {
+	Delta int `json:"delta"`
+}
+
 func taskSetResponse(details *services.TaskSetDetails) *TaskSetResponse {
 	if details == nil || details.Set == nil {
 		return nil
@@ -68,7 +74,8 @@ func taskSetResponse(details *services.TaskSetDetails) *TaskSetResponse {
 		BaselineCount:  set.BaselineCount,
 		StartedAt:      set.StartedAt,
 		EndedAt:        set.EndedAt,
-		DoneSinceStart: details.DoneSinceStart,
+		DoneSinceStart:   details.DoneSinceStart,
+		DistractionCount: set.DistractionCount,
 	}
 	if details.StateKind != "" {
 		kind := details.StateKind
@@ -235,6 +242,38 @@ func (h *Handler) SetTaskSetState(c *gin.Context) {
 	c.JSON(http.StatusOK, taskSetResponse(details))
 }
 
+// AddTaskSetDistractions handles POST /task-sets/current/distractions
+// @Summary      Change the open set's distraction count
+// @Description  Adds or subtracts one distraction on the current user's open set. The count stays at zero or above.
+// @Tags         task sets
+// @Accept       json
+// @Produce      json
+// @Param        request  body      AddTaskSetDistractionsRequest  true  "Delta of 1 or -1"
+// @Success      200      {object}  handlers.TaskSetResponse
+// @Failure      400      {object}  map[string]string
+// @Failure      403      {object}  map[string]string
+// @Failure      404      {object}  map[string]string
+// @Failure      500      {object}  map[string]string
+// @Router       /task-sets/current/distractions [post]
+func (h *Handler) AddTaskSetDistractions(c *gin.Context) {
+	userID, ok := userIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "access token required"})
+		return
+	}
+	var req AddTaskSetDistractionsRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	details, err := h.App.TaskSetService.AddDistractions(c.Request.Context(), userID, req.Delta)
+	if err != nil {
+		writeTaskSetError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, taskSetResponse(details))
+}
+
 // GetTaskSetReport handles GET /task-sets/:id/report
 // @Summary      Task set report
 // @Description  Returns tasks finished during the set, grouped like a task report, plus the set's state segments
@@ -286,6 +325,8 @@ func writeTaskSetError(c *gin.Context, err error) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "no open task set"})
 	case errors.Is(err, services.ErrTaskSetNameTooLong):
 		c.JSON(http.StatusBadRequest, gin.H{"error": "name is too long"})
+	case errors.Is(err, services.ErrInvalidDistractionDelta):
+		c.JSON(http.StatusBadRequest, gin.H{"error": "delta must be 1 or -1"})
 	case ent.IsNotFound(err):
 		c.JSON(http.StatusNotFound, gin.H{"error": "task set not found"})
 	default:

@@ -18690,25 +18690,27 @@ func (m *TaskMutation) ResetEdge(name string) error {
 // TaskSetMutation represents an operation that mutates the TaskSet nodes in the graph.
 type TaskSetMutation struct {
 	config
-	op                Op
-	typ               string
-	id                *int
-	name              *string
-	size              *int
-	addsize           *int
-	baseline_count    *int
-	addbaseline_count *int
-	started_at        *time.Time
-	ended_at          *time.Time
-	clearedFields     map[string]struct{}
-	user              *int
-	cleareduser       bool
-	states            map[int]struct{}
-	removedstates     map[int]struct{}
-	clearedstates     bool
-	done              bool
-	oldValue          func(context.Context) (*TaskSet, error)
-	predicates        []predicate.TaskSet
+	op                   Op
+	typ                  string
+	id                   *int
+	name                 *string
+	size                 *int
+	addsize              *int
+	baseline_count       *int
+	addbaseline_count    *int
+	distraction_count    *int
+	adddistraction_count *int
+	started_at           *time.Time
+	ended_at             *time.Time
+	clearedFields        map[string]struct{}
+	user                 *int
+	cleareduser          bool
+	states               map[int]struct{}
+	removedstates        map[int]struct{}
+	clearedstates        bool
+	done                 bool
+	oldValue             func(context.Context) (*TaskSet, error)
+	predicates           []predicate.TaskSet
 }
 
 var _ ent.Mutation = (*TaskSetMutation)(nil)
@@ -18999,6 +19001,62 @@ func (m *TaskSetMutation) ResetBaselineCount() {
 	m.addbaseline_count = nil
 }
 
+// SetDistractionCount sets the "distraction_count" field.
+func (m *TaskSetMutation) SetDistractionCount(i int) {
+	m.distraction_count = &i
+	m.adddistraction_count = nil
+}
+
+// DistractionCount returns the value of the "distraction_count" field in the mutation.
+func (m *TaskSetMutation) DistractionCount() (r int, exists bool) {
+	v := m.distraction_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDistractionCount returns the old "distraction_count" field's value of the TaskSet entity.
+// If the TaskSet object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskSetMutation) OldDistractionCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDistractionCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDistractionCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDistractionCount: %w", err)
+	}
+	return oldValue.DistractionCount, nil
+}
+
+// AddDistractionCount adds i to the "distraction_count" field.
+func (m *TaskSetMutation) AddDistractionCount(i int) {
+	if m.adddistraction_count != nil {
+		*m.adddistraction_count += i
+	} else {
+		m.adddistraction_count = &i
+	}
+}
+
+// AddedDistractionCount returns the value that was added to the "distraction_count" field in this mutation.
+func (m *TaskSetMutation) AddedDistractionCount() (r int, exists bool) {
+	v := m.adddistraction_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDistractionCount resets all changes to the "distraction_count" field.
+func (m *TaskSetMutation) ResetDistractionCount() {
+	m.distraction_count = nil
+	m.adddistraction_count = nil
+}
+
 // SetStartedAt sets the "started_at" field.
 func (m *TaskSetMutation) SetStartedAt(t time.Time) {
 	m.started_at = &t
@@ -19199,7 +19257,7 @@ func (m *TaskSetMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TaskSetMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.user != nil {
 		fields = append(fields, taskset.FieldUserID)
 	}
@@ -19211,6 +19269,9 @@ func (m *TaskSetMutation) Fields() []string {
 	}
 	if m.baseline_count != nil {
 		fields = append(fields, taskset.FieldBaselineCount)
+	}
+	if m.distraction_count != nil {
+		fields = append(fields, taskset.FieldDistractionCount)
 	}
 	if m.started_at != nil {
 		fields = append(fields, taskset.FieldStartedAt)
@@ -19234,6 +19295,8 @@ func (m *TaskSetMutation) Field(name string) (ent.Value, bool) {
 		return m.Size()
 	case taskset.FieldBaselineCount:
 		return m.BaselineCount()
+	case taskset.FieldDistractionCount:
+		return m.DistractionCount()
 	case taskset.FieldStartedAt:
 		return m.StartedAt()
 	case taskset.FieldEndedAt:
@@ -19255,6 +19318,8 @@ func (m *TaskSetMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldSize(ctx)
 	case taskset.FieldBaselineCount:
 		return m.OldBaselineCount(ctx)
+	case taskset.FieldDistractionCount:
+		return m.OldDistractionCount(ctx)
 	case taskset.FieldStartedAt:
 		return m.OldStartedAt(ctx)
 	case taskset.FieldEndedAt:
@@ -19296,6 +19361,13 @@ func (m *TaskSetMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetBaselineCount(v)
 		return nil
+	case taskset.FieldDistractionCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDistractionCount(v)
+		return nil
 	case taskset.FieldStartedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -19324,6 +19396,9 @@ func (m *TaskSetMutation) AddedFields() []string {
 	if m.addbaseline_count != nil {
 		fields = append(fields, taskset.FieldBaselineCount)
 	}
+	if m.adddistraction_count != nil {
+		fields = append(fields, taskset.FieldDistractionCount)
+	}
 	return fields
 }
 
@@ -19336,6 +19411,8 @@ func (m *TaskSetMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedSize()
 	case taskset.FieldBaselineCount:
 		return m.AddedBaselineCount()
+	case taskset.FieldDistractionCount:
+		return m.AddedDistractionCount()
 	}
 	return nil, false
 }
@@ -19358,6 +19435,13 @@ func (m *TaskSetMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddBaselineCount(v)
+		return nil
+	case taskset.FieldDistractionCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDistractionCount(v)
 		return nil
 	}
 	return fmt.Errorf("unknown TaskSet numeric field %s", name)
@@ -19406,6 +19490,9 @@ func (m *TaskSetMutation) ResetField(name string) error {
 		return nil
 	case taskset.FieldBaselineCount:
 		m.ResetBaselineCount()
+		return nil
+	case taskset.FieldDistractionCount:
+		m.ResetDistractionCount()
 		return nil
 	case taskset.FieldStartedAt:
 		m.ResetStartedAt()

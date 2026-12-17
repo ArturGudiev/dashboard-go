@@ -26,6 +26,8 @@ type TaskSet struct {
 	Size int `json:"size,omitempty"`
 	// BaselineCount holds the value of the "baseline_count" field.
 	BaselineCount int `json:"baseline_count,omitempty"`
+	// DistractionCount holds the value of the "distraction_count" field.
+	DistractionCount int `json:"distraction_count,omitempty"`
 	// StartedAt holds the value of the "started_at" field.
 	StartedAt time.Time `json:"started_at,omitempty"`
 	// EndedAt holds the value of the "ended_at" field.
@@ -72,7 +74,7 @@ func (*TaskSet) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case taskset.FieldID, taskset.FieldUserID, taskset.FieldSize, taskset.FieldBaselineCount:
+		case taskset.FieldID, taskset.FieldUserID, taskset.FieldSize, taskset.FieldBaselineCount, taskset.FieldDistractionCount:
 			values[i] = new(sql.NullInt64)
 		case taskset.FieldName:
 			values[i] = new(sql.NullString)
@@ -122,6 +124,12 @@ func (_m *TaskSet) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field baseline_count", values[i])
 			} else if value.Valid {
 				_m.BaselineCount = int(value.Int64)
+			}
+		case taskset.FieldDistractionCount:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field distraction_count", values[i])
+			} else if value.Valid {
+				_m.DistractionCount = int(value.Int64)
 			}
 		case taskset.FieldStartedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -193,6 +201,9 @@ func (_m *TaskSet) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("baseline_count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.BaselineCount))
+	builder.WriteString(", ")
+	builder.WriteString("distraction_count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.DistractionCount))
 	builder.WriteString(", ")
 	builder.WriteString("started_at=")
 	builder.WriteString(_m.StartedAt.Format(time.ANSIC))

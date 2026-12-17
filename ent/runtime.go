@@ -615,6 +615,12 @@ func init() {
 	taskset.DefaultBaselineCount = tasksetDescBaselineCount.Default.(int)
 	// taskset.BaselineCountValidator is a validator for the "baseline_count" field. It is called by the builders before save.
 	taskset.BaselineCountValidator = tasksetDescBaselineCount.Validators[0].(func(int) error)
+	// tasksetDescDistractionCount is the schema descriptor for distraction_count field.
+	tasksetDescDistractionCount := tasksetFields[5].Descriptor()
+	// taskset.DefaultDistractionCount holds the default value on creation for the distraction_count field.
+	taskset.DefaultDistractionCount = tasksetDescDistractionCount.Default.(int)
+	// taskset.DistractionCountValidator is a validator for the "distraction_count" field. It is called by the builders before save.
+	taskset.DistractionCountValidator = tasksetDescDistractionCount.Validators[0].(func(int) error)
 	// tasksetDescID is the schema descriptor for id field.
 	tasksetDescID := tasksetFields[0].Descriptor()
 	// taskset.IDValidator is a validator for the "id" field. It is called by the builders before save.

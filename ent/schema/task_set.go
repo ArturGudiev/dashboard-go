@@ -30,6 +30,9 @@ func (TaskSet) Fields() []ent.Field {
 		field.Int("baseline_count").
 			Default(0).
 			NonNegative(),
+		field.Int("distraction_count").
+			Default(0).
+			NonNegative(),
 		field.Time("started_at"),
 		field.Time("ended_at").
 			Optional().
