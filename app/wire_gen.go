@@ -81,7 +81,8 @@ func InitializeApp() (*App, error) {
 	usersRepository := repositories.NewUsersRepository(client)
 	refreshTokensRepository := repositories.NewRefreshTokensRepository(client)
 	stateRecordsRepository := repositories.NewStateRecordsRepository(client)
-	app := provideApp(client, taskService, repetitiveTaskService, repetitiveTaskExecutionService, longTasksService, longTaskSubmissionsService, longTaskProgressesService, directionsService, problemService, containerService, cliService, statesService, tasksRepository, problemsRepository, questionsRepository, questionService, storiesRepository, storiesService, epicsRepository, epicsService, aliasesRepository, aliasesService, knowledgeNodesRepository, knowledgeNodesService, definitionsRepository, definitionsService, knowledgeBitsRepository, knowledgeBitsService, childContainerRepository, logMessagesRepository, variablesStackRepository, containerVariablesRepository, containerChecksRepository, containerChecksService, scriptsRepository, scriptsService, repetitiveTasksRepository, repetitiveTaskExecutionsRepository, longTasksRepository, longTaskSubmissionsRepository, directionsRepository, directionSubmissionsRepository, longTasksProgressesSubmissionsRepository, longTasksProgressesRepository, statesRepository, stateRequirementsRepository, stateRequirementChecksRepository, usersRepository, refreshTokensRepository, stateRecordsRepository)
+	taskSetsRepository := repositories.NewTaskSetsRepository(client)
+	app := provideApp(client, taskService, repetitiveTaskService, repetitiveTaskExecutionService, longTasksService, longTaskSubmissionsService, longTaskProgressesService, directionsService, problemService, containerService, cliService, statesService, tasksRepository, problemsRepository, questionsRepository, questionService, storiesRepository, storiesService, epicsRepository, epicsService, aliasesRepository, aliasesService, knowledgeNodesRepository, knowledgeNodesService, definitionsRepository, definitionsService, knowledgeBitsRepository, knowledgeBitsService, childContainerRepository, logMessagesRepository, variablesStackRepository, containerVariablesRepository, containerChecksRepository, containerChecksService, scriptsRepository, scriptsService, repetitiveTasksRepository, repetitiveTaskExecutionsRepository, longTasksRepository, longTaskSubmissionsRepository, directionsRepository, directionSubmissionsRepository, longTasksProgressesSubmissionsRepository, longTasksProgressesRepository, statesRepository, stateRequirementsRepository, stateRequirementChecksRepository, usersRepository, refreshTokensRepository, stateRecordsRepository, taskSetsRepository)
 	return app, nil
 }
 
@@ -193,6 +194,7 @@ func provideApp(
 	usersRepository *repositories.UsersRepository,
 	refreshTokensRepository *repositories.RefreshTokensRepository,
 	stateRecordsRepository *repositories.StateRecordsRepository,
+	taskSetsRepository *repositories.TaskSetsRepository,
 ) *App {
 	hub := ws.NewHub()
 	go hub.Run()
@@ -248,6 +250,9 @@ func provideApp(
 		UsersRepository:                          usersRepository,
 		RefreshTokensRepository:                  refreshTokensRepository,
 		StateRecordsRepository:                   stateRecordsRepository,
+		TaskSetsRepository:                       taskSetsRepository,
+		TaskSetService:                           services.NewTaskSetService(taskSetsRepository, tasksRepository, containerService),
+		StatsService:                             services.NewStatsService(tasksRepository, taskSetsRepository, containerService),
 		FilesService:                             services.NewFilesService(),
 		SequenceService:                          services.NewSequenceService(client),
 		InboxService:                             services.NewInboxService(client, taskService, questionsService, problemService),

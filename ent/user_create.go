@@ -5,6 +5,7 @@ package ent
 import (
 	"arturgudiev/dashboard/ent/refreshtoken"
 	"arturgudiev/dashboard/ent/staterecord"
+	"arturgudiev/dashboard/ent/taskset"
 	"arturgudiev/dashboard/ent/user"
 	"context"
 	"errors"
@@ -73,6 +74,21 @@ func (_c *UserCreate) AddStateRecords(v ...*StateRecord) *UserCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddStateRecordIDs(ids...)
+}
+
+// AddTaskSetIDs adds the "task_sets" edge to the TaskSet entity by IDs.
+func (_c *UserCreate) AddTaskSetIDs(ids ...int) *UserCreate {
+	_c.mutation.AddTaskSetIDs(ids...)
+	return _c
+}
+
+// AddTaskSets adds the "task_sets" edges to the TaskSet entity.
+func (_c *UserCreate) AddTaskSets(v ...*TaskSet) *UserCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTaskSetIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -207,6 +223,22 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TaskSetsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.TaskSetsTable,
+			Columns: []string{user.TaskSetsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

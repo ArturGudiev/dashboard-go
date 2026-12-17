@@ -6,6 +6,7 @@ import (
 	"arturgudiev/dashboard/ent/predicate"
 	"arturgudiev/dashboard/ent/refreshtoken"
 	"arturgudiev/dashboard/ent/staterecord"
+	"arturgudiev/dashboard/ent/taskset"
 	"arturgudiev/dashboard/ent/user"
 	"context"
 	"errors"
@@ -101,6 +102,21 @@ func (_u *UserUpdate) AddStateRecords(v ...*StateRecord) *UserUpdate {
 	return _u.AddStateRecordIDs(ids...)
 }
 
+// AddTaskSetIDs adds the "task_sets" edge to the TaskSet entity by IDs.
+func (_u *UserUpdate) AddTaskSetIDs(ids ...int) *UserUpdate {
+	_u.mutation.AddTaskSetIDs(ids...)
+	return _u
+}
+
+// AddTaskSets adds the "task_sets" edges to the TaskSet entity.
+func (_u *UserUpdate) AddTaskSets(v ...*TaskSet) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTaskSetIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
@@ -146,6 +162,27 @@ func (_u *UserUpdate) RemoveStateRecords(v ...*StateRecord) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveStateRecordIDs(ids...)
+}
+
+// ClearTaskSets clears all "task_sets" edges to the TaskSet entity.
+func (_u *UserUpdate) ClearTaskSets() *UserUpdate {
+	_u.mutation.ClearTaskSets()
+	return _u
+}
+
+// RemoveTaskSetIDs removes the "task_sets" edge to TaskSet entities by IDs.
+func (_u *UserUpdate) RemoveTaskSetIDs(ids ...int) *UserUpdate {
+	_u.mutation.RemoveTaskSetIDs(ids...)
+	return _u
+}
+
+// RemoveTaskSets removes "task_sets" edges to TaskSet entities.
+func (_u *UserUpdate) RemoveTaskSets(v ...*TaskSet) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTaskSetIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -306,6 +343,51 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.TaskSetsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.TaskSetsTable,
+			Columns: []string{user.TaskSetsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTaskSetsIDs(); len(nodes) > 0 && !_u.mutation.TaskSetsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.TaskSetsTable,
+			Columns: []string{user.TaskSetsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TaskSetsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.TaskSetsTable,
+			Columns: []string{user.TaskSetsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{user.Label}
@@ -398,6 +480,21 @@ func (_u *UserUpdateOne) AddStateRecords(v ...*StateRecord) *UserUpdateOne {
 	return _u.AddStateRecordIDs(ids...)
 }
 
+// AddTaskSetIDs adds the "task_sets" edge to the TaskSet entity by IDs.
+func (_u *UserUpdateOne) AddTaskSetIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.AddTaskSetIDs(ids...)
+	return _u
+}
+
+// AddTaskSets adds the "task_sets" edges to the TaskSet entity.
+func (_u *UserUpdateOne) AddTaskSets(v ...*TaskSet) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTaskSetIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
@@ -443,6 +540,27 @@ func (_u *UserUpdateOne) RemoveStateRecords(v ...*StateRecord) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveStateRecordIDs(ids...)
+}
+
+// ClearTaskSets clears all "task_sets" edges to the TaskSet entity.
+func (_u *UserUpdateOne) ClearTaskSets() *UserUpdateOne {
+	_u.mutation.ClearTaskSets()
+	return _u
+}
+
+// RemoveTaskSetIDs removes the "task_sets" edge to TaskSet entities by IDs.
+func (_u *UserUpdateOne) RemoveTaskSetIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.RemoveTaskSetIDs(ids...)
+	return _u
+}
+
+// RemoveTaskSets removes "task_sets" edges to TaskSet entities.
+func (_u *UserUpdateOne) RemoveTaskSets(v ...*TaskSet) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTaskSetIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -626,6 +744,51 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(staterecord.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TaskSetsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.TaskSetsTable,
+			Columns: []string{user.TaskSetsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTaskSetsIDs(); len(nodes) > 0 && !_u.mutation.TaskSetsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.TaskSetsTable,
+			Columns: []string{user.TaskSetsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TaskSetsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.TaskSetsTable,
+			Columns: []string{user.TaskSetsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

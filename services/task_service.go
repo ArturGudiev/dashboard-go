@@ -305,14 +305,7 @@ func (s *TaskService) addHierarchicalTaskNode(ctx context.Context, parent *model
 }
 
 func (s *TaskService) GetDoneTasksCount(ctx context.Context, fromTime *time.Time) (int, error) {
-	if fromTime != nil {
-		return s.tasksRepository.getDoneTasksCountInRange(ctx, *fromTime, time.Now())
-	}
-
-	now := time.Now()
-	startOfToday := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
-	startOfTomorrow := startOfToday.AddDate(0, 0, 1)
-	return s.tasksRepository.getDoneTasksCountInRange(ctx, startOfToday, startOfTomorrow)
+	return s.tasksRepository.CountDoneTasks(ctx, fromTime)
 }
 
 func (s *TaskService) UpdateTask(ctx context.Context, taskPartial models.TaskPartial) (*models.TaskFull, error) {

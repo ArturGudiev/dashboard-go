@@ -127,14 +127,30 @@ func (r *TasksRepository) GetOpenTasksByDueDate(ctx context.Context, dayStart ti
 		All(ctx)
 }
 
-func (r *TasksRepository) getDoneTasksCountInRange(ctx context.Context, start time.Time, end time.Time) (int, error) {
-	tasks, err := r.client.Task.Query().
+// CountDoneTasks matches GET /done-tasks: from the given instant until now, or today when from is nil.
+func (r *TasksRepository) CountDoneTasks(ctx context.Context, fromTime *time.Time) (int, error) {
+	if fromTime != nil {
+		return r.countDoneTasksInRange(ctx, *fromTime, time.Now())
+	}
+	now := time.Now()
+	startOfToday := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	startOfTomorrow := startOfToday.AddDate(0, 0, 1)
+	return r.countDoneTasksInRange(ctx, startOfToday, startOfTomorrow)
+}
+
+// ListDoneTasksInRange returns tasks finished in [start, end).
+func (r *TasksRepository) ListDoneTasksInRange(ctx context.Context, start time.Time, end time.Time) ([]*ent.Task, error) {
+	return r.client.Task.Query().
 		Where(
 			task.DoneEQ(true),
 			task.DoneDateTimeNotNil(),
 			task.DoneDateTimeGTE(start),
 			task.DoneDateTimeLT(end),
 		).All(ctx)
+}
+
+func (r *TasksRepository) countDoneTasksInRange(ctx context.Context, start time.Time, end time.Time) (int, error) {
+	tasks, err := r.ListDoneTasksInRange(ctx, start, end)
 	if err != nil {
 		return 0, err
 	}

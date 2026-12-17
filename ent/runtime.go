@@ -33,6 +33,8 @@ import (
 	"arturgudiev/dashboard/ent/staterequirementcheck"
 	"arturgudiev/dashboard/ent/story"
 	"arturgudiev/dashboard/ent/task"
+	"arturgudiev/dashboard/ent/taskset"
+	"arturgudiev/dashboard/ent/tasksetstate"
 	"arturgudiev/dashboard/ent/test"
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/variablesstack"
@@ -589,6 +591,44 @@ func init() {
 	taskDescID := taskFields[0].Descriptor()
 	// task.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	task.IDValidator = taskDescID.Validators[0].(func(int) error)
+	tasksetFields := schema.TaskSet{}.Fields()
+	_ = tasksetFields
+	// tasksetDescUserID is the schema descriptor for user_id field.
+	tasksetDescUserID := tasksetFields[1].Descriptor()
+	// taskset.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	taskset.UserIDValidator = tasksetDescUserID.Validators[0].(func(int) error)
+	// tasksetDescName is the schema descriptor for name field.
+	tasksetDescName := tasksetFields[2].Descriptor()
+	// taskset.DefaultName holds the default value on creation for the name field.
+	taskset.DefaultName = tasksetDescName.Default.(string)
+	// taskset.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	taskset.NameValidator = tasksetDescName.Validators[0].(func(string) error)
+	// tasksetDescSize is the schema descriptor for size field.
+	tasksetDescSize := tasksetFields[3].Descriptor()
+	// taskset.DefaultSize holds the default value on creation for the size field.
+	taskset.DefaultSize = tasksetDescSize.Default.(int)
+	// taskset.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	taskset.SizeValidator = tasksetDescSize.Validators[0].(func(int) error)
+	// tasksetDescBaselineCount is the schema descriptor for baseline_count field.
+	tasksetDescBaselineCount := tasksetFields[4].Descriptor()
+	// taskset.DefaultBaselineCount holds the default value on creation for the baseline_count field.
+	taskset.DefaultBaselineCount = tasksetDescBaselineCount.Default.(int)
+	// taskset.BaselineCountValidator is a validator for the "baseline_count" field. It is called by the builders before save.
+	taskset.BaselineCountValidator = tasksetDescBaselineCount.Validators[0].(func(int) error)
+	// tasksetDescID is the schema descriptor for id field.
+	tasksetDescID := tasksetFields[0].Descriptor()
+	// taskset.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	taskset.IDValidator = tasksetDescID.Validators[0].(func(int) error)
+	tasksetstateFields := schema.TaskSetState{}.Fields()
+	_ = tasksetstateFields
+	// tasksetstateDescTaskSetID is the schema descriptor for task_set_id field.
+	tasksetstateDescTaskSetID := tasksetstateFields[1].Descriptor()
+	// tasksetstate.TaskSetIDValidator is a validator for the "task_set_id" field. It is called by the builders before save.
+	tasksetstate.TaskSetIDValidator = tasksetstateDescTaskSetID.Validators[0].(func(int) error)
+	// tasksetstateDescID is the schema descriptor for id field.
+	tasksetstateDescID := tasksetstateFields[0].Descriptor()
+	// tasksetstate.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	tasksetstate.IDValidator = tasksetstateDescID.Validators[0].(func(int) error)
 	testFields := schema.Test{}.Fields()
 	_ = testFields
 	// testDescName is the schema descriptor for name field.

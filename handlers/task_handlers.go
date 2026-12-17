@@ -143,18 +143,10 @@ func (h *Handler) AddAnonymousTask(c *gin.Context) {
 // @Failure      500  {object}  map[string]string
 // @Router       /done-tasks [get]
 func (h *Handler) GetDoneTasks(c *gin.Context) {
-	var from *time.Time
-	if fromDateRaw := c.Query("from"); fromDateRaw != "" {
-		parsed, parseErr := time.Parse(time.RFC3339, fromDateRaw)
-		if parseErr != nil {
-			// Also support UI format used by dashboard-ui: "15:04 02-01-2006"
-			parsed, parseErr = time.ParseInLocation("15:04 02-01-2006", fromDateRaw, time.Local)
-			if parseErr != nil {
-				c.JSON(400, gin.H{"error": "from must be RFC3339 or 'HH:mm DD-MM-YYYY'"})
-				return
-			}
-		}
-		from = &parsed
+	from, parseErr := parseDoneTasksFrom(c.Query("from"))
+	if parseErr != nil {
+		c.JSON(400, gin.H{"error": "from must be RFC3339 or 'HH:mm DD-MM-YYYY'"})
+		return
 	}
 
 	tasksCount, err := h.App.TaskService.GetDoneTasksCount(c.Request.Context(), from)

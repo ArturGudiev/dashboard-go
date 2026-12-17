@@ -32,6 +32,8 @@ import (
 	"arturgudiev/dashboard/ent/staterequirementcheck"
 	"arturgudiev/dashboard/ent/story"
 	"arturgudiev/dashboard/ent/task"
+	"arturgudiev/dashboard/ent/taskset"
+	"arturgudiev/dashboard/ent/tasksetstate"
 	"arturgudiev/dashboard/ent/test"
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/variablesstack"
@@ -133,6 +135,8 @@ func checkColumn(t, c string) error {
 			staterequirementcheck.Table:      staterequirementcheck.ValidColumn,
 			story.Table:                      story.ValidColumn,
 			task.Table:                       task.ValidColumn,
+			taskset.Table:                    taskset.ValidColumn,
+			tasksetstate.Table:               tasksetstate.ValidColumn,
 			test.Table:                       test.ValidColumn,
 			user.Table:                       user.ValidColumn,
 			variablesstack.Table:             variablesstack.ValidColumn,

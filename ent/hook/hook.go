@@ -356,6 +356,30 @@ func (f TaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TaskMutation", m)
 }
 
+// The TaskSetFunc type is an adapter to allow the use of ordinary
+// function as TaskSet mutator.
+type TaskSetFunc func(context.Context, *ent.TaskSetMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TaskSetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TaskSetMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TaskSetMutation", m)
+}
+
+// The TaskSetStateFunc type is an adapter to allow the use of ordinary
+// function as TaskSetState mutator.
+type TaskSetStateFunc func(context.Context, *ent.TaskSetStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TaskSetStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TaskSetStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TaskSetStateMutation", m)
+}
+
 // The TestFunc type is an adapter to allow the use of ordinary
 // function as Test mutator.
 type TestFunc func(context.Context, *ent.TestMutation) (ent.Value, error)

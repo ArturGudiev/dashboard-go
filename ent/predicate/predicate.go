@@ -93,6 +93,12 @@ type Story func(*sql.Selector)
 // Task is the predicate function for task builders.
 type Task func(*sql.Selector)
 
+// TaskSet is the predicate function for taskset builders.
+type TaskSet func(*sql.Selector)
+
+// TaskSetState is the predicate function for tasksetstate builders.
+type TaskSetState func(*sql.Selector)
+
 // Test is the predicate function for test builders.
 type Test func(*sql.Selector)
 

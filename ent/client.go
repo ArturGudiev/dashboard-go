@@ -40,6 +40,8 @@ import (
 	"arturgudiev/dashboard/ent/staterequirementcheck"
 	"arturgudiev/dashboard/ent/story"
 	"arturgudiev/dashboard/ent/task"
+	"arturgudiev/dashboard/ent/taskset"
+	"arturgudiev/dashboard/ent/tasksetstate"
 	"arturgudiev/dashboard/ent/test"
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/variablesstack"
@@ -113,6 +115,10 @@ type Client struct {
 	Story *StoryClient
 	// Task is the client for interacting with the Task builders.
 	Task *TaskClient
+	// TaskSet is the client for interacting with the TaskSet builders.
+	TaskSet *TaskSetClient
+	// TaskSetState is the client for interacting with the TaskSetState builders.
+	TaskSetState *TaskSetStateClient
 	// Test is the client for interacting with the Test builders.
 	Test *TestClient
 	// User is the client for interacting with the User builders.
@@ -159,6 +165,8 @@ func (c *Client) init() {
 	c.StateRequirementCheck = NewStateRequirementCheckClient(c.config)
 	c.Story = NewStoryClient(c.config)
 	c.Task = NewTaskClient(c.config)
+	c.TaskSet = NewTaskSetClient(c.config)
+	c.TaskSetState = NewTaskSetStateClient(c.config)
 	c.Test = NewTestClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.VariablesStack = NewVariablesStackClient(c.config)
@@ -283,6 +291,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		StateRequirementCheck:      NewStateRequirementCheckClient(cfg),
 		Story:                      NewStoryClient(cfg),
 		Task:                       NewTaskClient(cfg),
+		TaskSet:                    NewTaskSetClient(cfg),
+		TaskSetState:               NewTaskSetStateClient(cfg),
 		Test:                       NewTestClient(cfg),
 		User:                       NewUserClient(cfg),
 		VariablesStack:             NewVariablesStackClient(cfg),
@@ -334,6 +344,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		StateRequirementCheck:      NewStateRequirementCheckClient(cfg),
 		Story:                      NewStoryClient(cfg),
 		Task:                       NewTaskClient(cfg),
+		TaskSet:                    NewTaskSetClient(cfg),
+		TaskSetState:               NewTaskSetStateClient(cfg),
 		Test:                       NewTestClient(cfg),
 		User:                       NewUserClient(cfg),
 		VariablesStack:             NewVariablesStackClient(cfg),
@@ -372,7 +384,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.LongTaskProgressSubmission, c.LongTaskSubmission, c.Problem, c.Question,
 		c.RefreshToken, c.RepetitiveTask, c.RepetitiveTaskExecution, c.Script,
 		c.SequenceItem, c.State, c.StateRecord, c.StateRequirement,
-		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
+		c.StateRequirementCheck, c.Story, c.Task, c.TaskSet, c.TaskSetState, c.Test,
+		c.User, c.VariablesStack,
 	} {
 		n.Use(hooks...)
 	}
@@ -388,7 +401,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.LongTaskProgressSubmission, c.LongTaskSubmission, c.Problem, c.Question,
 		c.RefreshToken, c.RepetitiveTask, c.RepetitiveTaskExecution, c.Script,
 		c.SequenceItem, c.State, c.StateRecord, c.StateRequirement,
-		c.StateRequirementCheck, c.Story, c.Task, c.Test, c.User, c.VariablesStack,
+		c.StateRequirementCheck, c.Story, c.Task, c.TaskSet, c.TaskSetState, c.Test,
+		c.User, c.VariablesStack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -455,6 +469,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Story.mutate(ctx, m)
 	case *TaskMutation:
 		return c.Task.mutate(ctx, m)
+	case *TaskSetMutation:
+		return c.TaskSet.mutate(ctx, m)
+	case *TaskSetStateMutation:
+		return c.TaskSetState.mutate(ctx, m)
 	case *TestMutation:
 		return c.Test.mutate(ctx, m)
 	case *UserMutation:
@@ -4595,6 +4613,320 @@ func (c *TaskClient) mutate(ctx context.Context, m *TaskMutation) (Value, error)
 	}
 }
 
+// TaskSetClient is a client for the TaskSet schema.
+type TaskSetClient struct {
+	config
+}
+
+// NewTaskSetClient returns a client for the TaskSet from the given config.
+func NewTaskSetClient(c config) *TaskSetClient {
+	return &TaskSetClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `taskset.Hooks(f(g(h())))`.
+func (c *TaskSetClient) Use(hooks ...Hook) {
+	c.hooks.TaskSet = append(c.hooks.TaskSet, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `taskset.Intercept(f(g(h())))`.
+func (c *TaskSetClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TaskSet = append(c.inters.TaskSet, interceptors...)
+}
+
+// Create returns a builder for creating a TaskSet entity.
+func (c *TaskSetClient) Create() *TaskSetCreate {
+	mutation := newTaskSetMutation(c.config, OpCreate)
+	return &TaskSetCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TaskSet entities.
+func (c *TaskSetClient) CreateBulk(builders ...*TaskSetCreate) *TaskSetCreateBulk {
+	return &TaskSetCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TaskSetClient) MapCreateBulk(slice any, setFunc func(*TaskSetCreate, int)) *TaskSetCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TaskSetCreateBulk{err: fmt.Errorf("calling to TaskSetClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TaskSetCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TaskSetCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TaskSet.
+func (c *TaskSetClient) Update() *TaskSetUpdate {
+	mutation := newTaskSetMutation(c.config, OpUpdate)
+	return &TaskSetUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TaskSetClient) UpdateOne(_m *TaskSet) *TaskSetUpdateOne {
+	mutation := newTaskSetMutation(c.config, OpUpdateOne, withTaskSet(_m))
+	return &TaskSetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TaskSetClient) UpdateOneID(id int) *TaskSetUpdateOne {
+	mutation := newTaskSetMutation(c.config, OpUpdateOne, withTaskSetID(id))
+	return &TaskSetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TaskSet.
+func (c *TaskSetClient) Delete() *TaskSetDelete {
+	mutation := newTaskSetMutation(c.config, OpDelete)
+	return &TaskSetDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TaskSetClient) DeleteOne(_m *TaskSet) *TaskSetDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TaskSetClient) DeleteOneID(id int) *TaskSetDeleteOne {
+	builder := c.Delete().Where(taskset.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TaskSetDeleteOne{builder}
+}
+
+// Query returns a query builder for TaskSet.
+func (c *TaskSetClient) Query() *TaskSetQuery {
+	return &TaskSetQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTaskSet},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TaskSet entity by its id.
+func (c *TaskSetClient) Get(ctx context.Context, id int) (*TaskSet, error) {
+	return c.Query().Where(taskset.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TaskSetClient) GetX(ctx context.Context, id int) *TaskSet {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a TaskSet.
+func (c *TaskSetClient) QueryUser(_m *TaskSet) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(taskset.Table, taskset.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, taskset.UserTable, taskset.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryStates queries the states edge of a TaskSet.
+func (c *TaskSetClient) QueryStates(_m *TaskSet) *TaskSetStateQuery {
+	query := (&TaskSetStateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(taskset.Table, taskset.FieldID, id),
+			sqlgraph.To(tasksetstate.Table, tasksetstate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, taskset.StatesTable, taskset.StatesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TaskSetClient) Hooks() []Hook {
+	return c.hooks.TaskSet
+}
+
+// Interceptors returns the client interceptors.
+func (c *TaskSetClient) Interceptors() []Interceptor {
+	return c.inters.TaskSet
+}
+
+func (c *TaskSetClient) mutate(ctx context.Context, m *TaskSetMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TaskSetCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TaskSetUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TaskSetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TaskSetDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TaskSet mutation op: %q", m.Op())
+	}
+}
+
+// TaskSetStateClient is a client for the TaskSetState schema.
+type TaskSetStateClient struct {
+	config
+}
+
+// NewTaskSetStateClient returns a client for the TaskSetState from the given config.
+func NewTaskSetStateClient(c config) *TaskSetStateClient {
+	return &TaskSetStateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `tasksetstate.Hooks(f(g(h())))`.
+func (c *TaskSetStateClient) Use(hooks ...Hook) {
+	c.hooks.TaskSetState = append(c.hooks.TaskSetState, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `tasksetstate.Intercept(f(g(h())))`.
+func (c *TaskSetStateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TaskSetState = append(c.inters.TaskSetState, interceptors...)
+}
+
+// Create returns a builder for creating a TaskSetState entity.
+func (c *TaskSetStateClient) Create() *TaskSetStateCreate {
+	mutation := newTaskSetStateMutation(c.config, OpCreate)
+	return &TaskSetStateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TaskSetState entities.
+func (c *TaskSetStateClient) CreateBulk(builders ...*TaskSetStateCreate) *TaskSetStateCreateBulk {
+	return &TaskSetStateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TaskSetStateClient) MapCreateBulk(slice any, setFunc func(*TaskSetStateCreate, int)) *TaskSetStateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TaskSetStateCreateBulk{err: fmt.Errorf("calling to TaskSetStateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TaskSetStateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TaskSetStateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TaskSetState.
+func (c *TaskSetStateClient) Update() *TaskSetStateUpdate {
+	mutation := newTaskSetStateMutation(c.config, OpUpdate)
+	return &TaskSetStateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TaskSetStateClient) UpdateOne(_m *TaskSetState) *TaskSetStateUpdateOne {
+	mutation := newTaskSetStateMutation(c.config, OpUpdateOne, withTaskSetState(_m))
+	return &TaskSetStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TaskSetStateClient) UpdateOneID(id int) *TaskSetStateUpdateOne {
+	mutation := newTaskSetStateMutation(c.config, OpUpdateOne, withTaskSetStateID(id))
+	return &TaskSetStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TaskSetState.
+func (c *TaskSetStateClient) Delete() *TaskSetStateDelete {
+	mutation := newTaskSetStateMutation(c.config, OpDelete)
+	return &TaskSetStateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TaskSetStateClient) DeleteOne(_m *TaskSetState) *TaskSetStateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TaskSetStateClient) DeleteOneID(id int) *TaskSetStateDeleteOne {
+	builder := c.Delete().Where(tasksetstate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TaskSetStateDeleteOne{builder}
+}
+
+// Query returns a query builder for TaskSetState.
+func (c *TaskSetStateClient) Query() *TaskSetStateQuery {
+	return &TaskSetStateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTaskSetState},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TaskSetState entity by its id.
+func (c *TaskSetStateClient) Get(ctx context.Context, id int) (*TaskSetState, error) {
+	return c.Query().Where(tasksetstate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TaskSetStateClient) GetX(ctx context.Context, id int) *TaskSetState {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryTaskSet queries the task_set edge of a TaskSetState.
+func (c *TaskSetStateClient) QueryTaskSet(_m *TaskSetState) *TaskSetQuery {
+	query := (&TaskSetClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(tasksetstate.Table, tasksetstate.FieldID, id),
+			sqlgraph.To(taskset.Table, taskset.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, tasksetstate.TaskSetTable, tasksetstate.TaskSetColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TaskSetStateClient) Hooks() []Hook {
+	return c.hooks.TaskSetState
+}
+
+// Interceptors returns the client interceptors.
+func (c *TaskSetStateClient) Interceptors() []Interceptor {
+	return c.inters.TaskSetState
+}
+
+func (c *TaskSetStateClient) mutate(ctx context.Context, m *TaskSetStateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TaskSetStateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TaskSetStateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TaskSetStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TaskSetStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TaskSetState mutation op: %q", m.Op())
+	}
+}
+
 // TestClient is a client for the Test schema.
 type TestClient struct {
 	config
@@ -4868,6 +5200,22 @@ func (c *UserClient) QueryStateRecords(_m *User) *StateRecordQuery {
 	return query
 }
 
+// QueryTaskSets queries the task_sets edge of a User.
+func (c *UserClient) QueryTaskSets(_m *User) *TaskSetQuery {
+	query := (&TaskSetClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(taskset.Table, taskset.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.TaskSetsTable, user.TaskSetsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *UserClient) Hooks() []Hook {
 	return c.hooks.User
@@ -5050,8 +5398,8 @@ type (
 		LogMessage, LongTask, LongTaskProgress, LongTaskProgressSubmission,
 		LongTaskSubmission, Problem, Question, RefreshToken, RepetitiveTask,
 		RepetitiveTaskExecution, Script, SequenceItem, State, StateRecord,
-		StateRequirement, StateRequirementCheck, Story, Task, Test, User,
-		VariablesStack []ent.Hook
+		StateRequirement, StateRequirementCheck, Story, Task, TaskSet, TaskSetState,
+		Test, User, VariablesStack []ent.Hook
 	}
 	inters struct {
 		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
@@ -5059,7 +5407,7 @@ type (
 		LogMessage, LongTask, LongTaskProgress, LongTaskProgressSubmission,
 		LongTaskSubmission, Problem, Question, RefreshToken, RepetitiveTask,
 		RepetitiveTaskExecution, Script, SequenceItem, State, StateRecord,
-		StateRequirement, StateRequirementCheck, Story, Task, Test, User,
-		VariablesStack []ent.Interceptor
+		StateRequirement, StateRequirementCheck, Story, Task, TaskSet, TaskSetState,
+		Test, User, VariablesStack []ent.Interceptor
 	}
 )

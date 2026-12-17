@@ -61,6 +61,9 @@ type App struct {
 	UsersRepository                          *repositories.UsersRepository
 	RefreshTokensRepository                  *repositories.RefreshTokensRepository
 	StateRecordsRepository                   *repositories.StateRecordsRepository
+	TaskSetsRepository                       *repositories.TaskSetsRepository
+	TaskSetService                           *services.TaskSetService
+	StatsService                             *services.StatsService
 	FilesService                             *services.FilesService
 	SequenceService                          *services.SequenceService
 	InboxService                             *services.InboxService

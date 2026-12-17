@@ -593,6 +593,72 @@ var (
 		Columns:    TasksColumns,
 		PrimaryKey: []*schema.Column{TasksColumns[0]},
 	}
+	// TaskSetsColumns holds the columns for the "task_sets" table.
+	TaskSetsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString, Size: 200, Default: ""},
+		{Name: "size", Type: field.TypeInt, Default: 25},
+		{Name: "baseline_count", Type: field.TypeInt, Default: 0},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// TaskSetsTable holds the schema information for the "task_sets" table.
+	TaskSetsTable = &schema.Table{
+		Name:       "task_sets",
+		Columns:    TaskSetsColumns,
+		PrimaryKey: []*schema.Column{TaskSetsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "task_sets_users_task_sets",
+				Columns:    []*schema.Column{TaskSetsColumns[6]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "taskset_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{TaskSetsColumns[6]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "ended_at IS NULL",
+				},
+			},
+		},
+	}
+	// TaskSetStatesColumns holds the columns for the "task_set_states" table.
+	TaskSetStatesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"active", "planning", "dont_know", "overwhelmed", "emptiness"}},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "task_set_id", Type: field.TypeInt},
+	}
+	// TaskSetStatesTable holds the schema information for the "task_set_states" table.
+	TaskSetStatesTable = &schema.Table{
+		Name:       "task_set_states",
+		Columns:    TaskSetStatesColumns,
+		PrimaryKey: []*schema.Column{TaskSetStatesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "task_set_states_task_sets_states",
+				Columns:    []*schema.Column{TaskSetStatesColumns[4]},
+				RefColumns: []*schema.Column{TaskSetsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "tasksetstate_task_set_id",
+				Unique:  true,
+				Columns: []*schema.Column{TaskSetStatesColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "ended_at IS NULL",
+				},
+			},
+		},
+	}
 	// TestsColumns holds the columns for the "tests" table.
 	TestsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -668,6 +734,8 @@ var (
 		StateRequirementChecksTable,
 		StoriesTable,
 		TasksTable,
+		TaskSetsTable,
+		TaskSetStatesTable,
 		TestsTable,
 		UsersTable,
 		VariablesStacksTable,
@@ -706,6 +774,8 @@ func init() {
 	StateRecordsTable.ForeignKeys[0].RefTable = UsersTable
 	StateRequirementsTable.ForeignKeys[0].RefTable = StatesTable
 	StateRequirementChecksTable.ForeignKeys[0].RefTable = StateRequirementsTable
+	TaskSetsTable.ForeignKeys[0].RefTable = UsersTable
+	TaskSetStatesTable.ForeignKeys[0].RefTable = TaskSetsTable
 	VariablesStacksTable.Annotation = &entsql.Annotation{
 		Table: "variables_stacks",
 	}

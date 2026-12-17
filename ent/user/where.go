@@ -310,6 +310,29 @@ func HasStateRecordsWith(preds ...predicate.StateRecord) predicate.User {
 	})
 }
 
+// HasTaskSets applies the HasEdge predicate on the "task_sets" edge.
+func HasTaskSets() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TaskSetsTable, TaskSetsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTaskSetsWith applies the HasEdge predicate on the "task_sets" edge with a given conditions (other predicates).
+func HasTaskSetsWith(preds ...predicate.TaskSet) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newTaskSetsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.User) predicate.User {
 	return predicate.User(sql.AndPredicates(predicates...))

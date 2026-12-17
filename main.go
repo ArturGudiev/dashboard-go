@@ -353,6 +353,17 @@ func main() {
 	router.DELETE("/scripts/:id", h.DeleteScript)
 	router.POST("/scripts/:id/run", h.RunScript)
 
+	router.GET("/stats/tasks", h.GetTaskStats)
+	router.GET("/stats/sets", h.GetSetStats)
+
+	// Task sets. Static /current paths before /task-sets/:id/report.
+	router.POST("/task-sets", h.StartTaskSet)
+	router.GET("/task-sets/current", h.GetCurrentTaskSet)
+	router.POST("/task-sets/current/close", h.CloseTaskSet)
+	router.POST("/task-sets/current/state", h.SetTaskSetState)
+	router.GET("/task-sets", h.ListTaskSets)
+	router.GET("/task-sets/:id/report", h.GetTaskSetReport)
+
 	// Work-state timer. Static /current paths before any /state-records/:id route.
 	router.GET("/state-records/current", h.GetCurrentStateRecord)
 	router.POST("/state-records/current/pause", h.PauseStateRecord)

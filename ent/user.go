@@ -34,9 +34,11 @@ type UserEdges struct {
 	RefreshTokens []*RefreshToken `json:"refresh_tokens,omitempty"`
 	// StateRecords holds the value of the state_records edge.
 	StateRecords []*StateRecord `json:"state_records,omitempty"`
+	// TaskSets holds the value of the task_sets edge.
+	TaskSets []*TaskSet `json:"task_sets,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // RefreshTokensOrErr returns the RefreshTokens value or an error if the edge
@@ -55,6 +57,15 @@ func (e UserEdges) StateRecordsOrErr() ([]*StateRecord, error) {
 		return e.StateRecords, nil
 	}
 	return nil, &NotLoadedError{edge: "state_records"}
+}
+
+// TaskSetsOrErr returns the TaskSets value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) TaskSetsOrErr() ([]*TaskSet, error) {
+	if e.loadedTypes[2] {
+		return e.TaskSets, nil
+	}
+	return nil, &NotLoadedError{edge: "task_sets"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -126,6 +137,11 @@ func (_m *User) QueryRefreshTokens() *RefreshTokenQuery {
 // QueryStateRecords queries the "state_records" edge of the User entity.
 func (_m *User) QueryStateRecords() *StateRecordQuery {
 	return NewUserClient(_m.config).QueryStateRecords(_m)
+}
+
+// QueryTaskSets queries the "task_sets" edge of the User entity.
+func (_m *User) QueryTaskSets() *TaskSetQuery {
+	return NewUserClient(_m.config).QueryTaskSets(_m)
 }
 
 // Update returns a builder for updating this User.

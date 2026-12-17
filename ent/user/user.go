@@ -22,6 +22,8 @@ const (
 	EdgeRefreshTokens = "refresh_tokens"
 	// EdgeStateRecords holds the string denoting the state_records edge name in mutations.
 	EdgeStateRecords = "state_records"
+	// EdgeTaskSets holds the string denoting the task_sets edge name in mutations.
+	EdgeTaskSets = "task_sets"
 	// Table holds the table name of the user in the database.
 	Table = "users"
 	// RefreshTokensTable is the table that holds the refresh_tokens relation/edge.
@@ -38,6 +40,13 @@ const (
 	StateRecordsInverseTable = "state_records"
 	// StateRecordsColumn is the table column denoting the state_records relation/edge.
 	StateRecordsColumn = "user_id"
+	// TaskSetsTable is the table that holds the task_sets relation/edge.
+	TaskSetsTable = "task_sets"
+	// TaskSetsInverseTable is the table name for the TaskSet entity.
+	// It exists in this package in order to avoid circular dependency with the "taskset" package.
+	TaskSetsInverseTable = "task_sets"
+	// TaskSetsColumn is the table column denoting the task_sets relation/edge.
+	TaskSetsColumn = "user_id"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -119,6 +128,20 @@ func ByStateRecords(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newStateRecordsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByTaskSetsCount orders the results by task_sets count.
+func ByTaskSetsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTaskSetsStep(), opts...)
+	}
+}
+
+// ByTaskSets orders the results by task_sets terms.
+func ByTaskSets(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTaskSetsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newRefreshTokensStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -131,5 +154,12 @@ func newStateRecordsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(StateRecordsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, StateRecordsTable, StateRecordsColumn),
+	)
+}
+func newTaskSetsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TaskSetsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TaskSetsTable, TaskSetsColumn),
 	)
 }

@@ -31,5 +31,6 @@ func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("refresh_tokens", RefreshToken.Type),
 		edge.To("state_records", StateRecord.Type),
+		edge.To("task_sets", TaskSet.Type),
 	}
 }

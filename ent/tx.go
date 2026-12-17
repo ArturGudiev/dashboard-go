@@ -70,6 +70,10 @@ type Tx struct {
 	Story *StoryClient
 	// Task is the client for interacting with the Task builders.
 	Task *TaskClient
+	// TaskSet is the client for interacting with the TaskSet builders.
+	TaskSet *TaskSetClient
+	// TaskSetState is the client for interacting with the TaskSetState builders.
+	TaskSetState *TaskSetStateClient
 	// Test is the client for interacting with the Test builders.
 	Test *TestClient
 	// User is the client for interacting with the User builders.
@@ -236,6 +240,8 @@ func (tx *Tx) init() {
 	tx.StateRequirementCheck = NewStateRequirementCheckClient(tx.config)
 	tx.Story = NewStoryClient(tx.config)
 	tx.Task = NewTaskClient(tx.config)
+	tx.TaskSet = NewTaskSetClient(tx.config)
+	tx.TaskSetState = NewTaskSetStateClient(tx.config)
 	tx.Test = NewTestClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.VariablesStack = NewVariablesStackClient(tx.config)
