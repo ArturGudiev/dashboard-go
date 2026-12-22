@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -108,6 +109,131 @@ func OpenDirectory(dirPath string) error {
 		return fmt.Errorf("unsupported operating system: %s", runtime.GOOS)
 	}
 	return cmd.Run()
+}
+
+// CopyToClipboard copies text to the system clipboard.
+func CopyToClipboard(text string) error {
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "darwin":
+		cmd = exec.Command("pbcopy")
+	case "linux":
+		switch {
+		case commandExists("wl-copy"):
+			cmd = exec.Command("wl-copy")
+		case commandExists("xclip"):
+			cmd = exec.Command("xclip", "-selection", "clipboard")
+		case commandExists("xsel"):
+			cmd = exec.Command("xsel", "--clipboard", "--input")
+		default:
+			return fmt.Errorf("no clipboard utility found (install wl-copy, xclip, or xsel)")
+		}
+	case "windows":
+		cmd = exec.Command("clip")
+	default:
+		return fmt.Errorf("unsupported operating system: %s", runtime.GOOS)
+	}
+
+	cmd.Stdin = strings.NewReader(text)
+	return cmd.Run()
+}
+
+func commandExists(name string) bool {
+	_, err := exec.LookPath(name)
+	return err == nil
+}
+
+// OpenITermInDirectory opens iTerm on macOS and cds into dirPath.
+// If iTerm is already running, a new tab is created in the current window.
+func OpenITermInDirectory(dirPath string) error {
+	if runtime.GOOS != "darwin" {
+		return fmt.Errorf("odir is only supported on macOS")
+	}
+
+	if dirPath == "" {
+		return fmt.Errorf("empty directory path")
+	}
+	absPath, err := filepath.Abs(dirPath)
+	if err != nil {
+		return err
+	}
+
+	const script = `
+on run argv
+	set dirPath to item 1 of argv
+	set cdCommand to "cd " & quoted form of dirPath
+
+	if application "iTerm" is running then
+		tell application "iTerm"
+			activate
+			if (count of windows) is 0 then
+				create window with default profile
+			else
+				tell current window
+					create tab with default profile
+				end tell
+			end if
+			delay 0.2
+			tell current session of current window
+				write text cdCommand
+			end tell
+		end tell
+	else
+		tell application "iTerm"
+			activate
+			delay 0.4
+			if (count of windows) is 0 then
+				create window with default profile
+			end if
+			delay 0.2
+			tell current session of current window
+				write text cdCommand
+			end tell
+		end tell
+	end if
+end run
+`
+
+	cmd := exec.Command("osascript", "-e", script, absPath)
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		msg := strings.TrimSpace(string(output))
+		if msg == "" {
+			return err
+		}
+		return fmt.Errorf("%w: %s", err, msg)
+	}
+	return nil
+}
+
+// OpenDirectoryInCursor opens dirPath in Cursor.
+func OpenDirectoryInCursor(dirPath string) error {
+	return openDirectoryInEditor(dirPath, "cursor", "Cursor")
+}
+
+// OpenDirectoryInVSCode opens dirPath in Visual Studio Code.
+func OpenDirectoryInVSCode(dirPath string) error {
+	return openDirectoryInEditor(dirPath, "code", "Visual Studio Code")
+}
+
+func openDirectoryInEditor(dirPath, cliName, macAppName string) error {
+	if dirPath == "" {
+		return fmt.Errorf("empty directory path")
+	}
+	absPath, err := filepath.Abs(dirPath)
+	if err != nil {
+		return err
+	}
+
+	if commandExists(cliName) {
+		return exec.Command(cliName, absPath).Run()
+	}
+
+	if runtime.GOOS == "darwin" {
+		return exec.Command("open", "-a", macAppName, absPath).Run()
+	}
+
+	return fmt.Errorf("%s CLI not found in PATH", cliName)
 }
 
 func SelectItemFromList(list []string) (*string, error) {

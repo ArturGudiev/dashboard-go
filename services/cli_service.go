@@ -458,24 +458,56 @@ func (s *CLIService) checkAddKnowledgeNodeCommand(ctx context.Context, line stri
 }
 
 func (s *CLIService) checkOpenDirCommand(ctx context.Context, line string, containerType schema.ContainerType, ID int) bool {
-	if line == "o" || line == "open" || line == "dir" {
-		filesDir, err := s.containerService.GetOrCreateFilesFolder(ctx, containerType, ID)
-		if err != nil {
-			fmt.Printf("Error resolving files directory: %v\n", err)
-			utils.WaitForUserInput()
-			return true
-		}
+	switch line {
+	case "o", "open", "dir", "xdir", "odir", "cursordir", "codedir":
+	default:
+		return false
+	}
 
+	filesDir, err := s.containerService.GetOrCreateFilesFolder(ctx, containerType, ID)
+	if err != nil {
+		fmt.Printf("Error resolving files directory: %v\n", err)
+		utils.WaitForUserInput()
+		return true
+	}
+
+	switch line {
+	case "o", "open", "dir":
 		err = utils.OpenDirectory(*filesDir)
 		if err != nil {
 			fmt.Printf("Error opening directory: %v\n", err)
 			utils.WaitForUserInput()
+		}
+	case "xdir":
+		err = utils.CopyToClipboard(*filesDir)
+		if err != nil {
+			fmt.Printf("Error copying directory path: %v\n", err)
+			utils.WaitForUserInput()
 			return true
 		}
-
-		return true
+		fmt.Printf("Copied to clipboard: %s\n", *filesDir)
+		utils.WaitForUserInput()
+	case "odir":
+		err = utils.OpenITermInDirectory(*filesDir)
+		if err != nil {
+			fmt.Printf("Error opening iTerm: %v\n", err)
+			utils.WaitForUserInput()
+		}
+	case "cursordir":
+		err = utils.OpenDirectoryInCursor(*filesDir)
+		if err != nil {
+			fmt.Printf("Error opening directory in Cursor: %v\n", err)
+			utils.WaitForUserInput()
+		}
+	case "codedir":
+		err = utils.OpenDirectoryInVSCode(*filesDir)
+		if err != nil {
+			fmt.Printf("Error opening directory in VS Code: %v\n", err)
+			utils.WaitForUserInput()
+		}
 	}
-	return false
+
+	return true
 }
 
 // checkAddMindMapTemplateCommand handles "mm+" and "mm+ <name>".
