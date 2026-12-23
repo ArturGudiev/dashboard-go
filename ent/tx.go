@@ -26,6 +26,8 @@ type Tx struct {
 	Direction *DirectionClient
 	// DirectionSubmission is the client for interacting with the DirectionSubmission builders.
 	DirectionSubmission *DirectionSubmissionClient
+	// Distraction is the client for interacting with the Distraction builders.
+	Distraction *DistractionClient
 	// Epic is the client for interacting with the Epic builders.
 	Epic *EpicClient
 	// InboxItem is the client for interacting with the InboxItem builders.
@@ -218,6 +220,7 @@ func (tx *Tx) init() {
 	tx.Definition = NewDefinitionClient(tx.config)
 	tx.Direction = NewDirectionClient(tx.config)
 	tx.DirectionSubmission = NewDirectionSubmissionClient(tx.config)
+	tx.Distraction = NewDistractionClient(tx.config)
 	tx.Epic = NewEpicClient(tx.config)
 	tx.InboxItem = NewInboxItemClient(tx.config)
 	tx.KnowledgeBit = NewKnowledgeBitClient(tx.config)

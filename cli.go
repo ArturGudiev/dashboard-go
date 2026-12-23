@@ -13,8 +13,10 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func runCLI() {
@@ -134,6 +136,10 @@ func runCLI() {
 			finishTask(ctx, application, args)
 		case "delete", "rm":
 			deleteTask(ctx, application, args)
+		case "distraction+":
+			addDistractionCLI(ctx, application, args)
+		case "distraction-stats", "distractions":
+			listDistractionsCLI(ctx, application, args)
 		case "quit", "exit", "q":
 			fmt.Println("Goodbye!")
 			return
@@ -154,6 +160,8 @@ func printHelp() {
 	fmt.Println("  update <id>           - Update a task (interactive)")
 	fmt.Println("  finish <id>           - Finish a task recursively")
 	fmt.Println("  delete <id>, rm <id> - Delete a task")
+	fmt.Println("  distraction+ <duration> [description] - Record a distraction (e.g. 5, or 5 switched to instagram)")
+	fmt.Println("  distraction-stats [today|yesterday|YYYY-MM-DD] - List distractions for a day")
 	fmt.Println("  quit, exit, q        - Exit the CLI")
 	fmt.Println()
 }
@@ -421,4 +429,128 @@ func tempMethod(ctx context.Context, a *app.App) {
 	}
 	fmt.Printf("Selected indexes: %v\n", selectedIndexes)
 	return
+}
+
+func addDistractionCLI(ctx context.Context, application *app.App, args []string) {
+	if len(args) == 0 {
+		fmt.Println("Usage: distraction+ <duration> [description]  (examples: 5, 5 switched to instagram, 90s in my head)")
+		return
+	}
+	duration, err := parseDistractionDuration(args[0])
+	if err != nil {
+		fmt.Printf("Invalid duration: %v\n", err)
+		return
+	}
+	item, err := application.DistractionService.Add(ctx, duration.Milliseconds(), strings.Join(args[1:], " "))
+	if err != nil {
+		fmt.Printf("Error recording distraction: %v\n", err)
+		return
+	}
+	if item.Description == "" {
+		fmt.Printf("Distraction %d recorded (%s) at %s\n", item.ID, formatDistractionDuration(item.DurationMs), item.CreatedAt.Local().Format("2006-01-02 15:04:05"))
+		return
+	}
+	fmt.Printf("Distraction %d recorded (%s): %s at %s\n", item.ID, formatDistractionDuration(item.DurationMs), item.Description, item.CreatedAt.Local().Format("2006-01-02 15:04:05"))
+}
+
+func listDistractionsCLI(ctx context.Context, application *app.App, args []string) {
+	day, err := parseDistractionDay(args)
+	if err != nil {
+		fmt.Printf("%v\n", err)
+		return
+	}
+	from := day
+	to := day.AddDate(0, 0, 1)
+	window, err := application.DistractionService.List(ctx, from, to)
+	if err != nil {
+		fmt.Printf("Error listing distractions: %v\n", err)
+		return
+	}
+	fmt.Printf("\nDistractions on %s: %d, total %s\n", day.Format("2006-01-02"), window.Total, formatDistractionDuration(window.TotalDurationMs))
+	if window.Total == 0 {
+		fmt.Println("No distractions on this day.")
+		fmt.Println()
+		return
+	}
+	fmt.Println(strings.Repeat("-", 60))
+	for _, item := range window.Items {
+		fmt.Printf("ID: %d | %s | %s | %s\n", item.ID, item.CreatedAt.Local().Format("15:04:05"), formatDistractionDuration(item.DurationMs), item.Description)
+	}
+	fmt.Println(strings.Repeat("-", 60))
+	fmt.Println()
+}
+
+func parseDistractionDay(args []string) (time.Time, error) {
+	now := time.Now()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	if len(args) == 0 || strings.EqualFold(args[0], "today") {
+		if len(args) > 1 {
+			return time.Time{}, fmt.Errorf("usage: distraction-stats [today|yesterday|YYYY-MM-DD]")
+		}
+		return today, nil
+	}
+	if len(args) > 1 {
+		return time.Time{}, fmt.Errorf("usage: distraction-stats [today|yesterday|YYYY-MM-DD]")
+	}
+	if strings.EqualFold(args[0], "yesterday") {
+		return today.AddDate(0, 0, -1), nil
+	}
+	day, err := time.ParseInLocation("2006-01-02", args[0], now.Location())
+	if err != nil {
+		return time.Time{}, fmt.Errorf("usage: distraction-stats [today|yesterday|YYYY-MM-DD]")
+	}
+	return day, nil
+}
+
+var distractionDurationPattern = regexp.MustCompile(`(?i)^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$`)
+
+// parseDistractionDuration accepts a bare minute count, or a mix of h/m/s units.
+func parseDistractionDuration(raw string) (time.Duration, error) {
+	text := strings.TrimSpace(strings.ToLower(raw))
+	if text == "" {
+		return 0, fmt.Errorf("duration is required")
+	}
+	if minutes, err := strconv.Atoi(text); err == nil {
+		if minutes <= 0 {
+			return 0, fmt.Errorf("duration must be greater than zero")
+		}
+		return time.Duration(minutes) * time.Minute, nil
+	}
+	match := distractionDurationPattern.FindStringSubmatch(text)
+	if match == nil || (match[1] == "" && match[2] == "" && match[3] == "") {
+		return 0, fmt.Errorf("use minutes, or units like 5m, 90s, 1h30m")
+	}
+	var duration time.Duration
+	if match[1] != "" {
+		hours, _ := strconv.Atoi(match[1])
+		duration += time.Duration(hours) * time.Hour
+	}
+	if match[2] != "" {
+		minutes, _ := strconv.Atoi(match[2])
+		duration += time.Duration(minutes) * time.Minute
+	}
+	if match[3] != "" {
+		seconds, _ := strconv.Atoi(match[3])
+		duration += time.Duration(seconds) * time.Second
+	}
+	if duration <= 0 {
+		return 0, fmt.Errorf("duration must be greater than zero")
+	}
+	return duration, nil
+}
+
+func formatDistractionDuration(durationMs int64) string {
+	total := durationMs / 1000
+	hours := total / 3600
+	minutes := (total % 3600) / 60
+	seconds := total % 60
+	parts := make([]string, 0, 3)
+	if hours > 0 {
+		parts = append(parts, fmt.Sprintf("%dh", hours))
+	}
+	if hours > 0 || minutes > 0 {
+		parts = append(parts, fmt.Sprintf("%dm", minutes))
+	}
+	parts = append(parts, fmt.Sprintf("%ds", seconds))
+	return strings.Join(parts, " ")
 }

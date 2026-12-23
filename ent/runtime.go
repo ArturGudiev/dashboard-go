@@ -10,6 +10,7 @@ import (
 	"arturgudiev/dashboard/ent/definition"
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
+	"arturgudiev/dashboard/ent/distraction"
 	"arturgudiev/dashboard/ent/epic"
 	"arturgudiev/dashboard/ent/inboxitem"
 	"arturgudiev/dashboard/ent/knowledgebit"
@@ -171,6 +172,26 @@ func init() {
 	directionsubmissionDescID := directionsubmissionFields[0].Descriptor()
 	// directionsubmission.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	directionsubmission.IDValidator = directionsubmissionDescID.Validators[0].(func(int) error)
+	distractionFields := schema.Distraction{}.Fields()
+	_ = distractionFields
+	// distractionDescCreatedAt is the schema descriptor for created_at field.
+	distractionDescCreatedAt := distractionFields[1].Descriptor()
+	// distraction.DefaultCreatedAt holds the default value on creation for the created_at field.
+	distraction.DefaultCreatedAt = distractionDescCreatedAt.Default.(func() time.Time)
+	// distractionDescDurationMs is the schema descriptor for duration_ms field.
+	distractionDescDurationMs := distractionFields[2].Descriptor()
+	// distraction.DurationMsValidator is a validator for the "duration_ms" field. It is called by the builders before save.
+	distraction.DurationMsValidator = distractionDescDurationMs.Validators[0].(func(int64) error)
+	// distractionDescDescription is the schema descriptor for description field.
+	distractionDescDescription := distractionFields[3].Descriptor()
+	// distraction.DefaultDescription holds the default value on creation for the description field.
+	distraction.DefaultDescription = distractionDescDescription.Default.(string)
+	// distraction.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	distraction.DescriptionValidator = distractionDescDescription.Validators[0].(func(string) error)
+	// distractionDescID is the schema descriptor for id field.
+	distractionDescID := distractionFields[0].Descriptor()
+	// distraction.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	distraction.IDValidator = distractionDescID.Validators[0].(func(int) error)
 	epicFields := schema.Epic{}.Fields()
 	_ = epicFields
 	// epicDescDescription is the schema descriptor for description field.

@@ -27,6 +27,9 @@ type Direction func(*sql.Selector)
 // DirectionSubmission is the predicate function for directionsubmission builders.
 type DirectionSubmission func(*sql.Selector)
 
+// Distraction is the predicate function for distraction builders.
+type Distraction func(*sql.Selector)
+
 // Epic is the predicate function for epic builders.
 type Epic func(*sql.Selector)
 

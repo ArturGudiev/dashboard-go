@@ -355,6 +355,8 @@ func main() {
 
 	router.GET("/stats/tasks", h.GetTaskStats)
 	router.GET("/stats/sets", h.GetSetStats)
+	router.GET("/distractions", h.ListDistractions)
+	router.POST("/distractions", h.CreateDistraction)
 
 	// Task sets. Static /current paths before /task-sets/:id/report.
 	router.POST("/task-sets", h.StartTaskSet)

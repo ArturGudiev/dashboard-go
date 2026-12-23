@@ -92,6 +92,18 @@ func (f DirectionSubmissionFunc) Mutate(ctx context.Context, m ent.Mutation) (en
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DirectionSubmissionMutation", m)
 }
 
+// The DistractionFunc type is an adapter to allow the use of ordinary
+// function as Distraction mutator.
+type DistractionFunc func(context.Context, *ent.DistractionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DistractionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DistractionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DistractionMutation", m)
+}
+
 // The EpicFunc type is an adapter to allow the use of ordinary
 // function as Epic mutator.
 type EpicFunc func(context.Context, *ent.EpicMutation) (ent.Value, error)

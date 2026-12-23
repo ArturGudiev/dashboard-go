@@ -168,6 +168,26 @@ var (
 			},
 		},
 	}
+	// DistractionsColumns holds the columns for the "distractions" table.
+	DistractionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "duration_ms", Type: field.TypeInt64},
+		{Name: "description", Type: field.TypeString, Size: 500, Default: ""},
+	}
+	// DistractionsTable holds the schema information for the "distractions" table.
+	DistractionsTable = &schema.Table{
+		Name:       "distractions",
+		Columns:    DistractionsColumns,
+		PrimaryKey: []*schema.Column{DistractionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "distraction_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{DistractionsColumns[1]},
+			},
+		},
+	}
 	// EpicsColumns holds the columns for the "epics" table.
 	EpicsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -713,6 +733,7 @@ var (
 		DefinitionsTable,
 		DirectionsTable,
 		DirectionSubmissionsTable,
+		DistractionsTable,
 		EpicsTable,
 		InboxItemsTable,
 		KnowledgeBitsTable,
@@ -758,6 +779,9 @@ func init() {
 		Table: "container_variables",
 	}
 	DirectionSubmissionsTable.ForeignKeys[0].RefTable = DirectionsTable
+	DistractionsTable.Annotation = &entsql.Annotation{
+		Table: "distractions",
+	}
 	InboxItemsTable.Annotation = &entsql.Annotation{
 		Table: "inbox_items",
 	}

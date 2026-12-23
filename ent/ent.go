@@ -10,6 +10,7 @@ import (
 	"arturgudiev/dashboard/ent/definition"
 	"arturgudiev/dashboard/ent/direction"
 	"arturgudiev/dashboard/ent/directionsubmission"
+	"arturgudiev/dashboard/ent/distraction"
 	"arturgudiev/dashboard/ent/epic"
 	"arturgudiev/dashboard/ent/inboxitem"
 	"arturgudiev/dashboard/ent/knowledgebit"
@@ -113,6 +114,7 @@ func checkColumn(t, c string) error {
 			definition.Table:                 definition.ValidColumn,
 			direction.Table:                  direction.ValidColumn,
 			directionsubmission.Table:        directionsubmission.ValidColumn,
+			distraction.Table:                distraction.ValidColumn,
 			epic.Table:                       epic.ValidColumn,
 			inboxitem.Table:                  inboxitem.ValidColumn,
 			knowledgebit.Table:               knowledgebit.ValidColumn,

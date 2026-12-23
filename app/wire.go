@@ -75,6 +75,7 @@ func InitializeApp() (*App, error) {
 		repositories.NewDirectionSubmissionsRepository,
 		repositories.NewLongTasksProgressesSubmissionsRepository,
 		repositories.NewLongTasksProgressesRepository,
+		services.NewDistractionService,
 		// App provider
 		provideApp,
 	)
@@ -193,6 +194,7 @@ func provideApp(
 	refreshTokensRepository *repositories.RefreshTokensRepository,
 	stateRecordsRepository *repositories.StateRecordsRepository,
 	taskSetsRepository *repositories.TaskSetsRepository,
+	distractionService *services.DistractionService,
 ) *App {
 	hub := ws.NewHub()
 	go hub.Run()
@@ -254,6 +256,7 @@ func provideApp(
 		FilesService:                             services.NewFilesService(),
 		SequenceService:                          services.NewSequenceService(client),
 		InboxService:                             services.NewInboxService(client, taskService, questionsService, problemService),
+		DistractionService:                       distractionService,
 		Hub:                                      hub,
 		ctx:                                      context.Background(), // Default context for CLI
 	}

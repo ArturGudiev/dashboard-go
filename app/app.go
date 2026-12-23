@@ -67,6 +67,7 @@ type App struct {
 	FilesService                             *services.FilesService
 	SequenceService                          *services.SequenceService
 	InboxService                             *services.InboxService
+	DistractionService                       *services.DistractionService
 	Hub                                      *ws.Hub
 	ctx                                      context.Context // Default context for CLI operations
 }
