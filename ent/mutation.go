@@ -40,6 +40,10 @@ import (
 	"arturgudiev/dashboard/ent/test"
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/variablesstack"
+	"arturgudiev/dashboard/ent/workline"
+	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinestate"
+	"arturgudiev/dashboard/ent/worklinestorageitem"
 	"context"
 	"errors"
 	"fmt"
@@ -94,6 +98,10 @@ const (
 	TypeTest                       = "Test"
 	TypeUser                       = "User"
 	TypeVariablesStack             = "VariablesStack"
+	TypeWorkLine                   = "WorkLine"
+	TypeWorkLineEvent              = "WorkLineEvent"
+	TypeWorkLineState              = "WorkLineState"
+	TypeWorkLineStorageItem        = "WorkLineStorageItem"
 )
 
 // AliasMutation represents an operation that mutates the Alias nodes in the graph.
@@ -21078,6 +21086,9 @@ type UserMutation struct {
 	task_sets             map[int]struct{}
 	removedtask_sets      map[int]struct{}
 	clearedtask_sets      bool
+	work_lines            map[int]struct{}
+	removedwork_lines     map[int]struct{}
+	clearedwork_lines     bool
 	done                  bool
 	oldValue              func(context.Context) (*User, error)
 	predicates            []predicate.User
@@ -21457,6 +21468,60 @@ func (m *UserMutation) ResetTaskSets() {
 	m.removedtask_sets = nil
 }
 
+// AddWorkLineIDs adds the "work_lines" edge to the WorkLine entity by ids.
+func (m *UserMutation) AddWorkLineIDs(ids ...int) {
+	if m.work_lines == nil {
+		m.work_lines = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.work_lines[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWorkLines clears the "work_lines" edge to the WorkLine entity.
+func (m *UserMutation) ClearWorkLines() {
+	m.clearedwork_lines = true
+}
+
+// WorkLinesCleared reports if the "work_lines" edge to the WorkLine entity was cleared.
+func (m *UserMutation) WorkLinesCleared() bool {
+	return m.clearedwork_lines
+}
+
+// RemoveWorkLineIDs removes the "work_lines" edge to the WorkLine entity by IDs.
+func (m *UserMutation) RemoveWorkLineIDs(ids ...int) {
+	if m.removedwork_lines == nil {
+		m.removedwork_lines = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.work_lines, ids[i])
+		m.removedwork_lines[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWorkLines returns the removed IDs of the "work_lines" edge to the WorkLine entity.
+func (m *UserMutation) RemovedWorkLinesIDs() (ids []int) {
+	for id := range m.removedwork_lines {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WorkLinesIDs returns the "work_lines" edge IDs in the mutation.
+func (m *UserMutation) WorkLinesIDs() (ids []int) {
+	for id := range m.work_lines {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWorkLines resets all changes to the "work_lines" edge.
+func (m *UserMutation) ResetWorkLines() {
+	m.work_lines = nil
+	m.clearedwork_lines = false
+	m.removedwork_lines = nil
+}
+
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -21624,7 +21689,7 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.refresh_tokens != nil {
 		edges = append(edges, user.EdgeRefreshTokens)
 	}
@@ -21633,6 +21698,9 @@ func (m *UserMutation) AddedEdges() []string {
 	}
 	if m.task_sets != nil {
 		edges = append(edges, user.EdgeTaskSets)
+	}
+	if m.work_lines != nil {
+		edges = append(edges, user.EdgeWorkLines)
 	}
 	return edges
 }
@@ -21659,13 +21727,19 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeWorkLines:
+		ids := make([]ent.Value, 0, len(m.work_lines))
+		for id := range m.work_lines {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.removedrefresh_tokens != nil {
 		edges = append(edges, user.EdgeRefreshTokens)
 	}
@@ -21674,6 +21748,9 @@ func (m *UserMutation) RemovedEdges() []string {
 	}
 	if m.removedtask_sets != nil {
 		edges = append(edges, user.EdgeTaskSets)
+	}
+	if m.removedwork_lines != nil {
+		edges = append(edges, user.EdgeWorkLines)
 	}
 	return edges
 }
@@ -21700,13 +21777,19 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeWorkLines:
+		ids := make([]ent.Value, 0, len(m.removedwork_lines))
+		for id := range m.removedwork_lines {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedrefresh_tokens {
 		edges = append(edges, user.EdgeRefreshTokens)
 	}
@@ -21715,6 +21798,9 @@ func (m *UserMutation) ClearedEdges() []string {
 	}
 	if m.clearedtask_sets {
 		edges = append(edges, user.EdgeTaskSets)
+	}
+	if m.clearedwork_lines {
+		edges = append(edges, user.EdgeWorkLines)
 	}
 	return edges
 }
@@ -21729,6 +21815,8 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedstate_records
 	case user.EdgeTaskSets:
 		return m.clearedtask_sets
+	case user.EdgeWorkLines:
+		return m.clearedwork_lines
 	}
 	return false
 }
@@ -21753,6 +21841,9 @@ func (m *UserMutation) ResetEdge(name string) error {
 		return nil
 	case user.EdgeTaskSets:
 		m.ResetTaskSets()
+		return nil
+	case user.EdgeWorkLines:
+		m.ResetWorkLines()
 		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)
@@ -22271,4 +22362,3456 @@ func (m *VariablesStackMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown VariablesStack edge %s", name)
+}
+
+// WorkLineMutation represents an operation that mutates the WorkLine nodes in the graph.
+type WorkLineMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *int
+	container_type       *schema.ContainerType
+	container_id         *int
+	addcontainer_id      *int
+	started_at           *time.Time
+	ended_at             *time.Time
+	active_item_type     *schema.ContainerType
+	active_item_id       *int
+	addactive_item_id    *int
+	clearedFields        map[string]struct{}
+	user                 *int
+	cleareduser          bool
+	states               map[int]struct{}
+	removedstates        map[int]struct{}
+	clearedstates        bool
+	storage_items        map[int]struct{}
+	removedstorage_items map[int]struct{}
+	clearedstorage_items bool
+	events               map[int]struct{}
+	removedevents        map[int]struct{}
+	clearedevents        bool
+	done                 bool
+	oldValue             func(context.Context) (*WorkLine, error)
+	predicates           []predicate.WorkLine
+}
+
+var _ ent.Mutation = (*WorkLineMutation)(nil)
+
+// worklineOption allows management of the mutation configuration using functional options.
+type worklineOption func(*WorkLineMutation)
+
+// newWorkLineMutation creates new mutation for the WorkLine entity.
+func newWorkLineMutation(c config, op Op, opts ...worklineOption) *WorkLineMutation {
+	m := &WorkLineMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWorkLine,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWorkLineID sets the ID field of the mutation.
+func withWorkLineID(id int) worklineOption {
+	return func(m *WorkLineMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WorkLine
+		)
+		m.oldValue = func(ctx context.Context) (*WorkLine, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WorkLine.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWorkLine sets the old WorkLine of the mutation.
+func withWorkLine(node *WorkLine) worklineOption {
+	return func(m *WorkLineMutation) {
+		m.oldValue = func(context.Context) (*WorkLine, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WorkLineMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WorkLineMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WorkLine entities.
+func (m *WorkLineMutation) SetID(id int) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WorkLineMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WorkLineMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WorkLine.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *WorkLineMutation) SetUserID(i int) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *WorkLineMutation) UserID() (r int, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the WorkLine entity.
+// If the WorkLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineMutation) OldUserID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *WorkLineMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetContainerType sets the "container_type" field.
+func (m *WorkLineMutation) SetContainerType(st schema.ContainerType) {
+	m.container_type = &st
+}
+
+// ContainerType returns the value of the "container_type" field in the mutation.
+func (m *WorkLineMutation) ContainerType() (r schema.ContainerType, exists bool) {
+	v := m.container_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContainerType returns the old "container_type" field's value of the WorkLine entity.
+// If the WorkLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineMutation) OldContainerType(ctx context.Context) (v schema.ContainerType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContainerType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContainerType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContainerType: %w", err)
+	}
+	return oldValue.ContainerType, nil
+}
+
+// ResetContainerType resets all changes to the "container_type" field.
+func (m *WorkLineMutation) ResetContainerType() {
+	m.container_type = nil
+}
+
+// SetContainerID sets the "container_id" field.
+func (m *WorkLineMutation) SetContainerID(i int) {
+	m.container_id = &i
+	m.addcontainer_id = nil
+}
+
+// ContainerID returns the value of the "container_id" field in the mutation.
+func (m *WorkLineMutation) ContainerID() (r int, exists bool) {
+	v := m.container_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContainerID returns the old "container_id" field's value of the WorkLine entity.
+// If the WorkLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineMutation) OldContainerID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContainerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContainerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContainerID: %w", err)
+	}
+	return oldValue.ContainerID, nil
+}
+
+// AddContainerID adds i to the "container_id" field.
+func (m *WorkLineMutation) AddContainerID(i int) {
+	if m.addcontainer_id != nil {
+		*m.addcontainer_id += i
+	} else {
+		m.addcontainer_id = &i
+	}
+}
+
+// AddedContainerID returns the value that was added to the "container_id" field in this mutation.
+func (m *WorkLineMutation) AddedContainerID() (r int, exists bool) {
+	v := m.addcontainer_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetContainerID resets all changes to the "container_id" field.
+func (m *WorkLineMutation) ResetContainerID() {
+	m.container_id = nil
+	m.addcontainer_id = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *WorkLineMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *WorkLineMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the WorkLine entity.
+// If the WorkLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *WorkLineMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetEndedAt sets the "ended_at" field.
+func (m *WorkLineMutation) SetEndedAt(t time.Time) {
+	m.ended_at = &t
+}
+
+// EndedAt returns the value of the "ended_at" field in the mutation.
+func (m *WorkLineMutation) EndedAt() (r time.Time, exists bool) {
+	v := m.ended_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndedAt returns the old "ended_at" field's value of the WorkLine entity.
+// If the WorkLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineMutation) OldEndedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndedAt: %w", err)
+	}
+	return oldValue.EndedAt, nil
+}
+
+// ClearEndedAt clears the value of the "ended_at" field.
+func (m *WorkLineMutation) ClearEndedAt() {
+	m.ended_at = nil
+	m.clearedFields[workline.FieldEndedAt] = struct{}{}
+}
+
+// EndedAtCleared returns if the "ended_at" field was cleared in this mutation.
+func (m *WorkLineMutation) EndedAtCleared() bool {
+	_, ok := m.clearedFields[workline.FieldEndedAt]
+	return ok
+}
+
+// ResetEndedAt resets all changes to the "ended_at" field.
+func (m *WorkLineMutation) ResetEndedAt() {
+	m.ended_at = nil
+	delete(m.clearedFields, workline.FieldEndedAt)
+}
+
+// SetActiveItemType sets the "active_item_type" field.
+func (m *WorkLineMutation) SetActiveItemType(st schema.ContainerType) {
+	m.active_item_type = &st
+}
+
+// ActiveItemType returns the value of the "active_item_type" field in the mutation.
+func (m *WorkLineMutation) ActiveItemType() (r schema.ContainerType, exists bool) {
+	v := m.active_item_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActiveItemType returns the old "active_item_type" field's value of the WorkLine entity.
+// If the WorkLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineMutation) OldActiveItemType(ctx context.Context) (v *schema.ContainerType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActiveItemType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActiveItemType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActiveItemType: %w", err)
+	}
+	return oldValue.ActiveItemType, nil
+}
+
+// ClearActiveItemType clears the value of the "active_item_type" field.
+func (m *WorkLineMutation) ClearActiveItemType() {
+	m.active_item_type = nil
+	m.clearedFields[workline.FieldActiveItemType] = struct{}{}
+}
+
+// ActiveItemTypeCleared returns if the "active_item_type" field was cleared in this mutation.
+func (m *WorkLineMutation) ActiveItemTypeCleared() bool {
+	_, ok := m.clearedFields[workline.FieldActiveItemType]
+	return ok
+}
+
+// ResetActiveItemType resets all changes to the "active_item_type" field.
+func (m *WorkLineMutation) ResetActiveItemType() {
+	m.active_item_type = nil
+	delete(m.clearedFields, workline.FieldActiveItemType)
+}
+
+// SetActiveItemID sets the "active_item_id" field.
+func (m *WorkLineMutation) SetActiveItemID(i int) {
+	m.active_item_id = &i
+	m.addactive_item_id = nil
+}
+
+// ActiveItemID returns the value of the "active_item_id" field in the mutation.
+func (m *WorkLineMutation) ActiveItemID() (r int, exists bool) {
+	v := m.active_item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActiveItemID returns the old "active_item_id" field's value of the WorkLine entity.
+// If the WorkLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineMutation) OldActiveItemID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActiveItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActiveItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActiveItemID: %w", err)
+	}
+	return oldValue.ActiveItemID, nil
+}
+
+// AddActiveItemID adds i to the "active_item_id" field.
+func (m *WorkLineMutation) AddActiveItemID(i int) {
+	if m.addactive_item_id != nil {
+		*m.addactive_item_id += i
+	} else {
+		m.addactive_item_id = &i
+	}
+}
+
+// AddedActiveItemID returns the value that was added to the "active_item_id" field in this mutation.
+func (m *WorkLineMutation) AddedActiveItemID() (r int, exists bool) {
+	v := m.addactive_item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearActiveItemID clears the value of the "active_item_id" field.
+func (m *WorkLineMutation) ClearActiveItemID() {
+	m.active_item_id = nil
+	m.addactive_item_id = nil
+	m.clearedFields[workline.FieldActiveItemID] = struct{}{}
+}
+
+// ActiveItemIDCleared returns if the "active_item_id" field was cleared in this mutation.
+func (m *WorkLineMutation) ActiveItemIDCleared() bool {
+	_, ok := m.clearedFields[workline.FieldActiveItemID]
+	return ok
+}
+
+// ResetActiveItemID resets all changes to the "active_item_id" field.
+func (m *WorkLineMutation) ResetActiveItemID() {
+	m.active_item_id = nil
+	m.addactive_item_id = nil
+	delete(m.clearedFields, workline.FieldActiveItemID)
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *WorkLineMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[workline.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *WorkLineMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *WorkLineMutation) UserIDs() (ids []int) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *WorkLineMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// AddStateIDs adds the "states" edge to the WorkLineState entity by ids.
+func (m *WorkLineMutation) AddStateIDs(ids ...int) {
+	if m.states == nil {
+		m.states = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.states[ids[i]] = struct{}{}
+	}
+}
+
+// ClearStates clears the "states" edge to the WorkLineState entity.
+func (m *WorkLineMutation) ClearStates() {
+	m.clearedstates = true
+}
+
+// StatesCleared reports if the "states" edge to the WorkLineState entity was cleared.
+func (m *WorkLineMutation) StatesCleared() bool {
+	return m.clearedstates
+}
+
+// RemoveStateIDs removes the "states" edge to the WorkLineState entity by IDs.
+func (m *WorkLineMutation) RemoveStateIDs(ids ...int) {
+	if m.removedstates == nil {
+		m.removedstates = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.states, ids[i])
+		m.removedstates[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedStates returns the removed IDs of the "states" edge to the WorkLineState entity.
+func (m *WorkLineMutation) RemovedStatesIDs() (ids []int) {
+	for id := range m.removedstates {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// StatesIDs returns the "states" edge IDs in the mutation.
+func (m *WorkLineMutation) StatesIDs() (ids []int) {
+	for id := range m.states {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetStates resets all changes to the "states" edge.
+func (m *WorkLineMutation) ResetStates() {
+	m.states = nil
+	m.clearedstates = false
+	m.removedstates = nil
+}
+
+// AddStorageItemIDs adds the "storage_items" edge to the WorkLineStorageItem entity by ids.
+func (m *WorkLineMutation) AddStorageItemIDs(ids ...int) {
+	if m.storage_items == nil {
+		m.storage_items = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.storage_items[ids[i]] = struct{}{}
+	}
+}
+
+// ClearStorageItems clears the "storage_items" edge to the WorkLineStorageItem entity.
+func (m *WorkLineMutation) ClearStorageItems() {
+	m.clearedstorage_items = true
+}
+
+// StorageItemsCleared reports if the "storage_items" edge to the WorkLineStorageItem entity was cleared.
+func (m *WorkLineMutation) StorageItemsCleared() bool {
+	return m.clearedstorage_items
+}
+
+// RemoveStorageItemIDs removes the "storage_items" edge to the WorkLineStorageItem entity by IDs.
+func (m *WorkLineMutation) RemoveStorageItemIDs(ids ...int) {
+	if m.removedstorage_items == nil {
+		m.removedstorage_items = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.storage_items, ids[i])
+		m.removedstorage_items[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedStorageItems returns the removed IDs of the "storage_items" edge to the WorkLineStorageItem entity.
+func (m *WorkLineMutation) RemovedStorageItemsIDs() (ids []int) {
+	for id := range m.removedstorage_items {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// StorageItemsIDs returns the "storage_items" edge IDs in the mutation.
+func (m *WorkLineMutation) StorageItemsIDs() (ids []int) {
+	for id := range m.storage_items {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetStorageItems resets all changes to the "storage_items" edge.
+func (m *WorkLineMutation) ResetStorageItems() {
+	m.storage_items = nil
+	m.clearedstorage_items = false
+	m.removedstorage_items = nil
+}
+
+// AddEventIDs adds the "events" edge to the WorkLineEvent entity by ids.
+func (m *WorkLineMutation) AddEventIDs(ids ...int) {
+	if m.events == nil {
+		m.events = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.events[ids[i]] = struct{}{}
+	}
+}
+
+// ClearEvents clears the "events" edge to the WorkLineEvent entity.
+func (m *WorkLineMutation) ClearEvents() {
+	m.clearedevents = true
+}
+
+// EventsCleared reports if the "events" edge to the WorkLineEvent entity was cleared.
+func (m *WorkLineMutation) EventsCleared() bool {
+	return m.clearedevents
+}
+
+// RemoveEventIDs removes the "events" edge to the WorkLineEvent entity by IDs.
+func (m *WorkLineMutation) RemoveEventIDs(ids ...int) {
+	if m.removedevents == nil {
+		m.removedevents = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.events, ids[i])
+		m.removedevents[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedEvents returns the removed IDs of the "events" edge to the WorkLineEvent entity.
+func (m *WorkLineMutation) RemovedEventsIDs() (ids []int) {
+	for id := range m.removedevents {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// EventsIDs returns the "events" edge IDs in the mutation.
+func (m *WorkLineMutation) EventsIDs() (ids []int) {
+	for id := range m.events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetEvents resets all changes to the "events" edge.
+func (m *WorkLineMutation) ResetEvents() {
+	m.events = nil
+	m.clearedevents = false
+	m.removedevents = nil
+}
+
+// Where appends a list predicates to the WorkLineMutation builder.
+func (m *WorkLineMutation) Where(ps ...predicate.WorkLine) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WorkLineMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WorkLineMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WorkLine, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WorkLineMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WorkLineMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WorkLine).
+func (m *WorkLineMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WorkLineMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.user != nil {
+		fields = append(fields, workline.FieldUserID)
+	}
+	if m.container_type != nil {
+		fields = append(fields, workline.FieldContainerType)
+	}
+	if m.container_id != nil {
+		fields = append(fields, workline.FieldContainerID)
+	}
+	if m.started_at != nil {
+		fields = append(fields, workline.FieldStartedAt)
+	}
+	if m.ended_at != nil {
+		fields = append(fields, workline.FieldEndedAt)
+	}
+	if m.active_item_type != nil {
+		fields = append(fields, workline.FieldActiveItemType)
+	}
+	if m.active_item_id != nil {
+		fields = append(fields, workline.FieldActiveItemID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WorkLineMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case workline.FieldUserID:
+		return m.UserID()
+	case workline.FieldContainerType:
+		return m.ContainerType()
+	case workline.FieldContainerID:
+		return m.ContainerID()
+	case workline.FieldStartedAt:
+		return m.StartedAt()
+	case workline.FieldEndedAt:
+		return m.EndedAt()
+	case workline.FieldActiveItemType:
+		return m.ActiveItemType()
+	case workline.FieldActiveItemID:
+		return m.ActiveItemID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WorkLineMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case workline.FieldUserID:
+		return m.OldUserID(ctx)
+	case workline.FieldContainerType:
+		return m.OldContainerType(ctx)
+	case workline.FieldContainerID:
+		return m.OldContainerID(ctx)
+	case workline.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case workline.FieldEndedAt:
+		return m.OldEndedAt(ctx)
+	case workline.FieldActiveItemType:
+		return m.OldActiveItemType(ctx)
+	case workline.FieldActiveItemID:
+		return m.OldActiveItemID(ctx)
+	}
+	return nil, fmt.Errorf("unknown WorkLine field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WorkLineMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case workline.FieldUserID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case workline.FieldContainerType:
+		v, ok := value.(schema.ContainerType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContainerType(v)
+		return nil
+	case workline.FieldContainerID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContainerID(v)
+		return nil
+	case workline.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case workline.FieldEndedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndedAt(v)
+		return nil
+	case workline.FieldActiveItemType:
+		v, ok := value.(schema.ContainerType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActiveItemType(v)
+		return nil
+	case workline.FieldActiveItemID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActiveItemID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLine field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WorkLineMutation) AddedFields() []string {
+	var fields []string
+	if m.addcontainer_id != nil {
+		fields = append(fields, workline.FieldContainerID)
+	}
+	if m.addactive_item_id != nil {
+		fields = append(fields, workline.FieldActiveItemID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WorkLineMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case workline.FieldContainerID:
+		return m.AddedContainerID()
+	case workline.FieldActiveItemID:
+		return m.AddedActiveItemID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WorkLineMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case workline.FieldContainerID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddContainerID(v)
+		return nil
+	case workline.FieldActiveItemID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActiveItemID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLine numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WorkLineMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(workline.FieldEndedAt) {
+		fields = append(fields, workline.FieldEndedAt)
+	}
+	if m.FieldCleared(workline.FieldActiveItemType) {
+		fields = append(fields, workline.FieldActiveItemType)
+	}
+	if m.FieldCleared(workline.FieldActiveItemID) {
+		fields = append(fields, workline.FieldActiveItemID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WorkLineMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WorkLineMutation) ClearField(name string) error {
+	switch name {
+	case workline.FieldEndedAt:
+		m.ClearEndedAt()
+		return nil
+	case workline.FieldActiveItemType:
+		m.ClearActiveItemType()
+		return nil
+	case workline.FieldActiveItemID:
+		m.ClearActiveItemID()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLine nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WorkLineMutation) ResetField(name string) error {
+	switch name {
+	case workline.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case workline.FieldContainerType:
+		m.ResetContainerType()
+		return nil
+	case workline.FieldContainerID:
+		m.ResetContainerID()
+		return nil
+	case workline.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case workline.FieldEndedAt:
+		m.ResetEndedAt()
+		return nil
+	case workline.FieldActiveItemType:
+		m.ResetActiveItemType()
+		return nil
+	case workline.FieldActiveItemID:
+		m.ResetActiveItemID()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLine field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WorkLineMutation) AddedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.user != nil {
+		edges = append(edges, workline.EdgeUser)
+	}
+	if m.states != nil {
+		edges = append(edges, workline.EdgeStates)
+	}
+	if m.storage_items != nil {
+		edges = append(edges, workline.EdgeStorageItems)
+	}
+	if m.events != nil {
+		edges = append(edges, workline.EdgeEvents)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WorkLineMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case workline.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case workline.EdgeStates:
+		ids := make([]ent.Value, 0, len(m.states))
+		for id := range m.states {
+			ids = append(ids, id)
+		}
+		return ids
+	case workline.EdgeStorageItems:
+		ids := make([]ent.Value, 0, len(m.storage_items))
+		for id := range m.storage_items {
+			ids = append(ids, id)
+		}
+		return ids
+	case workline.EdgeEvents:
+		ids := make([]ent.Value, 0, len(m.events))
+		for id := range m.events {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WorkLineMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.removedstates != nil {
+		edges = append(edges, workline.EdgeStates)
+	}
+	if m.removedstorage_items != nil {
+		edges = append(edges, workline.EdgeStorageItems)
+	}
+	if m.removedevents != nil {
+		edges = append(edges, workline.EdgeEvents)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WorkLineMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case workline.EdgeStates:
+		ids := make([]ent.Value, 0, len(m.removedstates))
+		for id := range m.removedstates {
+			ids = append(ids, id)
+		}
+		return ids
+	case workline.EdgeStorageItems:
+		ids := make([]ent.Value, 0, len(m.removedstorage_items))
+		for id := range m.removedstorage_items {
+			ids = append(ids, id)
+		}
+		return ids
+	case workline.EdgeEvents:
+		ids := make([]ent.Value, 0, len(m.removedevents))
+		for id := range m.removedevents {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WorkLineMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.cleareduser {
+		edges = append(edges, workline.EdgeUser)
+	}
+	if m.clearedstates {
+		edges = append(edges, workline.EdgeStates)
+	}
+	if m.clearedstorage_items {
+		edges = append(edges, workline.EdgeStorageItems)
+	}
+	if m.clearedevents {
+		edges = append(edges, workline.EdgeEvents)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WorkLineMutation) EdgeCleared(name string) bool {
+	switch name {
+	case workline.EdgeUser:
+		return m.cleareduser
+	case workline.EdgeStates:
+		return m.clearedstates
+	case workline.EdgeStorageItems:
+		return m.clearedstorage_items
+	case workline.EdgeEvents:
+		return m.clearedevents
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WorkLineMutation) ClearEdge(name string) error {
+	switch name {
+	case workline.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLine unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WorkLineMutation) ResetEdge(name string) error {
+	switch name {
+	case workline.EdgeUser:
+		m.ResetUser()
+		return nil
+	case workline.EdgeStates:
+		m.ResetStates()
+		return nil
+	case workline.EdgeStorageItems:
+		m.ResetStorageItems()
+		return nil
+	case workline.EdgeEvents:
+		m.ResetEvents()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLine edge %s", name)
+}
+
+// WorkLineEventMutation represents an operation that mutates the WorkLineEvent nodes in the graph.
+type WorkLineEventMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *int
+	kind               *worklineevent.Kind
+	occurred_at        *time.Time
+	ended_at           *time.Time
+	item_type          *schema.ContainerType
+	item_id            *int
+	additem_id         *int
+	parent_event_id    *int
+	addparent_event_id *int
+	distraction_id     *int
+	adddistraction_id  *int
+	description        *string
+	duration_ms        *int64
+	addduration_ms     *int64
+	clearedFields      map[string]struct{}
+	work_line          *int
+	clearedwork_line   bool
+	done               bool
+	oldValue           func(context.Context) (*WorkLineEvent, error)
+	predicates         []predicate.WorkLineEvent
+}
+
+var _ ent.Mutation = (*WorkLineEventMutation)(nil)
+
+// worklineeventOption allows management of the mutation configuration using functional options.
+type worklineeventOption func(*WorkLineEventMutation)
+
+// newWorkLineEventMutation creates new mutation for the WorkLineEvent entity.
+func newWorkLineEventMutation(c config, op Op, opts ...worklineeventOption) *WorkLineEventMutation {
+	m := &WorkLineEventMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWorkLineEvent,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWorkLineEventID sets the ID field of the mutation.
+func withWorkLineEventID(id int) worklineeventOption {
+	return func(m *WorkLineEventMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WorkLineEvent
+		)
+		m.oldValue = func(ctx context.Context) (*WorkLineEvent, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WorkLineEvent.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWorkLineEvent sets the old WorkLineEvent of the mutation.
+func withWorkLineEvent(node *WorkLineEvent) worklineeventOption {
+	return func(m *WorkLineEventMutation) {
+		m.oldValue = func(context.Context) (*WorkLineEvent, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WorkLineEventMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WorkLineEventMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WorkLineEvent entities.
+func (m *WorkLineEventMutation) SetID(id int) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WorkLineEventMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WorkLineEventMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WorkLineEvent.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetWorkLineID sets the "work_line_id" field.
+func (m *WorkLineEventMutation) SetWorkLineID(i int) {
+	m.work_line = &i
+}
+
+// WorkLineID returns the value of the "work_line_id" field in the mutation.
+func (m *WorkLineEventMutation) WorkLineID() (r int, exists bool) {
+	v := m.work_line
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkLineID returns the old "work_line_id" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldWorkLineID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkLineID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkLineID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkLineID: %w", err)
+	}
+	return oldValue.WorkLineID, nil
+}
+
+// ResetWorkLineID resets all changes to the "work_line_id" field.
+func (m *WorkLineEventMutation) ResetWorkLineID() {
+	m.work_line = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *WorkLineEventMutation) SetKind(w worklineevent.Kind) {
+	m.kind = &w
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *WorkLineEventMutation) Kind() (r worklineevent.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldKind(ctx context.Context) (v worklineevent.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *WorkLineEventMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetOccurredAt sets the "occurred_at" field.
+func (m *WorkLineEventMutation) SetOccurredAt(t time.Time) {
+	m.occurred_at = &t
+}
+
+// OccurredAt returns the value of the "occurred_at" field in the mutation.
+func (m *WorkLineEventMutation) OccurredAt() (r time.Time, exists bool) {
+	v := m.occurred_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOccurredAt returns the old "occurred_at" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldOccurredAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOccurredAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOccurredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOccurredAt: %w", err)
+	}
+	return oldValue.OccurredAt, nil
+}
+
+// ResetOccurredAt resets all changes to the "occurred_at" field.
+func (m *WorkLineEventMutation) ResetOccurredAt() {
+	m.occurred_at = nil
+}
+
+// SetEndedAt sets the "ended_at" field.
+func (m *WorkLineEventMutation) SetEndedAt(t time.Time) {
+	m.ended_at = &t
+}
+
+// EndedAt returns the value of the "ended_at" field in the mutation.
+func (m *WorkLineEventMutation) EndedAt() (r time.Time, exists bool) {
+	v := m.ended_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndedAt returns the old "ended_at" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldEndedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndedAt: %w", err)
+	}
+	return oldValue.EndedAt, nil
+}
+
+// ClearEndedAt clears the value of the "ended_at" field.
+func (m *WorkLineEventMutation) ClearEndedAt() {
+	m.ended_at = nil
+	m.clearedFields[worklineevent.FieldEndedAt] = struct{}{}
+}
+
+// EndedAtCleared returns if the "ended_at" field was cleared in this mutation.
+func (m *WorkLineEventMutation) EndedAtCleared() bool {
+	_, ok := m.clearedFields[worklineevent.FieldEndedAt]
+	return ok
+}
+
+// ResetEndedAt resets all changes to the "ended_at" field.
+func (m *WorkLineEventMutation) ResetEndedAt() {
+	m.ended_at = nil
+	delete(m.clearedFields, worklineevent.FieldEndedAt)
+}
+
+// SetItemType sets the "item_type" field.
+func (m *WorkLineEventMutation) SetItemType(st schema.ContainerType) {
+	m.item_type = &st
+}
+
+// ItemType returns the value of the "item_type" field in the mutation.
+func (m *WorkLineEventMutation) ItemType() (r schema.ContainerType, exists bool) {
+	v := m.item_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemType returns the old "item_type" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldItemType(ctx context.Context) (v *schema.ContainerType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemType: %w", err)
+	}
+	return oldValue.ItemType, nil
+}
+
+// ClearItemType clears the value of the "item_type" field.
+func (m *WorkLineEventMutation) ClearItemType() {
+	m.item_type = nil
+	m.clearedFields[worklineevent.FieldItemType] = struct{}{}
+}
+
+// ItemTypeCleared returns if the "item_type" field was cleared in this mutation.
+func (m *WorkLineEventMutation) ItemTypeCleared() bool {
+	_, ok := m.clearedFields[worklineevent.FieldItemType]
+	return ok
+}
+
+// ResetItemType resets all changes to the "item_type" field.
+func (m *WorkLineEventMutation) ResetItemType() {
+	m.item_type = nil
+	delete(m.clearedFields, worklineevent.FieldItemType)
+}
+
+// SetItemID sets the "item_id" field.
+func (m *WorkLineEventMutation) SetItemID(i int) {
+	m.item_id = &i
+	m.additem_id = nil
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *WorkLineEventMutation) ItemID() (r int, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldItemID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// AddItemID adds i to the "item_id" field.
+func (m *WorkLineEventMutation) AddItemID(i int) {
+	if m.additem_id != nil {
+		*m.additem_id += i
+	} else {
+		m.additem_id = &i
+	}
+}
+
+// AddedItemID returns the value that was added to the "item_id" field in this mutation.
+func (m *WorkLineEventMutation) AddedItemID() (r int, exists bool) {
+	v := m.additem_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearItemID clears the value of the "item_id" field.
+func (m *WorkLineEventMutation) ClearItemID() {
+	m.item_id = nil
+	m.additem_id = nil
+	m.clearedFields[worklineevent.FieldItemID] = struct{}{}
+}
+
+// ItemIDCleared returns if the "item_id" field was cleared in this mutation.
+func (m *WorkLineEventMutation) ItemIDCleared() bool {
+	_, ok := m.clearedFields[worklineevent.FieldItemID]
+	return ok
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *WorkLineEventMutation) ResetItemID() {
+	m.item_id = nil
+	m.additem_id = nil
+	delete(m.clearedFields, worklineevent.FieldItemID)
+}
+
+// SetParentEventID sets the "parent_event_id" field.
+func (m *WorkLineEventMutation) SetParentEventID(i int) {
+	m.parent_event_id = &i
+	m.addparent_event_id = nil
+}
+
+// ParentEventID returns the value of the "parent_event_id" field in the mutation.
+func (m *WorkLineEventMutation) ParentEventID() (r int, exists bool) {
+	v := m.parent_event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldParentEventID returns the old "parent_event_id" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldParentEventID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldParentEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldParentEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldParentEventID: %w", err)
+	}
+	return oldValue.ParentEventID, nil
+}
+
+// AddParentEventID adds i to the "parent_event_id" field.
+func (m *WorkLineEventMutation) AddParentEventID(i int) {
+	if m.addparent_event_id != nil {
+		*m.addparent_event_id += i
+	} else {
+		m.addparent_event_id = &i
+	}
+}
+
+// AddedParentEventID returns the value that was added to the "parent_event_id" field in this mutation.
+func (m *WorkLineEventMutation) AddedParentEventID() (r int, exists bool) {
+	v := m.addparent_event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearParentEventID clears the value of the "parent_event_id" field.
+func (m *WorkLineEventMutation) ClearParentEventID() {
+	m.parent_event_id = nil
+	m.addparent_event_id = nil
+	m.clearedFields[worklineevent.FieldParentEventID] = struct{}{}
+}
+
+// ParentEventIDCleared returns if the "parent_event_id" field was cleared in this mutation.
+func (m *WorkLineEventMutation) ParentEventIDCleared() bool {
+	_, ok := m.clearedFields[worklineevent.FieldParentEventID]
+	return ok
+}
+
+// ResetParentEventID resets all changes to the "parent_event_id" field.
+func (m *WorkLineEventMutation) ResetParentEventID() {
+	m.parent_event_id = nil
+	m.addparent_event_id = nil
+	delete(m.clearedFields, worklineevent.FieldParentEventID)
+}
+
+// SetDistractionID sets the "distraction_id" field.
+func (m *WorkLineEventMutation) SetDistractionID(i int) {
+	m.distraction_id = &i
+	m.adddistraction_id = nil
+}
+
+// DistractionID returns the value of the "distraction_id" field in the mutation.
+func (m *WorkLineEventMutation) DistractionID() (r int, exists bool) {
+	v := m.distraction_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDistractionID returns the old "distraction_id" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldDistractionID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDistractionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDistractionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDistractionID: %w", err)
+	}
+	return oldValue.DistractionID, nil
+}
+
+// AddDistractionID adds i to the "distraction_id" field.
+func (m *WorkLineEventMutation) AddDistractionID(i int) {
+	if m.adddistraction_id != nil {
+		*m.adddistraction_id += i
+	} else {
+		m.adddistraction_id = &i
+	}
+}
+
+// AddedDistractionID returns the value that was added to the "distraction_id" field in this mutation.
+func (m *WorkLineEventMutation) AddedDistractionID() (r int, exists bool) {
+	v := m.adddistraction_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDistractionID clears the value of the "distraction_id" field.
+func (m *WorkLineEventMutation) ClearDistractionID() {
+	m.distraction_id = nil
+	m.adddistraction_id = nil
+	m.clearedFields[worklineevent.FieldDistractionID] = struct{}{}
+}
+
+// DistractionIDCleared returns if the "distraction_id" field was cleared in this mutation.
+func (m *WorkLineEventMutation) DistractionIDCleared() bool {
+	_, ok := m.clearedFields[worklineevent.FieldDistractionID]
+	return ok
+}
+
+// ResetDistractionID resets all changes to the "distraction_id" field.
+func (m *WorkLineEventMutation) ResetDistractionID() {
+	m.distraction_id = nil
+	m.adddistraction_id = nil
+	delete(m.clearedFields, worklineevent.FieldDistractionID)
+}
+
+// SetDescription sets the "description" field.
+func (m *WorkLineEventMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *WorkLineEventMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *WorkLineEventMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetDurationMs sets the "duration_ms" field.
+func (m *WorkLineEventMutation) SetDurationMs(i int64) {
+	m.duration_ms = &i
+	m.addduration_ms = nil
+}
+
+// DurationMs returns the value of the "duration_ms" field in the mutation.
+func (m *WorkLineEventMutation) DurationMs() (r int64, exists bool) {
+	v := m.duration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDurationMs returns the old "duration_ms" field's value of the WorkLineEvent entity.
+// If the WorkLineEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineEventMutation) OldDurationMs(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDurationMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDurationMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDurationMs: %w", err)
+	}
+	return oldValue.DurationMs, nil
+}
+
+// AddDurationMs adds i to the "duration_ms" field.
+func (m *WorkLineEventMutation) AddDurationMs(i int64) {
+	if m.addduration_ms != nil {
+		*m.addduration_ms += i
+	} else {
+		m.addduration_ms = &i
+	}
+}
+
+// AddedDurationMs returns the value that was added to the "duration_ms" field in this mutation.
+func (m *WorkLineEventMutation) AddedDurationMs() (r int64, exists bool) {
+	v := m.addduration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDurationMs clears the value of the "duration_ms" field.
+func (m *WorkLineEventMutation) ClearDurationMs() {
+	m.duration_ms = nil
+	m.addduration_ms = nil
+	m.clearedFields[worklineevent.FieldDurationMs] = struct{}{}
+}
+
+// DurationMsCleared returns if the "duration_ms" field was cleared in this mutation.
+func (m *WorkLineEventMutation) DurationMsCleared() bool {
+	_, ok := m.clearedFields[worklineevent.FieldDurationMs]
+	return ok
+}
+
+// ResetDurationMs resets all changes to the "duration_ms" field.
+func (m *WorkLineEventMutation) ResetDurationMs() {
+	m.duration_ms = nil
+	m.addduration_ms = nil
+	delete(m.clearedFields, worklineevent.FieldDurationMs)
+}
+
+// ClearWorkLine clears the "work_line" edge to the WorkLine entity.
+func (m *WorkLineEventMutation) ClearWorkLine() {
+	m.clearedwork_line = true
+	m.clearedFields[worklineevent.FieldWorkLineID] = struct{}{}
+}
+
+// WorkLineCleared reports if the "work_line" edge to the WorkLine entity was cleared.
+func (m *WorkLineEventMutation) WorkLineCleared() bool {
+	return m.clearedwork_line
+}
+
+// WorkLineIDs returns the "work_line" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkLineID instead. It exists only for internal usage by the builders.
+func (m *WorkLineEventMutation) WorkLineIDs() (ids []int) {
+	if id := m.work_line; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkLine resets all changes to the "work_line" edge.
+func (m *WorkLineEventMutation) ResetWorkLine() {
+	m.work_line = nil
+	m.clearedwork_line = false
+}
+
+// Where appends a list predicates to the WorkLineEventMutation builder.
+func (m *WorkLineEventMutation) Where(ps ...predicate.WorkLineEvent) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WorkLineEventMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WorkLineEventMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WorkLineEvent, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WorkLineEventMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WorkLineEventMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WorkLineEvent).
+func (m *WorkLineEventMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WorkLineEventMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.work_line != nil {
+		fields = append(fields, worklineevent.FieldWorkLineID)
+	}
+	if m.kind != nil {
+		fields = append(fields, worklineevent.FieldKind)
+	}
+	if m.occurred_at != nil {
+		fields = append(fields, worklineevent.FieldOccurredAt)
+	}
+	if m.ended_at != nil {
+		fields = append(fields, worklineevent.FieldEndedAt)
+	}
+	if m.item_type != nil {
+		fields = append(fields, worklineevent.FieldItemType)
+	}
+	if m.item_id != nil {
+		fields = append(fields, worklineevent.FieldItemID)
+	}
+	if m.parent_event_id != nil {
+		fields = append(fields, worklineevent.FieldParentEventID)
+	}
+	if m.distraction_id != nil {
+		fields = append(fields, worklineevent.FieldDistractionID)
+	}
+	if m.description != nil {
+		fields = append(fields, worklineevent.FieldDescription)
+	}
+	if m.duration_ms != nil {
+		fields = append(fields, worklineevent.FieldDurationMs)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WorkLineEventMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case worklineevent.FieldWorkLineID:
+		return m.WorkLineID()
+	case worklineevent.FieldKind:
+		return m.Kind()
+	case worklineevent.FieldOccurredAt:
+		return m.OccurredAt()
+	case worklineevent.FieldEndedAt:
+		return m.EndedAt()
+	case worklineevent.FieldItemType:
+		return m.ItemType()
+	case worklineevent.FieldItemID:
+		return m.ItemID()
+	case worklineevent.FieldParentEventID:
+		return m.ParentEventID()
+	case worklineevent.FieldDistractionID:
+		return m.DistractionID()
+	case worklineevent.FieldDescription:
+		return m.Description()
+	case worklineevent.FieldDurationMs:
+		return m.DurationMs()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WorkLineEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case worklineevent.FieldWorkLineID:
+		return m.OldWorkLineID(ctx)
+	case worklineevent.FieldKind:
+		return m.OldKind(ctx)
+	case worklineevent.FieldOccurredAt:
+		return m.OldOccurredAt(ctx)
+	case worklineevent.FieldEndedAt:
+		return m.OldEndedAt(ctx)
+	case worklineevent.FieldItemType:
+		return m.OldItemType(ctx)
+	case worklineevent.FieldItemID:
+		return m.OldItemID(ctx)
+	case worklineevent.FieldParentEventID:
+		return m.OldParentEventID(ctx)
+	case worklineevent.FieldDistractionID:
+		return m.OldDistractionID(ctx)
+	case worklineevent.FieldDescription:
+		return m.OldDescription(ctx)
+	case worklineevent.FieldDurationMs:
+		return m.OldDurationMs(ctx)
+	}
+	return nil, fmt.Errorf("unknown WorkLineEvent field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WorkLineEventMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case worklineevent.FieldWorkLineID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkLineID(v)
+		return nil
+	case worklineevent.FieldKind:
+		v, ok := value.(worklineevent.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case worklineevent.FieldOccurredAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOccurredAt(v)
+		return nil
+	case worklineevent.FieldEndedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndedAt(v)
+		return nil
+	case worklineevent.FieldItemType:
+		v, ok := value.(schema.ContainerType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemType(v)
+		return nil
+	case worklineevent.FieldItemID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case worklineevent.FieldParentEventID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetParentEventID(v)
+		return nil
+	case worklineevent.FieldDistractionID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDistractionID(v)
+		return nil
+	case worklineevent.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case worklineevent.FieldDurationMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDurationMs(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineEvent field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WorkLineEventMutation) AddedFields() []string {
+	var fields []string
+	if m.additem_id != nil {
+		fields = append(fields, worklineevent.FieldItemID)
+	}
+	if m.addparent_event_id != nil {
+		fields = append(fields, worklineevent.FieldParentEventID)
+	}
+	if m.adddistraction_id != nil {
+		fields = append(fields, worklineevent.FieldDistractionID)
+	}
+	if m.addduration_ms != nil {
+		fields = append(fields, worklineevent.FieldDurationMs)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WorkLineEventMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case worklineevent.FieldItemID:
+		return m.AddedItemID()
+	case worklineevent.FieldParentEventID:
+		return m.AddedParentEventID()
+	case worklineevent.FieldDistractionID:
+		return m.AddedDistractionID()
+	case worklineevent.FieldDurationMs:
+		return m.AddedDurationMs()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WorkLineEventMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case worklineevent.FieldItemID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddItemID(v)
+		return nil
+	case worklineevent.FieldParentEventID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddParentEventID(v)
+		return nil
+	case worklineevent.FieldDistractionID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDistractionID(v)
+		return nil
+	case worklineevent.FieldDurationMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDurationMs(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineEvent numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WorkLineEventMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(worklineevent.FieldEndedAt) {
+		fields = append(fields, worklineevent.FieldEndedAt)
+	}
+	if m.FieldCleared(worklineevent.FieldItemType) {
+		fields = append(fields, worklineevent.FieldItemType)
+	}
+	if m.FieldCleared(worklineevent.FieldItemID) {
+		fields = append(fields, worklineevent.FieldItemID)
+	}
+	if m.FieldCleared(worklineevent.FieldParentEventID) {
+		fields = append(fields, worklineevent.FieldParentEventID)
+	}
+	if m.FieldCleared(worklineevent.FieldDistractionID) {
+		fields = append(fields, worklineevent.FieldDistractionID)
+	}
+	if m.FieldCleared(worklineevent.FieldDurationMs) {
+		fields = append(fields, worklineevent.FieldDurationMs)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WorkLineEventMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WorkLineEventMutation) ClearField(name string) error {
+	switch name {
+	case worklineevent.FieldEndedAt:
+		m.ClearEndedAt()
+		return nil
+	case worklineevent.FieldItemType:
+		m.ClearItemType()
+		return nil
+	case worklineevent.FieldItemID:
+		m.ClearItemID()
+		return nil
+	case worklineevent.FieldParentEventID:
+		m.ClearParentEventID()
+		return nil
+	case worklineevent.FieldDistractionID:
+		m.ClearDistractionID()
+		return nil
+	case worklineevent.FieldDurationMs:
+		m.ClearDurationMs()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineEvent nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WorkLineEventMutation) ResetField(name string) error {
+	switch name {
+	case worklineevent.FieldWorkLineID:
+		m.ResetWorkLineID()
+		return nil
+	case worklineevent.FieldKind:
+		m.ResetKind()
+		return nil
+	case worklineevent.FieldOccurredAt:
+		m.ResetOccurredAt()
+		return nil
+	case worklineevent.FieldEndedAt:
+		m.ResetEndedAt()
+		return nil
+	case worklineevent.FieldItemType:
+		m.ResetItemType()
+		return nil
+	case worklineevent.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case worklineevent.FieldParentEventID:
+		m.ResetParentEventID()
+		return nil
+	case worklineevent.FieldDistractionID:
+		m.ResetDistractionID()
+		return nil
+	case worklineevent.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case worklineevent.FieldDurationMs:
+		m.ResetDurationMs()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineEvent field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WorkLineEventMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.work_line != nil {
+		edges = append(edges, worklineevent.EdgeWorkLine)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WorkLineEventMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case worklineevent.EdgeWorkLine:
+		if id := m.work_line; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WorkLineEventMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WorkLineEventMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WorkLineEventMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedwork_line {
+		edges = append(edges, worklineevent.EdgeWorkLine)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WorkLineEventMutation) EdgeCleared(name string) bool {
+	switch name {
+	case worklineevent.EdgeWorkLine:
+		return m.clearedwork_line
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WorkLineEventMutation) ClearEdge(name string) error {
+	switch name {
+	case worklineevent.EdgeWorkLine:
+		m.ClearWorkLine()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineEvent unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WorkLineEventMutation) ResetEdge(name string) error {
+	switch name {
+	case worklineevent.EdgeWorkLine:
+		m.ResetWorkLine()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineEvent edge %s", name)
+}
+
+// WorkLineStateMutation represents an operation that mutates the WorkLineState nodes in the graph.
+type WorkLineStateMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int
+	kind             *worklinestate.Kind
+	started_at       *time.Time
+	ended_at         *time.Time
+	clearedFields    map[string]struct{}
+	work_line        *int
+	clearedwork_line bool
+	done             bool
+	oldValue         func(context.Context) (*WorkLineState, error)
+	predicates       []predicate.WorkLineState
+}
+
+var _ ent.Mutation = (*WorkLineStateMutation)(nil)
+
+// worklinestateOption allows management of the mutation configuration using functional options.
+type worklinestateOption func(*WorkLineStateMutation)
+
+// newWorkLineStateMutation creates new mutation for the WorkLineState entity.
+func newWorkLineStateMutation(c config, op Op, opts ...worklinestateOption) *WorkLineStateMutation {
+	m := &WorkLineStateMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWorkLineState,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWorkLineStateID sets the ID field of the mutation.
+func withWorkLineStateID(id int) worklinestateOption {
+	return func(m *WorkLineStateMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WorkLineState
+		)
+		m.oldValue = func(ctx context.Context) (*WorkLineState, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WorkLineState.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWorkLineState sets the old WorkLineState of the mutation.
+func withWorkLineState(node *WorkLineState) worklinestateOption {
+	return func(m *WorkLineStateMutation) {
+		m.oldValue = func(context.Context) (*WorkLineState, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WorkLineStateMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WorkLineStateMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WorkLineState entities.
+func (m *WorkLineStateMutation) SetID(id int) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WorkLineStateMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WorkLineStateMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WorkLineState.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetWorkLineID sets the "work_line_id" field.
+func (m *WorkLineStateMutation) SetWorkLineID(i int) {
+	m.work_line = &i
+}
+
+// WorkLineID returns the value of the "work_line_id" field in the mutation.
+func (m *WorkLineStateMutation) WorkLineID() (r int, exists bool) {
+	v := m.work_line
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkLineID returns the old "work_line_id" field's value of the WorkLineState entity.
+// If the WorkLineState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStateMutation) OldWorkLineID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkLineID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkLineID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkLineID: %w", err)
+	}
+	return oldValue.WorkLineID, nil
+}
+
+// ResetWorkLineID resets all changes to the "work_line_id" field.
+func (m *WorkLineStateMutation) ResetWorkLineID() {
+	m.work_line = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *WorkLineStateMutation) SetKind(w worklinestate.Kind) {
+	m.kind = &w
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *WorkLineStateMutation) Kind() (r worklinestate.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the WorkLineState entity.
+// If the WorkLineState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStateMutation) OldKind(ctx context.Context) (v worklinestate.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *WorkLineStateMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *WorkLineStateMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *WorkLineStateMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the WorkLineState entity.
+// If the WorkLineState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStateMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *WorkLineStateMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetEndedAt sets the "ended_at" field.
+func (m *WorkLineStateMutation) SetEndedAt(t time.Time) {
+	m.ended_at = &t
+}
+
+// EndedAt returns the value of the "ended_at" field in the mutation.
+func (m *WorkLineStateMutation) EndedAt() (r time.Time, exists bool) {
+	v := m.ended_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndedAt returns the old "ended_at" field's value of the WorkLineState entity.
+// If the WorkLineState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStateMutation) OldEndedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndedAt: %w", err)
+	}
+	return oldValue.EndedAt, nil
+}
+
+// ClearEndedAt clears the value of the "ended_at" field.
+func (m *WorkLineStateMutation) ClearEndedAt() {
+	m.ended_at = nil
+	m.clearedFields[worklinestate.FieldEndedAt] = struct{}{}
+}
+
+// EndedAtCleared returns if the "ended_at" field was cleared in this mutation.
+func (m *WorkLineStateMutation) EndedAtCleared() bool {
+	_, ok := m.clearedFields[worklinestate.FieldEndedAt]
+	return ok
+}
+
+// ResetEndedAt resets all changes to the "ended_at" field.
+func (m *WorkLineStateMutation) ResetEndedAt() {
+	m.ended_at = nil
+	delete(m.clearedFields, worklinestate.FieldEndedAt)
+}
+
+// ClearWorkLine clears the "work_line" edge to the WorkLine entity.
+func (m *WorkLineStateMutation) ClearWorkLine() {
+	m.clearedwork_line = true
+	m.clearedFields[worklinestate.FieldWorkLineID] = struct{}{}
+}
+
+// WorkLineCleared reports if the "work_line" edge to the WorkLine entity was cleared.
+func (m *WorkLineStateMutation) WorkLineCleared() bool {
+	return m.clearedwork_line
+}
+
+// WorkLineIDs returns the "work_line" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkLineID instead. It exists only for internal usage by the builders.
+func (m *WorkLineStateMutation) WorkLineIDs() (ids []int) {
+	if id := m.work_line; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkLine resets all changes to the "work_line" edge.
+func (m *WorkLineStateMutation) ResetWorkLine() {
+	m.work_line = nil
+	m.clearedwork_line = false
+}
+
+// Where appends a list predicates to the WorkLineStateMutation builder.
+func (m *WorkLineStateMutation) Where(ps ...predicate.WorkLineState) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WorkLineStateMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WorkLineStateMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WorkLineState, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WorkLineStateMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WorkLineStateMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WorkLineState).
+func (m *WorkLineStateMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WorkLineStateMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.work_line != nil {
+		fields = append(fields, worklinestate.FieldWorkLineID)
+	}
+	if m.kind != nil {
+		fields = append(fields, worklinestate.FieldKind)
+	}
+	if m.started_at != nil {
+		fields = append(fields, worklinestate.FieldStartedAt)
+	}
+	if m.ended_at != nil {
+		fields = append(fields, worklinestate.FieldEndedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WorkLineStateMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case worklinestate.FieldWorkLineID:
+		return m.WorkLineID()
+	case worklinestate.FieldKind:
+		return m.Kind()
+	case worklinestate.FieldStartedAt:
+		return m.StartedAt()
+	case worklinestate.FieldEndedAt:
+		return m.EndedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WorkLineStateMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case worklinestate.FieldWorkLineID:
+		return m.OldWorkLineID(ctx)
+	case worklinestate.FieldKind:
+		return m.OldKind(ctx)
+	case worklinestate.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case worklinestate.FieldEndedAt:
+		return m.OldEndedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown WorkLineState field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WorkLineStateMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case worklinestate.FieldWorkLineID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkLineID(v)
+		return nil
+	case worklinestate.FieldKind:
+		v, ok := value.(worklinestate.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case worklinestate.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case worklinestate.FieldEndedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineState field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WorkLineStateMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WorkLineStateMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WorkLineStateMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown WorkLineState numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WorkLineStateMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(worklinestate.FieldEndedAt) {
+		fields = append(fields, worklinestate.FieldEndedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WorkLineStateMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WorkLineStateMutation) ClearField(name string) error {
+	switch name {
+	case worklinestate.FieldEndedAt:
+		m.ClearEndedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineState nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WorkLineStateMutation) ResetField(name string) error {
+	switch name {
+	case worklinestate.FieldWorkLineID:
+		m.ResetWorkLineID()
+		return nil
+	case worklinestate.FieldKind:
+		m.ResetKind()
+		return nil
+	case worklinestate.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case worklinestate.FieldEndedAt:
+		m.ResetEndedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineState field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WorkLineStateMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.work_line != nil {
+		edges = append(edges, worklinestate.EdgeWorkLine)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WorkLineStateMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case worklinestate.EdgeWorkLine:
+		if id := m.work_line; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WorkLineStateMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WorkLineStateMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WorkLineStateMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedwork_line {
+		edges = append(edges, worklinestate.EdgeWorkLine)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WorkLineStateMutation) EdgeCleared(name string) bool {
+	switch name {
+	case worklinestate.EdgeWorkLine:
+		return m.clearedwork_line
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WorkLineStateMutation) ClearEdge(name string) error {
+	switch name {
+	case worklinestate.EdgeWorkLine:
+		m.ClearWorkLine()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineState unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WorkLineStateMutation) ResetEdge(name string) error {
+	switch name {
+	case worklinestate.EdgeWorkLine:
+		m.ResetWorkLine()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineState edge %s", name)
+}
+
+// WorkLineStorageItemMutation represents an operation that mutates the WorkLineStorageItem nodes in the graph.
+type WorkLineStorageItemMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int
+	item_type        *schema.ContainerType
+	item_id          *int
+	additem_id       *int
+	added_at         *time.Time
+	placed_at        *time.Time
+	clearedFields    map[string]struct{}
+	work_line        *int
+	clearedwork_line bool
+	done             bool
+	oldValue         func(context.Context) (*WorkLineStorageItem, error)
+	predicates       []predicate.WorkLineStorageItem
+}
+
+var _ ent.Mutation = (*WorkLineStorageItemMutation)(nil)
+
+// worklinestorageitemOption allows management of the mutation configuration using functional options.
+type worklinestorageitemOption func(*WorkLineStorageItemMutation)
+
+// newWorkLineStorageItemMutation creates new mutation for the WorkLineStorageItem entity.
+func newWorkLineStorageItemMutation(c config, op Op, opts ...worklinestorageitemOption) *WorkLineStorageItemMutation {
+	m := &WorkLineStorageItemMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWorkLineStorageItem,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWorkLineStorageItemID sets the ID field of the mutation.
+func withWorkLineStorageItemID(id int) worklinestorageitemOption {
+	return func(m *WorkLineStorageItemMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WorkLineStorageItem
+		)
+		m.oldValue = func(ctx context.Context) (*WorkLineStorageItem, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WorkLineStorageItem.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWorkLineStorageItem sets the old WorkLineStorageItem of the mutation.
+func withWorkLineStorageItem(node *WorkLineStorageItem) worklinestorageitemOption {
+	return func(m *WorkLineStorageItemMutation) {
+		m.oldValue = func(context.Context) (*WorkLineStorageItem, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WorkLineStorageItemMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WorkLineStorageItemMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WorkLineStorageItem entities.
+func (m *WorkLineStorageItemMutation) SetID(id int) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WorkLineStorageItemMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WorkLineStorageItemMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WorkLineStorageItem.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetWorkLineID sets the "work_line_id" field.
+func (m *WorkLineStorageItemMutation) SetWorkLineID(i int) {
+	m.work_line = &i
+}
+
+// WorkLineID returns the value of the "work_line_id" field in the mutation.
+func (m *WorkLineStorageItemMutation) WorkLineID() (r int, exists bool) {
+	v := m.work_line
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkLineID returns the old "work_line_id" field's value of the WorkLineStorageItem entity.
+// If the WorkLineStorageItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStorageItemMutation) OldWorkLineID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkLineID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkLineID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkLineID: %w", err)
+	}
+	return oldValue.WorkLineID, nil
+}
+
+// ResetWorkLineID resets all changes to the "work_line_id" field.
+func (m *WorkLineStorageItemMutation) ResetWorkLineID() {
+	m.work_line = nil
+}
+
+// SetItemType sets the "item_type" field.
+func (m *WorkLineStorageItemMutation) SetItemType(st schema.ContainerType) {
+	m.item_type = &st
+}
+
+// ItemType returns the value of the "item_type" field in the mutation.
+func (m *WorkLineStorageItemMutation) ItemType() (r schema.ContainerType, exists bool) {
+	v := m.item_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemType returns the old "item_type" field's value of the WorkLineStorageItem entity.
+// If the WorkLineStorageItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStorageItemMutation) OldItemType(ctx context.Context) (v schema.ContainerType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemType: %w", err)
+	}
+	return oldValue.ItemType, nil
+}
+
+// ResetItemType resets all changes to the "item_type" field.
+func (m *WorkLineStorageItemMutation) ResetItemType() {
+	m.item_type = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *WorkLineStorageItemMutation) SetItemID(i int) {
+	m.item_id = &i
+	m.additem_id = nil
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *WorkLineStorageItemMutation) ItemID() (r int, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the WorkLineStorageItem entity.
+// If the WorkLineStorageItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStorageItemMutation) OldItemID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// AddItemID adds i to the "item_id" field.
+func (m *WorkLineStorageItemMutation) AddItemID(i int) {
+	if m.additem_id != nil {
+		*m.additem_id += i
+	} else {
+		m.additem_id = &i
+	}
+}
+
+// AddedItemID returns the value that was added to the "item_id" field in this mutation.
+func (m *WorkLineStorageItemMutation) AddedItemID() (r int, exists bool) {
+	v := m.additem_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *WorkLineStorageItemMutation) ResetItemID() {
+	m.item_id = nil
+	m.additem_id = nil
+}
+
+// SetAddedAt sets the "added_at" field.
+func (m *WorkLineStorageItemMutation) SetAddedAt(t time.Time) {
+	m.added_at = &t
+}
+
+// AddedAt returns the value of the "added_at" field in the mutation.
+func (m *WorkLineStorageItemMutation) AddedAt() (r time.Time, exists bool) {
+	v := m.added_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedAt returns the old "added_at" field's value of the WorkLineStorageItem entity.
+// If the WorkLineStorageItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStorageItemMutation) OldAddedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedAt: %w", err)
+	}
+	return oldValue.AddedAt, nil
+}
+
+// ResetAddedAt resets all changes to the "added_at" field.
+func (m *WorkLineStorageItemMutation) ResetAddedAt() {
+	m.added_at = nil
+}
+
+// SetPlacedAt sets the "placed_at" field.
+func (m *WorkLineStorageItemMutation) SetPlacedAt(t time.Time) {
+	m.placed_at = &t
+}
+
+// PlacedAt returns the value of the "placed_at" field in the mutation.
+func (m *WorkLineStorageItemMutation) PlacedAt() (r time.Time, exists bool) {
+	v := m.placed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlacedAt returns the old "placed_at" field's value of the WorkLineStorageItem entity.
+// If the WorkLineStorageItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkLineStorageItemMutation) OldPlacedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlacedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlacedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlacedAt: %w", err)
+	}
+	return oldValue.PlacedAt, nil
+}
+
+// ClearPlacedAt clears the value of the "placed_at" field.
+func (m *WorkLineStorageItemMutation) ClearPlacedAt() {
+	m.placed_at = nil
+	m.clearedFields[worklinestorageitem.FieldPlacedAt] = struct{}{}
+}
+
+// PlacedAtCleared returns if the "placed_at" field was cleared in this mutation.
+func (m *WorkLineStorageItemMutation) PlacedAtCleared() bool {
+	_, ok := m.clearedFields[worklinestorageitem.FieldPlacedAt]
+	return ok
+}
+
+// ResetPlacedAt resets all changes to the "placed_at" field.
+func (m *WorkLineStorageItemMutation) ResetPlacedAt() {
+	m.placed_at = nil
+	delete(m.clearedFields, worklinestorageitem.FieldPlacedAt)
+}
+
+// ClearWorkLine clears the "work_line" edge to the WorkLine entity.
+func (m *WorkLineStorageItemMutation) ClearWorkLine() {
+	m.clearedwork_line = true
+	m.clearedFields[worklinestorageitem.FieldWorkLineID] = struct{}{}
+}
+
+// WorkLineCleared reports if the "work_line" edge to the WorkLine entity was cleared.
+func (m *WorkLineStorageItemMutation) WorkLineCleared() bool {
+	return m.clearedwork_line
+}
+
+// WorkLineIDs returns the "work_line" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkLineID instead. It exists only for internal usage by the builders.
+func (m *WorkLineStorageItemMutation) WorkLineIDs() (ids []int) {
+	if id := m.work_line; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkLine resets all changes to the "work_line" edge.
+func (m *WorkLineStorageItemMutation) ResetWorkLine() {
+	m.work_line = nil
+	m.clearedwork_line = false
+}
+
+// Where appends a list predicates to the WorkLineStorageItemMutation builder.
+func (m *WorkLineStorageItemMutation) Where(ps ...predicate.WorkLineStorageItem) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WorkLineStorageItemMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WorkLineStorageItemMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WorkLineStorageItem, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WorkLineStorageItemMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WorkLineStorageItemMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WorkLineStorageItem).
+func (m *WorkLineStorageItemMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WorkLineStorageItemMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.work_line != nil {
+		fields = append(fields, worklinestorageitem.FieldWorkLineID)
+	}
+	if m.item_type != nil {
+		fields = append(fields, worklinestorageitem.FieldItemType)
+	}
+	if m.item_id != nil {
+		fields = append(fields, worklinestorageitem.FieldItemID)
+	}
+	if m.added_at != nil {
+		fields = append(fields, worklinestorageitem.FieldAddedAt)
+	}
+	if m.placed_at != nil {
+		fields = append(fields, worklinestorageitem.FieldPlacedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WorkLineStorageItemMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case worklinestorageitem.FieldWorkLineID:
+		return m.WorkLineID()
+	case worklinestorageitem.FieldItemType:
+		return m.ItemType()
+	case worklinestorageitem.FieldItemID:
+		return m.ItemID()
+	case worklinestorageitem.FieldAddedAt:
+		return m.AddedAt()
+	case worklinestorageitem.FieldPlacedAt:
+		return m.PlacedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WorkLineStorageItemMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case worklinestorageitem.FieldWorkLineID:
+		return m.OldWorkLineID(ctx)
+	case worklinestorageitem.FieldItemType:
+		return m.OldItemType(ctx)
+	case worklinestorageitem.FieldItemID:
+		return m.OldItemID(ctx)
+	case worklinestorageitem.FieldAddedAt:
+		return m.OldAddedAt(ctx)
+	case worklinestorageitem.FieldPlacedAt:
+		return m.OldPlacedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown WorkLineStorageItem field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WorkLineStorageItemMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case worklinestorageitem.FieldWorkLineID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkLineID(v)
+		return nil
+	case worklinestorageitem.FieldItemType:
+		v, ok := value.(schema.ContainerType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemType(v)
+		return nil
+	case worklinestorageitem.FieldItemID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case worklinestorageitem.FieldAddedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedAt(v)
+		return nil
+	case worklinestorageitem.FieldPlacedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlacedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineStorageItem field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WorkLineStorageItemMutation) AddedFields() []string {
+	var fields []string
+	if m.additem_id != nil {
+		fields = append(fields, worklinestorageitem.FieldItemID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WorkLineStorageItemMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case worklinestorageitem.FieldItemID:
+		return m.AddedItemID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WorkLineStorageItemMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case worklinestorageitem.FieldItemID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddItemID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineStorageItem numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WorkLineStorageItemMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(worklinestorageitem.FieldPlacedAt) {
+		fields = append(fields, worklinestorageitem.FieldPlacedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WorkLineStorageItemMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WorkLineStorageItemMutation) ClearField(name string) error {
+	switch name {
+	case worklinestorageitem.FieldPlacedAt:
+		m.ClearPlacedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineStorageItem nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WorkLineStorageItemMutation) ResetField(name string) error {
+	switch name {
+	case worklinestorageitem.FieldWorkLineID:
+		m.ResetWorkLineID()
+		return nil
+	case worklinestorageitem.FieldItemType:
+		m.ResetItemType()
+		return nil
+	case worklinestorageitem.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case worklinestorageitem.FieldAddedAt:
+		m.ResetAddedAt()
+		return nil
+	case worklinestorageitem.FieldPlacedAt:
+		m.ResetPlacedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineStorageItem field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WorkLineStorageItemMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.work_line != nil {
+		edges = append(edges, worklinestorageitem.EdgeWorkLine)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WorkLineStorageItemMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case worklinestorageitem.EdgeWorkLine:
+		if id := m.work_line; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WorkLineStorageItemMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WorkLineStorageItemMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WorkLineStorageItemMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedwork_line {
+		edges = append(edges, worklinestorageitem.EdgeWorkLine)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WorkLineStorageItemMutation) EdgeCleared(name string) bool {
+	switch name {
+	case worklinestorageitem.EdgeWorkLine:
+		return m.clearedwork_line
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WorkLineStorageItemMutation) ClearEdge(name string) error {
+	switch name {
+	case worklinestorageitem.EdgeWorkLine:
+		m.ClearWorkLine()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineStorageItem unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WorkLineStorageItemMutation) ResetEdge(name string) error {
+	switch name {
+	case worklinestorageitem.EdgeWorkLine:
+		m.ResetWorkLine()
+		return nil
+	}
+	return fmt.Errorf("unknown WorkLineStorageItem edge %s", name)
 }

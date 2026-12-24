@@ -38,6 +38,10 @@ import (
 	"arturgudiev/dashboard/ent/test"
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/variablesstack"
+	"arturgudiev/dashboard/ent/workline"
+	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinestate"
+	"arturgudiev/dashboard/ent/worklinestorageitem"
 	"context"
 	"errors"
 	"fmt"
@@ -142,6 +146,10 @@ func checkColumn(t, c string) error {
 			test.Table:                       test.ValidColumn,
 			user.Table:                       user.ValidColumn,
 			variablesstack.Table:             variablesstack.ValidColumn,
+			workline.Table:                   workline.ValidColumn,
+			worklineevent.Table:              worklineevent.ValidColumn,
+			worklinestate.Table:              worklinestate.ValidColumn,
+			worklinestorageitem.Table:        worklinestorageitem.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

@@ -63,6 +63,8 @@ type App struct {
 	StateRecordsRepository                   *repositories.StateRecordsRepository
 	TaskSetsRepository                       *repositories.TaskSetsRepository
 	TaskSetService                           *services.TaskSetService
+	WorkLinesRepository                      *repositories.WorkLinesRepository
+	WorkLineService                          *services.WorkLineService
 	StatsService                             *services.StatsService
 	FilesService                             *services.FilesService
 	SequenceService                          *services.SequenceService

@@ -82,6 +82,14 @@ type Tx struct {
 	User *UserClient
 	// VariablesStack is the client for interacting with the VariablesStack builders.
 	VariablesStack *VariablesStackClient
+	// WorkLine is the client for interacting with the WorkLine builders.
+	WorkLine *WorkLineClient
+	// WorkLineEvent is the client for interacting with the WorkLineEvent builders.
+	WorkLineEvent *WorkLineEventClient
+	// WorkLineState is the client for interacting with the WorkLineState builders.
+	WorkLineState *WorkLineStateClient
+	// WorkLineStorageItem is the client for interacting with the WorkLineStorageItem builders.
+	WorkLineStorageItem *WorkLineStorageItemClient
 
 	// lazily loaded.
 	client     *Client
@@ -248,6 +256,10 @@ func (tx *Tx) init() {
 	tx.Test = NewTestClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.VariablesStack = NewVariablesStackClient(tx.config)
+	tx.WorkLine = NewWorkLineClient(tx.config)
+	tx.WorkLineEvent = NewWorkLineEventClient(tx.config)
+	tx.WorkLineState = NewWorkLineStateClient(tx.config)
+	tx.WorkLineStorageItem = NewWorkLineStorageItemClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

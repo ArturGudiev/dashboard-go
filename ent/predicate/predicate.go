@@ -110,3 +110,15 @@ type User func(*sql.Selector)
 
 // VariablesStack is the predicate function for variablesstack builders.
 type VariablesStack func(*sql.Selector)
+
+// WorkLine is the predicate function for workline builders.
+type WorkLine func(*sql.Selector)
+
+// WorkLineEvent is the predicate function for worklineevent builders.
+type WorkLineEvent func(*sql.Selector)
+
+// WorkLineState is the predicate function for worklinestate builders.
+type WorkLineState func(*sql.Selector)
+
+// WorkLineStorageItem is the predicate function for worklinestorageitem builders.
+type WorkLineStorageItem func(*sql.Selector)

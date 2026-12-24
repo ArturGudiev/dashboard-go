@@ -24,6 +24,8 @@ const (
 	EdgeStateRecords = "state_records"
 	// EdgeTaskSets holds the string denoting the task_sets edge name in mutations.
 	EdgeTaskSets = "task_sets"
+	// EdgeWorkLines holds the string denoting the work_lines edge name in mutations.
+	EdgeWorkLines = "work_lines"
 	// Table holds the table name of the user in the database.
 	Table = "users"
 	// RefreshTokensTable is the table that holds the refresh_tokens relation/edge.
@@ -47,6 +49,13 @@ const (
 	TaskSetsInverseTable = "task_sets"
 	// TaskSetsColumn is the table column denoting the task_sets relation/edge.
 	TaskSetsColumn = "user_id"
+	// WorkLinesTable is the table that holds the work_lines relation/edge.
+	WorkLinesTable = "work_lines"
+	// WorkLinesInverseTable is the table name for the WorkLine entity.
+	// It exists in this package in order to avoid circular dependency with the "workline" package.
+	WorkLinesInverseTable = "work_lines"
+	// WorkLinesColumn is the table column denoting the work_lines relation/edge.
+	WorkLinesColumn = "user_id"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -142,6 +151,20 @@ func ByTaskSets(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newTaskSetsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByWorkLinesCount orders the results by work_lines count.
+func ByWorkLinesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWorkLinesStep(), opts...)
+	}
+}
+
+// ByWorkLines orders the results by work_lines terms.
+func ByWorkLines(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWorkLinesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newRefreshTokensStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -161,5 +184,12 @@ func newTaskSetsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TaskSetsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, TaskSetsTable, TaskSetsColumn),
+	)
+}
+func newWorkLinesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WorkLinesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WorkLinesTable, WorkLinesColumn),
 	)
 }

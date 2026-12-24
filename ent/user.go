@@ -36,9 +36,11 @@ type UserEdges struct {
 	StateRecords []*StateRecord `json:"state_records,omitempty"`
 	// TaskSets holds the value of the task_sets edge.
 	TaskSets []*TaskSet `json:"task_sets,omitempty"`
+	// WorkLines holds the value of the work_lines edge.
+	WorkLines []*WorkLine `json:"work_lines,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // RefreshTokensOrErr returns the RefreshTokens value or an error if the edge
@@ -66,6 +68,15 @@ func (e UserEdges) TaskSetsOrErr() ([]*TaskSet, error) {
 		return e.TaskSets, nil
 	}
 	return nil, &NotLoadedError{edge: "task_sets"}
+}
+
+// WorkLinesOrErr returns the WorkLines value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) WorkLinesOrErr() ([]*WorkLine, error) {
+	if e.loadedTypes[3] {
+		return e.WorkLines, nil
+	}
+	return nil, &NotLoadedError{edge: "work_lines"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -142,6 +153,11 @@ func (_m *User) QueryStateRecords() *StateRecordQuery {
 // QueryTaskSets queries the "task_sets" edge of the User entity.
 func (_m *User) QueryTaskSets() *TaskSetQuery {
 	return NewUserClient(_m.config).QueryTaskSets(_m)
+}
+
+// QueryWorkLines queries the "work_lines" edge of the User entity.
+func (_m *User) QueryWorkLines() *WorkLineQuery {
+	return NewUserClient(_m.config).QueryWorkLines(_m)
 }
 
 // Update returns a builder for updating this User.

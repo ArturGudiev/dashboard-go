@@ -8,6 +8,7 @@ import (
 	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/taskset"
 	"arturgudiev/dashboard/ent/user"
+	"arturgudiev/dashboard/ent/workline"
 	"context"
 	"database/sql/driver"
 	"fmt"
@@ -29,6 +30,7 @@ type UserQuery struct {
 	withRefreshTokens *RefreshTokenQuery
 	withStateRecords  *StateRecordQuery
 	withTaskSets      *TaskSetQuery
+	withWorkLines     *WorkLineQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -124,6 +126,28 @@ func (_q *UserQuery) QueryTaskSets() *TaskSetQuery {
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(taskset.Table, taskset.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, user.TaskSetsTable, user.TaskSetsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryWorkLines chains the current query on the "work_lines" edge.
+func (_q *UserQuery) QueryWorkLines() *WorkLineQuery {
+	query := (&WorkLineClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(workline.Table, workline.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.WorkLinesTable, user.WorkLinesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -326,6 +350,7 @@ func (_q *UserQuery) Clone() *UserQuery {
 		withRefreshTokens: _q.withRefreshTokens.Clone(),
 		withStateRecords:  _q.withStateRecords.Clone(),
 		withTaskSets:      _q.withTaskSets.Clone(),
+		withWorkLines:     _q.withWorkLines.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -362,6 +387,17 @@ func (_q *UserQuery) WithTaskSets(opts ...func(*TaskSetQuery)) *UserQuery {
 		opt(query)
 	}
 	_q.withTaskSets = query
+	return _q
+}
+
+// WithWorkLines tells the query-builder to eager-load the nodes that are connected to
+// the "work_lines" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithWorkLines(opts ...func(*WorkLineQuery)) *UserQuery {
+	query := (&WorkLineClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWorkLines = query
 	return _q
 }
 
@@ -443,10 +479,11 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	var (
 		nodes       = []*User{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withRefreshTokens != nil,
 			_q.withStateRecords != nil,
 			_q.withTaskSets != nil,
+			_q.withWorkLines != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -485,6 +522,13 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 		if err := _q.loadTaskSets(ctx, query, nodes,
 			func(n *User) { n.Edges.TaskSets = []*TaskSet{} },
 			func(n *User, e *TaskSet) { n.Edges.TaskSets = append(n.Edges.TaskSets, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withWorkLines; query != nil {
+		if err := _q.loadWorkLines(ctx, query, nodes,
+			func(n *User) { n.Edges.WorkLines = []*WorkLine{} },
+			func(n *User, e *WorkLine) { n.Edges.WorkLines = append(n.Edges.WorkLines, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -566,6 +610,36 @@ func (_q *UserQuery) loadTaskSets(ctx context.Context, query *TaskSetQuery, node
 	}
 	query.Where(predicate.TaskSet(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(user.TaskSetsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UserID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadWorkLines(ctx context.Context, query *WorkLineQuery, nodes []*User, init func(*User), assign func(*User, *WorkLine)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(workline.FieldUserID)
+	}
+	query.Where(predicate.WorkLine(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.WorkLinesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

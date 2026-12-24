@@ -82,8 +82,9 @@ func InitializeApp() (*App, error) {
 	refreshTokensRepository := repositories.NewRefreshTokensRepository(client)
 	stateRecordsRepository := repositories.NewStateRecordsRepository(client)
 	taskSetsRepository := repositories.NewTaskSetsRepository(client)
+	workLinesRepository := repositories.NewWorkLinesRepository(client)
 	distractionService := services.NewDistractionService(client)
-	app := provideApp(client, taskService, repetitiveTaskService, repetitiveTaskExecutionService, longTasksService, longTaskSubmissionsService, longTaskProgressesService, directionsService, problemService, containerService, cliService, statesService, tasksRepository, problemsRepository, questionsRepository, questionService, storiesRepository, storiesService, epicsRepository, epicsService, aliasesRepository, aliasesService, knowledgeNodesRepository, knowledgeNodesService, definitionsRepository, definitionsService, knowledgeBitsRepository, knowledgeBitsService, childContainerRepository, logMessagesRepository, variablesStackRepository, containerVariablesRepository, containerChecksRepository, containerChecksService, scriptsRepository, scriptsService, repetitiveTasksRepository, repetitiveTaskExecutionsRepository, longTasksRepository, longTaskSubmissionsRepository, directionsRepository, directionSubmissionsRepository, longTasksProgressesSubmissionsRepository, longTasksProgressesRepository, statesRepository, stateRequirementsRepository, stateRequirementChecksRepository, usersRepository, refreshTokensRepository, stateRecordsRepository, taskSetsRepository, distractionService)
+	app := provideApp(client, taskService, repetitiveTaskService, repetitiveTaskExecutionService, longTasksService, longTaskSubmissionsService, longTaskProgressesService, directionsService, problemService, containerService, cliService, statesService, tasksRepository, problemsRepository, questionsRepository, questionService, storiesRepository, storiesService, epicsRepository, epicsService, aliasesRepository, aliasesService, knowledgeNodesRepository, knowledgeNodesService, definitionsRepository, definitionsService, knowledgeBitsRepository, knowledgeBitsService, childContainerRepository, logMessagesRepository, variablesStackRepository, containerVariablesRepository, containerChecksRepository, containerChecksService, scriptsRepository, scriptsService, repetitiveTasksRepository, repetitiveTaskExecutionsRepository, longTasksRepository, longTaskSubmissionsRepository, directionsRepository, directionSubmissionsRepository, longTasksProgressesSubmissionsRepository, longTasksProgressesRepository, statesRepository, stateRequirementsRepository, stateRequirementChecksRepository, usersRepository, refreshTokensRepository, stateRecordsRepository, taskSetsRepository, workLinesRepository, distractionService)
 	return app, nil
 }
 
@@ -196,6 +197,7 @@ func provideApp(
 	refreshTokensRepository *repositories.RefreshTokensRepository,
 	stateRecordsRepository *repositories.StateRecordsRepository,
 	taskSetsRepository *repositories.TaskSetsRepository,
+	workLinesRepository *repositories.WorkLinesRepository,
 	distractionService *services.DistractionService,
 ) *App {
 	hub := ws.NewHub()
@@ -254,12 +256,25 @@ func provideApp(
 		StateRecordsRepository:                   stateRecordsRepository,
 		TaskSetsRepository:                       taskSetsRepository,
 		TaskSetService:                           services.NewTaskSetService(taskSetsRepository, tasksRepository, containerService),
-		StatsService:                             services.NewStatsService(tasksRepository, taskSetsRepository, containerService),
-		FilesService:                             services.NewFilesService(),
-		SequenceService:                          services.NewSequenceService(client),
-		InboxService:                             services.NewInboxService(client, taskService, questionsService, problemService),
-		DistractionService:                       distractionService,
-		Hub:                                      hub,
-		ctx:                                      context.Background(),
+		WorkLinesRepository:                      workLinesRepository,
+		WorkLineService: services.NewWorkLineService(
+			client,
+			workLinesRepository,
+			taskService,
+			problemService,
+			questionsService,
+			containerService,
+			childContainerRepository,
+			distractionService,
+			tasksRepository,
+			problemsRepository,
+		),
+		StatsService:       services.NewStatsService(tasksRepository, taskSetsRepository, containerService),
+		FilesService:       services.NewFilesService(),
+		SequenceService:    services.NewSequenceService(client),
+		InboxService:       services.NewInboxService(client, taskService, questionsService, problemService),
+		DistractionService: distractionService,
+		Hub:                hub,
+		ctx:                context.Background(),
 	}
 }

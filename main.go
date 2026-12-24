@@ -374,6 +374,18 @@ func main() {
 	router.POST("/state-records/current/stop", h.StopStateRecord)
 	router.POST("/state-records", h.StartStateRecord)
 
+	// Work lines. Static /current paths before any /work-lines/:id route.
+	router.POST("/work-lines", h.StartWorkLine)
+	router.GET("/work-lines/current", h.GetCurrentWorkLine)
+	router.POST("/work-lines/current/close", h.CloseWorkLine)
+	router.POST("/work-lines/current/state", h.SetWorkLineState)
+	router.POST("/work-lines/current/storage", h.AddWorkLineStorage)
+	router.POST("/work-lines/current/place", h.PlaceWorkLineItem)
+	router.POST("/work-lines/current/start", h.StartWorkLineItem)
+	router.POST("/work-lines/current/tasks", h.CreateWorkLineTask)
+	router.POST("/work-lines/current/finish", h.FinishWorkLineItem)
+	router.POST("/work-lines/current/distractions", h.AddWorkLineDistraction)
+
 	// State routes
 	router.GET("/states/:id", h.GetStateByID)
 	router.GET("/states", h.GetAllStates)

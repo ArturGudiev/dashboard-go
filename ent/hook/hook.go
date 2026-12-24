@@ -428,6 +428,54 @@ func (f VariablesStackFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.VariablesStackMutation", m)
 }
 
+// The WorkLineFunc type is an adapter to allow the use of ordinary
+// function as WorkLine mutator.
+type WorkLineFunc func(context.Context, *ent.WorkLineMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkLineFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkLineMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkLineMutation", m)
+}
+
+// The WorkLineEventFunc type is an adapter to allow the use of ordinary
+// function as WorkLineEvent mutator.
+type WorkLineEventFunc func(context.Context, *ent.WorkLineEventMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkLineEventFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkLineEventMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkLineEventMutation", m)
+}
+
+// The WorkLineStateFunc type is an adapter to allow the use of ordinary
+// function as WorkLineState mutator.
+type WorkLineStateFunc func(context.Context, *ent.WorkLineStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkLineStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkLineStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkLineStateMutation", m)
+}
+
+// The WorkLineStorageItemFunc type is an adapter to allow the use of ordinary
+// function as WorkLineStorageItem mutator.
+type WorkLineStorageItemFunc func(context.Context, *ent.WorkLineStorageItemMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkLineStorageItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkLineStorageItemMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkLineStorageItemMutation", m)
+}
+
 // Condition is a hook condition function.
 type Condition func(context.Context, ent.Mutation) bool
 

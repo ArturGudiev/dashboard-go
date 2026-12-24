@@ -39,6 +39,10 @@ import (
 	"arturgudiev/dashboard/ent/test"
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/variablesstack"
+	"arturgudiev/dashboard/ent/workline"
+	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinestate"
+	"arturgudiev/dashboard/ent/worklinestorageitem"
 	"time"
 )
 
@@ -698,4 +702,76 @@ func init() {
 	variablesstackDescID := variablesstackFields[0].Descriptor()
 	// variablesstack.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	variablesstack.IDValidator = variablesstackDescID.Validators[0].(func(int) error)
+	worklineFields := schema.WorkLine{}.Fields()
+	_ = worklineFields
+	// worklineDescUserID is the schema descriptor for user_id field.
+	worklineDescUserID := worklineFields[1].Descriptor()
+	// workline.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	workline.UserIDValidator = worklineDescUserID.Validators[0].(func(int) error)
+	// worklineDescContainerID is the schema descriptor for container_id field.
+	worklineDescContainerID := worklineFields[3].Descriptor()
+	// workline.ContainerIDValidator is a validator for the "container_id" field. It is called by the builders before save.
+	workline.ContainerIDValidator = worklineDescContainerID.Validators[0].(func(int) error)
+	// worklineDescActiveItemID is the schema descriptor for active_item_id field.
+	worklineDescActiveItemID := worklineFields[7].Descriptor()
+	// workline.ActiveItemIDValidator is a validator for the "active_item_id" field. It is called by the builders before save.
+	workline.ActiveItemIDValidator = worklineDescActiveItemID.Validators[0].(func(int) error)
+	// worklineDescID is the schema descriptor for id field.
+	worklineDescID := worklineFields[0].Descriptor()
+	// workline.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	workline.IDValidator = worklineDescID.Validators[0].(func(int) error)
+	worklineeventFields := schema.WorkLineEvent{}.Fields()
+	_ = worklineeventFields
+	// worklineeventDescWorkLineID is the schema descriptor for work_line_id field.
+	worklineeventDescWorkLineID := worklineeventFields[1].Descriptor()
+	// worklineevent.WorkLineIDValidator is a validator for the "work_line_id" field. It is called by the builders before save.
+	worklineevent.WorkLineIDValidator = worklineeventDescWorkLineID.Validators[0].(func(int) error)
+	// worklineeventDescItemID is the schema descriptor for item_id field.
+	worklineeventDescItemID := worklineeventFields[6].Descriptor()
+	// worklineevent.ItemIDValidator is a validator for the "item_id" field. It is called by the builders before save.
+	worklineevent.ItemIDValidator = worklineeventDescItemID.Validators[0].(func(int) error)
+	// worklineeventDescParentEventID is the schema descriptor for parent_event_id field.
+	worklineeventDescParentEventID := worklineeventFields[7].Descriptor()
+	// worklineevent.ParentEventIDValidator is a validator for the "parent_event_id" field. It is called by the builders before save.
+	worklineevent.ParentEventIDValidator = worklineeventDescParentEventID.Validators[0].(func(int) error)
+	// worklineeventDescDistractionID is the schema descriptor for distraction_id field.
+	worklineeventDescDistractionID := worklineeventFields[8].Descriptor()
+	// worklineevent.DistractionIDValidator is a validator for the "distraction_id" field. It is called by the builders before save.
+	worklineevent.DistractionIDValidator = worklineeventDescDistractionID.Validators[0].(func(int) error)
+	// worklineeventDescDescription is the schema descriptor for description field.
+	worklineeventDescDescription := worklineeventFields[9].Descriptor()
+	// worklineevent.DefaultDescription holds the default value on creation for the description field.
+	worklineevent.DefaultDescription = worklineeventDescDescription.Default.(string)
+	// worklineeventDescDurationMs is the schema descriptor for duration_ms field.
+	worklineeventDescDurationMs := worklineeventFields[10].Descriptor()
+	// worklineevent.DurationMsValidator is a validator for the "duration_ms" field. It is called by the builders before save.
+	worklineevent.DurationMsValidator = worklineeventDescDurationMs.Validators[0].(func(int64) error)
+	// worklineeventDescID is the schema descriptor for id field.
+	worklineeventDescID := worklineeventFields[0].Descriptor()
+	// worklineevent.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	worklineevent.IDValidator = worklineeventDescID.Validators[0].(func(int) error)
+	worklinestateFields := schema.WorkLineState{}.Fields()
+	_ = worklinestateFields
+	// worklinestateDescWorkLineID is the schema descriptor for work_line_id field.
+	worklinestateDescWorkLineID := worklinestateFields[1].Descriptor()
+	// worklinestate.WorkLineIDValidator is a validator for the "work_line_id" field. It is called by the builders before save.
+	worklinestate.WorkLineIDValidator = worklinestateDescWorkLineID.Validators[0].(func(int) error)
+	// worklinestateDescID is the schema descriptor for id field.
+	worklinestateDescID := worklinestateFields[0].Descriptor()
+	// worklinestate.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	worklinestate.IDValidator = worklinestateDescID.Validators[0].(func(int) error)
+	worklinestorageitemFields := schema.WorkLineStorageItem{}.Fields()
+	_ = worklinestorageitemFields
+	// worklinestorageitemDescWorkLineID is the schema descriptor for work_line_id field.
+	worklinestorageitemDescWorkLineID := worklinestorageitemFields[1].Descriptor()
+	// worklinestorageitem.WorkLineIDValidator is a validator for the "work_line_id" field. It is called by the builders before save.
+	worklinestorageitem.WorkLineIDValidator = worklinestorageitemDescWorkLineID.Validators[0].(func(int) error)
+	// worklinestorageitemDescItemID is the schema descriptor for item_id field.
+	worklinestorageitemDescItemID := worklinestorageitemFields[3].Descriptor()
+	// worklinestorageitem.ItemIDValidator is a validator for the "item_id" field. It is called by the builders before save.
+	worklinestorageitem.ItemIDValidator = worklinestorageitemDescItemID.Validators[0].(func(int) error)
+	// worklinestorageitemDescID is the schema descriptor for id field.
+	worklinestorageitemDescID := worklinestorageitemFields[0].Descriptor()
+	// worklinestorageitem.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	worklinestorageitem.IDValidator = worklinestorageitemDescID.Validators[0].(func(int) error)
 }

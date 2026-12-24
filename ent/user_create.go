@@ -7,6 +7,7 @@ import (
 	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/taskset"
 	"arturgudiev/dashboard/ent/user"
+	"arturgudiev/dashboard/ent/workline"
 	"context"
 	"errors"
 	"fmt"
@@ -89,6 +90,21 @@ func (_c *UserCreate) AddTaskSets(v ...*TaskSet) *UserCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddTaskSetIDs(ids...)
+}
+
+// AddWorkLineIDs adds the "work_lines" edge to the WorkLine entity by IDs.
+func (_c *UserCreate) AddWorkLineIDs(ids ...int) *UserCreate {
+	_c.mutation.AddWorkLineIDs(ids...)
+	return _c
+}
+
+// AddWorkLines adds the "work_lines" edges to the WorkLine entity.
+func (_c *UserCreate) AddWorkLines(v ...*WorkLine) *UserCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddWorkLineIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -239,6 +255,22 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.WorkLinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.WorkLinesTable,
+			Columns: []string{user.WorkLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workline.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

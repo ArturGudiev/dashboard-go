@@ -724,6 +724,138 @@ var (
 			},
 		},
 	}
+	// WorkLinesColumns holds the columns for the "work_lines" table.
+	WorkLinesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "container_type", Type: field.TypeEnum, Enums: []string{"epic", "story", "task", "question", "problem", "knowledge-node", "knowledge-bit", "definition", "action", "repetitive-task", "long-task", "direction", "state"}},
+		{Name: "container_id", Type: field.TypeInt},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "active_item_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"epic", "story", "task", "question", "problem", "knowledge-node", "knowledge-bit", "definition", "action", "repetitive-task", "long-task", "direction", "state"}},
+		{Name: "active_item_id", Type: field.TypeInt, Nullable: true},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// WorkLinesTable holds the schema information for the "work_lines" table.
+	WorkLinesTable = &schema.Table{
+		Name:       "work_lines",
+		Columns:    WorkLinesColumns,
+		PrimaryKey: []*schema.Column{WorkLinesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "work_lines_users_work_lines",
+				Columns:    []*schema.Column{WorkLinesColumns[7]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "workline_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{WorkLinesColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "ended_at IS NULL",
+				},
+			},
+		},
+	}
+	// WorkLineEventsColumns holds the columns for the "work_line_events" table.
+	WorkLineEventsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"item_started", "item_done", "subtask_started", "subtask_done", "distraction"}},
+		{Name: "occurred_at", Type: field.TypeTime},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "item_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"epic", "story", "task", "question", "problem", "knowledge-node", "knowledge-bit", "definition", "action", "repetitive-task", "long-task", "direction", "state"}},
+		{Name: "item_id", Type: field.TypeInt, Nullable: true},
+		{Name: "parent_event_id", Type: field.TypeInt, Nullable: true},
+		{Name: "distraction_id", Type: field.TypeInt, Nullable: true},
+		{Name: "description", Type: field.TypeString, Default: ""},
+		{Name: "duration_ms", Type: field.TypeInt64, Nullable: true},
+		{Name: "work_line_id", Type: field.TypeInt},
+	}
+	// WorkLineEventsTable holds the schema information for the "work_line_events" table.
+	WorkLineEventsTable = &schema.Table{
+		Name:       "work_line_events",
+		Columns:    WorkLineEventsColumns,
+		PrimaryKey: []*schema.Column{WorkLineEventsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "work_line_events_work_lines_events",
+				Columns:    []*schema.Column{WorkLineEventsColumns[10]},
+				RefColumns: []*schema.Column{WorkLinesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "worklineevent_work_line_id_occurred_at",
+				Unique:  false,
+				Columns: []*schema.Column{WorkLineEventsColumns[10], WorkLineEventsColumns[2]},
+			},
+		},
+	}
+	// WorkLineStatesColumns holds the columns for the "work_line_states" table.
+	WorkLineStatesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"active", "thinking", "planning", "dont_know"}},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "work_line_id", Type: field.TypeInt},
+	}
+	// WorkLineStatesTable holds the schema information for the "work_line_states" table.
+	WorkLineStatesTable = &schema.Table{
+		Name:       "work_line_states",
+		Columns:    WorkLineStatesColumns,
+		PrimaryKey: []*schema.Column{WorkLineStatesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "work_line_states_work_lines_states",
+				Columns:    []*schema.Column{WorkLineStatesColumns[4]},
+				RefColumns: []*schema.Column{WorkLinesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "worklinestate_work_line_id",
+				Unique:  true,
+				Columns: []*schema.Column{WorkLineStatesColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "ended_at IS NULL",
+				},
+			},
+		},
+	}
+	// WorkLineStorageItemsColumns holds the columns for the "work_line_storage_items" table.
+	WorkLineStorageItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "item_type", Type: field.TypeEnum, Enums: []string{"epic", "story", "task", "question", "problem", "knowledge-node", "knowledge-bit", "definition", "action", "repetitive-task", "long-task", "direction", "state"}},
+		{Name: "item_id", Type: field.TypeInt},
+		{Name: "added_at", Type: field.TypeTime},
+		{Name: "placed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "work_line_id", Type: field.TypeInt},
+	}
+	// WorkLineStorageItemsTable holds the schema information for the "work_line_storage_items" table.
+	WorkLineStorageItemsTable = &schema.Table{
+		Name:       "work_line_storage_items",
+		Columns:    WorkLineStorageItemsColumns,
+		PrimaryKey: []*schema.Column{WorkLineStorageItemsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "work_line_storage_items_work_lines_storage_items",
+				Columns:    []*schema.Column{WorkLineStorageItemsColumns[5]},
+				RefColumns: []*schema.Column{WorkLinesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "worklinestorageitem_work_line_id_item_type_item_id",
+				Unique:  true,
+				Columns: []*schema.Column{WorkLineStorageItemsColumns[5], WorkLineStorageItemsColumns[1], WorkLineStorageItemsColumns[2]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AliasesTable,
@@ -761,6 +893,10 @@ var (
 		TestsTable,
 		UsersTable,
 		VariablesStacksTable,
+		WorkLinesTable,
+		WorkLineEventsTable,
+		WorkLineStatesTable,
+		WorkLineStorageItemsTable,
 	}
 )
 
@@ -804,4 +940,8 @@ func init() {
 	VariablesStacksTable.Annotation = &entsql.Annotation{
 		Table: "variables_stacks",
 	}
+	WorkLinesTable.ForeignKeys[0].RefTable = UsersTable
+	WorkLineEventsTable.ForeignKeys[0].RefTable = WorkLinesTable
+	WorkLineStatesTable.ForeignKeys[0].RefTable = WorkLinesTable
+	WorkLineStorageItemsTable.ForeignKeys[0].RefTable = WorkLinesTable
 }

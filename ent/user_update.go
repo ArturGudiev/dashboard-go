@@ -8,6 +8,7 @@ import (
 	"arturgudiev/dashboard/ent/staterecord"
 	"arturgudiev/dashboard/ent/taskset"
 	"arturgudiev/dashboard/ent/user"
+	"arturgudiev/dashboard/ent/workline"
 	"context"
 	"errors"
 	"fmt"
@@ -117,6 +118,21 @@ func (_u *UserUpdate) AddTaskSets(v ...*TaskSet) *UserUpdate {
 	return _u.AddTaskSetIDs(ids...)
 }
 
+// AddWorkLineIDs adds the "work_lines" edge to the WorkLine entity by IDs.
+func (_u *UserUpdate) AddWorkLineIDs(ids ...int) *UserUpdate {
+	_u.mutation.AddWorkLineIDs(ids...)
+	return _u
+}
+
+// AddWorkLines adds the "work_lines" edges to the WorkLine entity.
+func (_u *UserUpdate) AddWorkLines(v ...*WorkLine) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWorkLineIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
@@ -183,6 +199,27 @@ func (_u *UserUpdate) RemoveTaskSets(v ...*TaskSet) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTaskSetIDs(ids...)
+}
+
+// ClearWorkLines clears all "work_lines" edges to the WorkLine entity.
+func (_u *UserUpdate) ClearWorkLines() *UserUpdate {
+	_u.mutation.ClearWorkLines()
+	return _u
+}
+
+// RemoveWorkLineIDs removes the "work_lines" edge to WorkLine entities by IDs.
+func (_u *UserUpdate) RemoveWorkLineIDs(ids ...int) *UserUpdate {
+	_u.mutation.RemoveWorkLineIDs(ids...)
+	return _u
+}
+
+// RemoveWorkLines removes "work_lines" edges to WorkLine entities.
+func (_u *UserUpdate) RemoveWorkLines(v ...*WorkLine) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWorkLineIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -388,6 +425,51 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.WorkLinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.WorkLinesTable,
+			Columns: []string{user.WorkLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workline.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWorkLinesIDs(); len(nodes) > 0 && !_u.mutation.WorkLinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.WorkLinesTable,
+			Columns: []string{user.WorkLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workline.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WorkLinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.WorkLinesTable,
+			Columns: []string{user.WorkLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workline.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{user.Label}
@@ -495,6 +577,21 @@ func (_u *UserUpdateOne) AddTaskSets(v ...*TaskSet) *UserUpdateOne {
 	return _u.AddTaskSetIDs(ids...)
 }
 
+// AddWorkLineIDs adds the "work_lines" edge to the WorkLine entity by IDs.
+func (_u *UserUpdateOne) AddWorkLineIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.AddWorkLineIDs(ids...)
+	return _u
+}
+
+// AddWorkLines adds the "work_lines" edges to the WorkLine entity.
+func (_u *UserUpdateOne) AddWorkLines(v ...*WorkLine) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWorkLineIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
@@ -561,6 +658,27 @@ func (_u *UserUpdateOne) RemoveTaskSets(v ...*TaskSet) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTaskSetIDs(ids...)
+}
+
+// ClearWorkLines clears all "work_lines" edges to the WorkLine entity.
+func (_u *UserUpdateOne) ClearWorkLines() *UserUpdateOne {
+	_u.mutation.ClearWorkLines()
+	return _u
+}
+
+// RemoveWorkLineIDs removes the "work_lines" edge to WorkLine entities by IDs.
+func (_u *UserUpdateOne) RemoveWorkLineIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.RemoveWorkLineIDs(ids...)
+	return _u
+}
+
+// RemoveWorkLines removes "work_lines" edges to WorkLine entities.
+func (_u *UserUpdateOne) RemoveWorkLines(v ...*WorkLine) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWorkLineIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -789,6 +907,51 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(taskset.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WorkLinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.WorkLinesTable,
+			Columns: []string{user.WorkLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workline.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWorkLinesIDs(); len(nodes) > 0 && !_u.mutation.WorkLinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.WorkLinesTable,
+			Columns: []string{user.WorkLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workline.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WorkLinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.WorkLinesTable,
+			Columns: []string{user.WorkLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workline.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
