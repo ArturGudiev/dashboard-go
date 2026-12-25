@@ -38,6 +38,14 @@ type workLineTaskRequest struct {
 	Work        bool   `json:"work"`
 }
 
+type workLineQueueAddRequest struct {
+	Description string `json:"description"`
+}
+
+type workLineQueueItemRequest struct {
+	ID int `json:"id"`
+}
+
 type workLineFinishRequest struct {
 	Type string `json:"type"`
 	ID   int    `json:"id"`
@@ -286,6 +294,91 @@ func (h *Handler) CreateWorkLineTask(c *gin.Context) {
 	c.JSON(http.StatusOK, snapshot)
 }
 
+// AddWorkLineQueueTask handles POST /work-lines/current/queue
+// @Summary      Add a task to the work line task list
+// @Description  Creates a task on the line container and holds it until it is finished or started.
+// @Tags         work lines
+// @Accept       json
+// @Produce      json
+// @Param        request  body      workLineQueueAddRequest  true  "Task text"
+// @Success      200      {object}  services.WorkLineSnapshot
+// @Router       /work-lines/current/queue [post]
+func (h *Handler) AddWorkLineQueueTask(c *gin.Context) {
+	userID, ok := userIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "access token required"})
+		return
+	}
+	var req workLineQueueAddRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	snapshot, err := h.App.WorkLineService.AddQueueTask(c.Request.Context(), userID, req.Description)
+	if err != nil {
+		writeWorkLineError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, snapshot)
+}
+
+// FinishWorkLineQueueTask handles POST /work-lines/current/queue/finish
+// @Summary      Finish a task from the work line task list
+// @Description  Finishes the queued task and places it on the line immediately.
+// @Tags         work lines
+// @Accept       json
+// @Produce      json
+// @Param        request  body      workLineQueueItemRequest  true  "Queue item id"
+// @Success      200      {object}  services.WorkLineSnapshot
+// @Router       /work-lines/current/queue/finish [post]
+func (h *Handler) FinishWorkLineQueueTask(c *gin.Context) {
+	userID, ok := userIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "access token required"})
+		return
+	}
+	var req workLineQueueItemRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	snapshot, err := h.App.WorkLineService.FinishQueueTask(c.Request.Context(), userID, req.ID)
+	if err != nil {
+		writeWorkLineError(c, err)
+		return
+	}
+	h.notifyDoneTasksChanged()
+	c.JSON(http.StatusOK, snapshot)
+}
+
+// WorkWorkLineQueueTask handles POST /work-lines/current/queue/work
+// @Summary      Start a task from the work line task list
+// @Description  Starts the queued task on the line so its subtasks can be added.
+// @Tags         work lines
+// @Accept       json
+// @Produce      json
+// @Param        request  body      workLineQueueItemRequest  true  "Queue item id"
+// @Success      200      {object}  services.WorkLineSnapshot
+// @Router       /work-lines/current/queue/work [post]
+func (h *Handler) WorkWorkLineQueueTask(c *gin.Context) {
+	userID, ok := userIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusForbidden, gin.H{"error": "access token required"})
+		return
+	}
+	var req workLineQueueItemRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	snapshot, err := h.App.WorkLineService.WorkQueueTask(c.Request.Context(), userID, req.ID)
+	if err != nil {
+		writeWorkLineError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, snapshot)
+}
+
 // FinishWorkLineItem handles POST /work-lines/current/finish
 // @Summary      Finish an item on the work line
 // @Tags         work lines
@@ -356,6 +449,8 @@ func writeWorkLineError(c *gin.Context, err error) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "no open work line"})
 	case errors.Is(err, repositories.ErrWorkLineStorageMissing):
 		c.JSON(http.StatusNotFound, gin.H{"error": "item is not in line storage"})
+	case errors.Is(err, repositories.ErrWorkLineQueueMissing):
+		c.JSON(http.StatusNotFound, gin.H{"error": "task is not in the line task list"})
 	case errors.Is(err, services.ErrWorkLineInvalidContainer),
 		errors.Is(err, services.ErrWorkLineInvalidItem),
 		errors.Is(err, services.ErrWorkLineItemNotInScope),

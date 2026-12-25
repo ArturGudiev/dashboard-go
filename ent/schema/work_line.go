@@ -57,6 +57,7 @@ func (WorkLine) Edges() []ent.Edge {
 			Field("user_id"),
 		edge.To("states", WorkLineState.Type),
 		edge.To("storage_items", WorkLineStorageItem.Type),
+		edge.To("queue_items", WorkLineQueueItem.Type),
 		edge.To("events", WorkLineEvent.Type),
 	}
 }

@@ -41,6 +41,7 @@ import (
 	"arturgudiev/dashboard/ent/variablesstack"
 	"arturgudiev/dashboard/ent/workline"
 	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinequeueitem"
 	"arturgudiev/dashboard/ent/worklinestate"
 	"arturgudiev/dashboard/ent/worklinestorageitem"
 	"time"
@@ -750,6 +751,20 @@ func init() {
 	worklineeventDescID := worklineeventFields[0].Descriptor()
 	// worklineevent.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	worklineevent.IDValidator = worklineeventDescID.Validators[0].(func(int) error)
+	worklinequeueitemFields := schema.WorkLineQueueItem{}.Fields()
+	_ = worklinequeueitemFields
+	// worklinequeueitemDescWorkLineID is the schema descriptor for work_line_id field.
+	worklinequeueitemDescWorkLineID := worklinequeueitemFields[1].Descriptor()
+	// worklinequeueitem.WorkLineIDValidator is a validator for the "work_line_id" field. It is called by the builders before save.
+	worklinequeueitem.WorkLineIDValidator = worklinequeueitemDescWorkLineID.Validators[0].(func(int) error)
+	// worklinequeueitemDescTaskID is the schema descriptor for task_id field.
+	worklinequeueitemDescTaskID := worklinequeueitemFields[2].Descriptor()
+	// worklinequeueitem.TaskIDValidator is a validator for the "task_id" field. It is called by the builders before save.
+	worklinequeueitem.TaskIDValidator = worklinequeueitemDescTaskID.Validators[0].(func(int) error)
+	// worklinequeueitemDescID is the schema descriptor for id field.
+	worklinequeueitemDescID := worklinequeueitemFields[0].Descriptor()
+	// worklinequeueitem.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	worklinequeueitem.IDValidator = worklinequeueitemDescID.Validators[0].(func(int) error)
 	worklinestateFields := schema.WorkLineState{}.Fields()
 	_ = worklinestateFields
 	// worklinestateDescWorkLineID is the schema descriptor for work_line_id field.

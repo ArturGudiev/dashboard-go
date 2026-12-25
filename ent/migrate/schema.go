@@ -794,6 +794,39 @@ var (
 			},
 		},
 	}
+	// WorkLineQueueItemsColumns holds the columns for the "work_line_queue_items" table.
+	WorkLineQueueItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "task_id", Type: field.TypeInt},
+		{Name: "added_at", Type: field.TypeTime},
+		{Name: "work_line_id", Type: field.TypeInt},
+	}
+	// WorkLineQueueItemsTable holds the schema information for the "work_line_queue_items" table.
+	WorkLineQueueItemsTable = &schema.Table{
+		Name:       "work_line_queue_items",
+		Columns:    WorkLineQueueItemsColumns,
+		PrimaryKey: []*schema.Column{WorkLineQueueItemsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "work_line_queue_items_work_lines_queue_items",
+				Columns:    []*schema.Column{WorkLineQueueItemsColumns[3]},
+				RefColumns: []*schema.Column{WorkLinesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "worklinequeueitem_work_line_id_task_id",
+				Unique:  true,
+				Columns: []*schema.Column{WorkLineQueueItemsColumns[3], WorkLineQueueItemsColumns[1]},
+			},
+			{
+				Name:    "worklinequeueitem_work_line_id_added_at",
+				Unique:  false,
+				Columns: []*schema.Column{WorkLineQueueItemsColumns[3], WorkLineQueueItemsColumns[2]},
+			},
+		},
+	}
 	// WorkLineStatesColumns holds the columns for the "work_line_states" table.
 	WorkLineStatesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -895,6 +928,7 @@ var (
 		VariablesStacksTable,
 		WorkLinesTable,
 		WorkLineEventsTable,
+		WorkLineQueueItemsTable,
 		WorkLineStatesTable,
 		WorkLineStorageItemsTable,
 	}
@@ -942,6 +976,7 @@ func init() {
 	}
 	WorkLinesTable.ForeignKeys[0].RefTable = UsersTable
 	WorkLineEventsTable.ForeignKeys[0].RefTable = WorkLinesTable
+	WorkLineQueueItemsTable.ForeignKeys[0].RefTable = WorkLinesTable
 	WorkLineStatesTable.ForeignKeys[0].RefTable = WorkLinesTable
 	WorkLineStorageItemsTable.ForeignKeys[0].RefTable = WorkLinesTable
 }

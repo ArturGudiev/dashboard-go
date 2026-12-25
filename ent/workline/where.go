@@ -420,6 +420,29 @@ func HasStorageItemsWith(preds ...predicate.WorkLineStorageItem) predicate.WorkL
 	})
 }
 
+// HasQueueItems applies the HasEdge predicate on the "queue_items" edge.
+func HasQueueItems() predicate.WorkLine {
+	return predicate.WorkLine(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, QueueItemsTable, QueueItemsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasQueueItemsWith applies the HasEdge predicate on the "queue_items" edge with a given conditions (other predicates).
+func HasQueueItemsWith(preds ...predicate.WorkLineQueueItem) predicate.WorkLine {
+	return predicate.WorkLine(func(s *sql.Selector) {
+		step := newQueueItemsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEvents applies the HasEdge predicate on the "events" edge.
 func HasEvents() predicate.WorkLine {
 	return predicate.WorkLine(func(s *sql.Selector) {

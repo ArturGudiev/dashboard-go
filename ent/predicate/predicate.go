@@ -117,6 +117,9 @@ type WorkLine func(*sql.Selector)
 // WorkLineEvent is the predicate function for worklineevent builders.
 type WorkLineEvent func(*sql.Selector)
 
+// WorkLineQueueItem is the predicate function for worklinequeueitem builders.
+type WorkLineQueueItem func(*sql.Selector)
+
 // WorkLineState is the predicate function for worklinestate builders.
 type WorkLineState func(*sql.Selector)
 

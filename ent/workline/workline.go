@@ -35,6 +35,8 @@ const (
 	EdgeStates = "states"
 	// EdgeStorageItems holds the string denoting the storage_items edge name in mutations.
 	EdgeStorageItems = "storage_items"
+	// EdgeQueueItems holds the string denoting the queue_items edge name in mutations.
+	EdgeQueueItems = "queue_items"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
 	EdgeEvents = "events"
 	// Table holds the table name of the workline in the database.
@@ -60,6 +62,13 @@ const (
 	StorageItemsInverseTable = "work_line_storage_items"
 	// StorageItemsColumn is the table column denoting the storage_items relation/edge.
 	StorageItemsColumn = "work_line_id"
+	// QueueItemsTable is the table that holds the queue_items relation/edge.
+	QueueItemsTable = "work_line_queue_items"
+	// QueueItemsInverseTable is the table name for the WorkLineQueueItem entity.
+	// It exists in this package in order to avoid circular dependency with the "worklinequeueitem" package.
+	QueueItemsInverseTable = "work_line_queue_items"
+	// QueueItemsColumn is the table column denoting the queue_items relation/edge.
+	QueueItemsColumn = "work_line_id"
 	// EventsTable is the table that holds the events relation/edge.
 	EventsTable = "work_line_events"
 	// EventsInverseTable is the table name for the WorkLineEvent entity.
@@ -200,6 +209,20 @@ func ByStorageItems(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByQueueItemsCount orders the results by queue_items count.
+func ByQueueItemsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newQueueItemsStep(), opts...)
+	}
+}
+
+// ByQueueItems orders the results by queue_items terms.
+func ByQueueItems(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newQueueItemsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEventsCount orders the results by events count.
 func ByEventsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -232,6 +255,13 @@ func newStorageItemsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(StorageItemsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, StorageItemsTable, StorageItemsColumn),
+	)
+}
+func newQueueItemsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(QueueItemsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, QueueItemsTable, QueueItemsColumn),
 	)
 }
 func newEventsStep() *sqlgraph.Step {

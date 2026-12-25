@@ -48,6 +48,7 @@ import (
 	"arturgudiev/dashboard/ent/variablesstack"
 	"arturgudiev/dashboard/ent/workline"
 	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinequeueitem"
 	"arturgudiev/dashboard/ent/worklinestate"
 	"arturgudiev/dashboard/ent/worklinestorageitem"
 
@@ -136,6 +137,8 @@ type Client struct {
 	WorkLine *WorkLineClient
 	// WorkLineEvent is the client for interacting with the WorkLineEvent builders.
 	WorkLineEvent *WorkLineEventClient
+	// WorkLineQueueItem is the client for interacting with the WorkLineQueueItem builders.
+	WorkLineQueueItem *WorkLineQueueItemClient
 	// WorkLineState is the client for interacting with the WorkLineState builders.
 	WorkLineState *WorkLineStateClient
 	// WorkLineStorageItem is the client for interacting with the WorkLineStorageItem builders.
@@ -188,6 +191,7 @@ func (c *Client) init() {
 	c.VariablesStack = NewVariablesStackClient(c.config)
 	c.WorkLine = NewWorkLineClient(c.config)
 	c.WorkLineEvent = NewWorkLineEventClient(c.config)
+	c.WorkLineQueueItem = NewWorkLineQueueItemClient(c.config)
 	c.WorkLineState = NewWorkLineStateClient(c.config)
 	c.WorkLineStorageItem = NewWorkLineStorageItemClient(c.config)
 }
@@ -319,6 +323,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		VariablesStack:             NewVariablesStackClient(cfg),
 		WorkLine:                   NewWorkLineClient(cfg),
 		WorkLineEvent:              NewWorkLineEventClient(cfg),
+		WorkLineQueueItem:          NewWorkLineQueueItemClient(cfg),
 		WorkLineState:              NewWorkLineStateClient(cfg),
 		WorkLineStorageItem:        NewWorkLineStorageItemClient(cfg),
 	}, nil
@@ -377,6 +382,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		VariablesStack:             NewVariablesStackClient(cfg),
 		WorkLine:                   NewWorkLineClient(cfg),
 		WorkLineEvent:              NewWorkLineEventClient(cfg),
+		WorkLineQueueItem:          NewWorkLineQueueItemClient(cfg),
 		WorkLineState:              NewWorkLineStateClient(cfg),
 		WorkLineStorageItem:        NewWorkLineStorageItemClient(cfg),
 	}, nil
@@ -415,8 +421,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.RefreshToken, c.RepetitiveTask, c.RepetitiveTaskExecution, c.Script,
 		c.SequenceItem, c.State, c.StateRecord, c.StateRequirement,
 		c.StateRequirementCheck, c.Story, c.Task, c.TaskSet, c.TaskSetState, c.Test,
-		c.User, c.VariablesStack, c.WorkLine, c.WorkLineEvent, c.WorkLineState,
-		c.WorkLineStorageItem,
+		c.User, c.VariablesStack, c.WorkLine, c.WorkLineEvent, c.WorkLineQueueItem,
+		c.WorkLineState, c.WorkLineStorageItem,
 	} {
 		n.Use(hooks...)
 	}
@@ -433,8 +439,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.RefreshToken, c.RepetitiveTask, c.RepetitiveTaskExecution, c.Script,
 		c.SequenceItem, c.State, c.StateRecord, c.StateRequirement,
 		c.StateRequirementCheck, c.Story, c.Task, c.TaskSet, c.TaskSetState, c.Test,
-		c.User, c.VariablesStack, c.WorkLine, c.WorkLineEvent, c.WorkLineState,
-		c.WorkLineStorageItem,
+		c.User, c.VariablesStack, c.WorkLine, c.WorkLineEvent, c.WorkLineQueueItem,
+		c.WorkLineState, c.WorkLineStorageItem,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -517,6 +523,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.WorkLine.mutate(ctx, m)
 	case *WorkLineEventMutation:
 		return c.WorkLineEvent.mutate(ctx, m)
+	case *WorkLineQueueItemMutation:
+		return c.WorkLineQueueItem.mutate(ctx, m)
 	case *WorkLineStateMutation:
 		return c.WorkLineState.mutate(ctx, m)
 	case *WorkLineStorageItemMutation:
@@ -5737,6 +5745,22 @@ func (c *WorkLineClient) QueryStorageItems(_m *WorkLine) *WorkLineStorageItemQue
 	return query
 }
 
+// QueryQueueItems queries the queue_items edge of a WorkLine.
+func (c *WorkLineClient) QueryQueueItems(_m *WorkLine) *WorkLineQueueItemQuery {
+	query := (&WorkLineQueueItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workline.Table, workline.FieldID, id),
+			sqlgraph.To(worklinequeueitem.Table, worklinequeueitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workline.QueueItemsTable, workline.QueueItemsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEvents queries the events edge of a WorkLine.
 func (c *WorkLineClient) QueryEvents(_m *WorkLine) *WorkLineEventQuery {
 	query := (&WorkLineEventClient{config: c.config}).Query()
@@ -5924,6 +5948,155 @@ func (c *WorkLineEventClient) mutate(ctx context.Context, m *WorkLineEventMutati
 		return (&WorkLineEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown WorkLineEvent mutation op: %q", m.Op())
+	}
+}
+
+// WorkLineQueueItemClient is a client for the WorkLineQueueItem schema.
+type WorkLineQueueItemClient struct {
+	config
+}
+
+// NewWorkLineQueueItemClient returns a client for the WorkLineQueueItem from the given config.
+func NewWorkLineQueueItemClient(c config) *WorkLineQueueItemClient {
+	return &WorkLineQueueItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `worklinequeueitem.Hooks(f(g(h())))`.
+func (c *WorkLineQueueItemClient) Use(hooks ...Hook) {
+	c.hooks.WorkLineQueueItem = append(c.hooks.WorkLineQueueItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `worklinequeueitem.Intercept(f(g(h())))`.
+func (c *WorkLineQueueItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WorkLineQueueItem = append(c.inters.WorkLineQueueItem, interceptors...)
+}
+
+// Create returns a builder for creating a WorkLineQueueItem entity.
+func (c *WorkLineQueueItemClient) Create() *WorkLineQueueItemCreate {
+	mutation := newWorkLineQueueItemMutation(c.config, OpCreate)
+	return &WorkLineQueueItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WorkLineQueueItem entities.
+func (c *WorkLineQueueItemClient) CreateBulk(builders ...*WorkLineQueueItemCreate) *WorkLineQueueItemCreateBulk {
+	return &WorkLineQueueItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WorkLineQueueItemClient) MapCreateBulk(slice any, setFunc func(*WorkLineQueueItemCreate, int)) *WorkLineQueueItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WorkLineQueueItemCreateBulk{err: fmt.Errorf("calling to WorkLineQueueItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WorkLineQueueItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WorkLineQueueItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WorkLineQueueItem.
+func (c *WorkLineQueueItemClient) Update() *WorkLineQueueItemUpdate {
+	mutation := newWorkLineQueueItemMutation(c.config, OpUpdate)
+	return &WorkLineQueueItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WorkLineQueueItemClient) UpdateOne(_m *WorkLineQueueItem) *WorkLineQueueItemUpdateOne {
+	mutation := newWorkLineQueueItemMutation(c.config, OpUpdateOne, withWorkLineQueueItem(_m))
+	return &WorkLineQueueItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WorkLineQueueItemClient) UpdateOneID(id int) *WorkLineQueueItemUpdateOne {
+	mutation := newWorkLineQueueItemMutation(c.config, OpUpdateOne, withWorkLineQueueItemID(id))
+	return &WorkLineQueueItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WorkLineQueueItem.
+func (c *WorkLineQueueItemClient) Delete() *WorkLineQueueItemDelete {
+	mutation := newWorkLineQueueItemMutation(c.config, OpDelete)
+	return &WorkLineQueueItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WorkLineQueueItemClient) DeleteOne(_m *WorkLineQueueItem) *WorkLineQueueItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WorkLineQueueItemClient) DeleteOneID(id int) *WorkLineQueueItemDeleteOne {
+	builder := c.Delete().Where(worklinequeueitem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WorkLineQueueItemDeleteOne{builder}
+}
+
+// Query returns a query builder for WorkLineQueueItem.
+func (c *WorkLineQueueItemClient) Query() *WorkLineQueueItemQuery {
+	return &WorkLineQueueItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWorkLineQueueItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WorkLineQueueItem entity by its id.
+func (c *WorkLineQueueItemClient) Get(ctx context.Context, id int) (*WorkLineQueueItem, error) {
+	return c.Query().Where(worklinequeueitem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WorkLineQueueItemClient) GetX(ctx context.Context, id int) *WorkLineQueueItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkLine queries the work_line edge of a WorkLineQueueItem.
+func (c *WorkLineQueueItemClient) QueryWorkLine(_m *WorkLineQueueItem) *WorkLineQuery {
+	query := (&WorkLineClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(worklinequeueitem.Table, worklinequeueitem.FieldID, id),
+			sqlgraph.To(workline.Table, workline.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, worklinequeueitem.WorkLineTable, worklinequeueitem.WorkLineColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WorkLineQueueItemClient) Hooks() []Hook {
+	return c.hooks.WorkLineQueueItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *WorkLineQueueItemClient) Interceptors() []Interceptor {
+	return c.inters.WorkLineQueueItem
+}
+
+func (c *WorkLineQueueItemClient) mutate(ctx context.Context, m *WorkLineQueueItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WorkLineQueueItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WorkLineQueueItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WorkLineQueueItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WorkLineQueueItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WorkLineQueueItem mutation op: %q", m.Op())
 	}
 }
 
@@ -6235,7 +6408,7 @@ type (
 		RefreshToken, RepetitiveTask, RepetitiveTaskExecution, Script, SequenceItem,
 		State, StateRecord, StateRequirement, StateRequirementCheck, Story, Task,
 		TaskSet, TaskSetState, Test, User, VariablesStack, WorkLine, WorkLineEvent,
-		WorkLineState, WorkLineStorageItem []ent.Hook
+		WorkLineQueueItem, WorkLineState, WorkLineStorageItem []ent.Hook
 	}
 	inters struct {
 		Alias, ContainerCheck, ContainerChild, ContainerVariables, Definition,
@@ -6245,6 +6418,6 @@ type (
 		RefreshToken, RepetitiveTask, RepetitiveTaskExecution, Script, SequenceItem,
 		State, StateRecord, StateRequirement, StateRequirementCheck, Story, Task,
 		TaskSet, TaskSetState, Test, User, VariablesStack, WorkLine, WorkLineEvent,
-		WorkLineState, WorkLineStorageItem []ent.Interceptor
+		WorkLineQueueItem, WorkLineState, WorkLineStorageItem []ent.Interceptor
 	}
 )

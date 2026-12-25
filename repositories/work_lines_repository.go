@@ -9,6 +9,7 @@ import (
 	"arturgudiev/dashboard/ent/schema"
 	"arturgudiev/dashboard/ent/workline"
 	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinequeueitem"
 	"arturgudiev/dashboard/ent/worklinestate"
 	"arturgudiev/dashboard/ent/worklinestorageitem"
 
@@ -24,6 +25,8 @@ var (
 	ErrWorkLineStorageDuplicate = errors.New("item is already in line storage")
 	// ErrWorkLineStorageMissing is returned when a storage item is not on the line.
 	ErrWorkLineStorageMissing = errors.New("item is not in line storage")
+	// ErrWorkLineQueueMissing is returned when a queue task is not on the line.
+	ErrWorkLineQueueMissing = errors.New("task is not in the line task list")
 )
 
 type WorkLineStorageRef struct {
@@ -279,6 +282,38 @@ func (r *WorkLinesRepository) MarkStoragePlaced(ctx context.Context, id int) (*e
 	return r.client.WorkLineStorageItem.UpdateOneID(id).
 		SetPlacedAt(time.Now().UTC()).
 		Save(ctx)
+}
+
+func (r *WorkLinesRepository) QueueItems(ctx context.Context, lineID int) ([]*ent.WorkLineQueueItem, error) {
+	return r.client.WorkLineQueueItem.Query().
+		Where(worklinequeueitem.WorkLineIDEQ(lineID)).
+		Order(worklinequeueitem.ByAddedAt(), worklinequeueitem.ByID()).
+		All(ctx)
+}
+
+func (r *WorkLinesRepository) AddQueueItem(ctx context.Context, lineID int, taskID int) (*ent.WorkLineQueueItem, error) {
+	return r.client.WorkLineQueueItem.Create().
+		SetWorkLineID(lineID).
+		SetTaskID(taskID).
+		SetAddedAt(time.Now().UTC()).
+		Save(ctx)
+}
+
+func (r *WorkLinesRepository) QueueItem(ctx context.Context, lineID int, queueID int) (*ent.WorkLineQueueItem, error) {
+	row, err := r.client.WorkLineQueueItem.Query().
+		Where(
+			worklinequeueitem.IDEQ(queueID),
+			worklinequeueitem.WorkLineIDEQ(lineID),
+		).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, ErrWorkLineQueueMissing
+	}
+	return row, err
+}
+
+func (r *WorkLinesRepository) DeleteQueueItem(ctx context.Context, id int) error {
+	return r.client.WorkLineQueueItem.DeleteOneID(id).Exec(ctx)
 }
 
 func (r *WorkLinesRepository) Events(ctx context.Context, lineID int) ([]*ent.WorkLineEvent, error) {

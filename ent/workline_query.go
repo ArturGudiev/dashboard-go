@@ -7,6 +7,7 @@ import (
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/workline"
 	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinequeueitem"
 	"arturgudiev/dashboard/ent/worklinestate"
 	"arturgudiev/dashboard/ent/worklinestorageitem"
 	"context"
@@ -30,6 +31,7 @@ type WorkLineQuery struct {
 	withUser         *UserQuery
 	withStates       *WorkLineStateQuery
 	withStorageItems *WorkLineStorageItemQuery
+	withQueueItems   *WorkLineQueueItemQuery
 	withEvents       *WorkLineEventQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -126,6 +128,28 @@ func (_q *WorkLineQuery) QueryStorageItems() *WorkLineStorageItemQuery {
 			sqlgraph.From(workline.Table, workline.FieldID, selector),
 			sqlgraph.To(worklinestorageitem.Table, worklinestorageitem.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workline.StorageItemsTable, workline.StorageItemsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryQueueItems chains the current query on the "queue_items" edge.
+func (_q *WorkLineQuery) QueryQueueItems() *WorkLineQueueItemQuery {
+	query := (&WorkLineQueueItemClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workline.Table, workline.FieldID, selector),
+			sqlgraph.To(worklinequeueitem.Table, worklinequeueitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workline.QueueItemsTable, workline.QueueItemsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -350,6 +374,7 @@ func (_q *WorkLineQuery) Clone() *WorkLineQuery {
 		withUser:         _q.withUser.Clone(),
 		withStates:       _q.withStates.Clone(),
 		withStorageItems: _q.withStorageItems.Clone(),
+		withQueueItems:   _q.withQueueItems.Clone(),
 		withEvents:       _q.withEvents.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
@@ -387,6 +412,17 @@ func (_q *WorkLineQuery) WithStorageItems(opts ...func(*WorkLineStorageItemQuery
 		opt(query)
 	}
 	_q.withStorageItems = query
+	return _q
+}
+
+// WithQueueItems tells the query-builder to eager-load the nodes that are connected to
+// the "queue_items" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkLineQuery) WithQueueItems(opts ...func(*WorkLineQueueItemQuery)) *WorkLineQuery {
+	query := (&WorkLineQueueItemClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withQueueItems = query
 	return _q
 }
 
@@ -479,10 +515,11 @@ func (_q *WorkLineQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wor
 	var (
 		nodes       = []*WorkLine{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withUser != nil,
 			_q.withStates != nil,
 			_q.withStorageItems != nil,
+			_q.withQueueItems != nil,
 			_q.withEvents != nil,
 		}
 	)
@@ -521,6 +558,13 @@ func (_q *WorkLineQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wor
 		if err := _q.loadStorageItems(ctx, query, nodes,
 			func(n *WorkLine) { n.Edges.StorageItems = []*WorkLineStorageItem{} },
 			func(n *WorkLine, e *WorkLineStorageItem) { n.Edges.StorageItems = append(n.Edges.StorageItems, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withQueueItems; query != nil {
+		if err := _q.loadQueueItems(ctx, query, nodes,
+			func(n *WorkLine) { n.Edges.QueueItems = []*WorkLineQueueItem{} },
+			func(n *WorkLine, e *WorkLineQueueItem) { n.Edges.QueueItems = append(n.Edges.QueueItems, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -608,6 +652,36 @@ func (_q *WorkLineQuery) loadStorageItems(ctx context.Context, query *WorkLineSt
 	}
 	query.Where(predicate.WorkLineStorageItem(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workline.StorageItemsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkLineID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "work_line_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkLineQuery) loadQueueItems(ctx context.Context, query *WorkLineQueueItemQuery, nodes []*WorkLine, init func(*WorkLine), assign func(*WorkLine, *WorkLineQueueItem)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*WorkLine)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(worklinequeueitem.FieldWorkLineID)
+	}
+	query.Where(predicate.WorkLineQueueItem(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workline.QueueItemsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

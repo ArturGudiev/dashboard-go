@@ -7,6 +7,7 @@ import (
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/workline"
 	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinequeueitem"
 	"arturgudiev/dashboard/ent/worklinestate"
 	"arturgudiev/dashboard/ent/worklinestorageitem"
 	"context"
@@ -130,6 +131,21 @@ func (_c *WorkLineCreate) AddStorageItems(v ...*WorkLineStorageItem) *WorkLineCr
 		ids[i] = v[i].ID
 	}
 	return _c.AddStorageItemIDs(ids...)
+}
+
+// AddQueueItemIDs adds the "queue_items" edge to the WorkLineQueueItem entity by IDs.
+func (_c *WorkLineCreate) AddQueueItemIDs(ids ...int) *WorkLineCreate {
+	_c.mutation.AddQueueItemIDs(ids...)
+	return _c
+}
+
+// AddQueueItems adds the "queue_items" edges to the WorkLineQueueItem entity.
+func (_c *WorkLineCreate) AddQueueItems(v ...*WorkLineQueueItem) *WorkLineCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddQueueItemIDs(ids...)
 }
 
 // AddEventIDs adds the "events" edge to the WorkLineEvent entity by IDs.
@@ -324,6 +340,22 @@ func (_c *WorkLineCreate) createSpec() (*WorkLine, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(worklinestorageitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.QueueItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workline.QueueItemsTable,
+			Columns: []string{workline.QueueItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(worklinequeueitem.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

@@ -47,11 +47,13 @@ type WorkLineEdges struct {
 	States []*WorkLineState `json:"states,omitempty"`
 	// StorageItems holds the value of the storage_items edge.
 	StorageItems []*WorkLineStorageItem `json:"storage_items,omitempty"`
+	// QueueItems holds the value of the queue_items edge.
+	QueueItems []*WorkLineQueueItem `json:"queue_items,omitempty"`
 	// Events holds the value of the events edge.
 	Events []*WorkLineEvent `json:"events,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // UserOrErr returns the User value or an error if the edge
@@ -83,10 +85,19 @@ func (e WorkLineEdges) StorageItemsOrErr() ([]*WorkLineStorageItem, error) {
 	return nil, &NotLoadedError{edge: "storage_items"}
 }
 
+// QueueItemsOrErr returns the QueueItems value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkLineEdges) QueueItemsOrErr() ([]*WorkLineQueueItem, error) {
+	if e.loadedTypes[3] {
+		return e.QueueItems, nil
+	}
+	return nil, &NotLoadedError{edge: "queue_items"}
+}
+
 // EventsOrErr returns the Events value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkLineEdges) EventsOrErr() ([]*WorkLineEvent, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.Events, nil
 	}
 	return nil, &NotLoadedError{edge: "events"}
@@ -195,6 +206,11 @@ func (_m *WorkLine) QueryStates() *WorkLineStateQuery {
 // QueryStorageItems queries the "storage_items" edge of the WorkLine entity.
 func (_m *WorkLine) QueryStorageItems() *WorkLineStorageItemQuery {
 	return NewWorkLineClient(_m.config).QueryStorageItems(_m)
+}
+
+// QueryQueueItems queries the "queue_items" edge of the WorkLine entity.
+func (_m *WorkLine) QueryQueueItems() *WorkLineQueueItemQuery {
+	return NewWorkLineClient(_m.config).QueryQueueItems(_m)
 }
 
 // QueryEvents queries the "events" edge of the WorkLine entity.

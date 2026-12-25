@@ -8,6 +8,7 @@ import (
 	"arturgudiev/dashboard/ent/user"
 	"arturgudiev/dashboard/ent/workline"
 	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinequeueitem"
 	"arturgudiev/dashboard/ent/worklinestate"
 	"arturgudiev/dashboard/ent/worklinestorageitem"
 	"context"
@@ -198,6 +199,21 @@ func (_u *WorkLineUpdate) AddStorageItems(v ...*WorkLineStorageItem) *WorkLineUp
 	return _u.AddStorageItemIDs(ids...)
 }
 
+// AddQueueItemIDs adds the "queue_items" edge to the WorkLineQueueItem entity by IDs.
+func (_u *WorkLineUpdate) AddQueueItemIDs(ids ...int) *WorkLineUpdate {
+	_u.mutation.AddQueueItemIDs(ids...)
+	return _u
+}
+
+// AddQueueItems adds the "queue_items" edges to the WorkLineQueueItem entity.
+func (_u *WorkLineUpdate) AddQueueItems(v ...*WorkLineQueueItem) *WorkLineUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddQueueItemIDs(ids...)
+}
+
 // AddEventIDs adds the "events" edge to the WorkLineEvent entity by IDs.
 func (_u *WorkLineUpdate) AddEventIDs(ids ...int) *WorkLineUpdate {
 	_u.mutation.AddEventIDs(ids...)
@@ -264,6 +280,27 @@ func (_u *WorkLineUpdate) RemoveStorageItems(v ...*WorkLineStorageItem) *WorkLin
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveStorageItemIDs(ids...)
+}
+
+// ClearQueueItems clears all "queue_items" edges to the WorkLineQueueItem entity.
+func (_u *WorkLineUpdate) ClearQueueItems() *WorkLineUpdate {
+	_u.mutation.ClearQueueItems()
+	return _u
+}
+
+// RemoveQueueItemIDs removes the "queue_items" edge to WorkLineQueueItem entities by IDs.
+func (_u *WorkLineUpdate) RemoveQueueItemIDs(ids ...int) *WorkLineUpdate {
+	_u.mutation.RemoveQueueItemIDs(ids...)
+	return _u
+}
+
+// RemoveQueueItems removes "queue_items" edges to WorkLineQueueItem entities.
+func (_u *WorkLineUpdate) RemoveQueueItems(v ...*WorkLineQueueItem) *WorkLineUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveQueueItemIDs(ids...)
 }
 
 // ClearEvents clears all "events" edges to the WorkLineEvent entity.
@@ -511,6 +548,51 @@ func (_u *WorkLineUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.QueueItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workline.QueueItemsTable,
+			Columns: []string{workline.QueueItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(worklinequeueitem.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedQueueItemsIDs(); len(nodes) > 0 && !_u.mutation.QueueItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workline.QueueItemsTable,
+			Columns: []string{workline.QueueItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(worklinequeueitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.QueueItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workline.QueueItemsTable,
+			Columns: []string{workline.QueueItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(worklinequeueitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -741,6 +823,21 @@ func (_u *WorkLineUpdateOne) AddStorageItems(v ...*WorkLineStorageItem) *WorkLin
 	return _u.AddStorageItemIDs(ids...)
 }
 
+// AddQueueItemIDs adds the "queue_items" edge to the WorkLineQueueItem entity by IDs.
+func (_u *WorkLineUpdateOne) AddQueueItemIDs(ids ...int) *WorkLineUpdateOne {
+	_u.mutation.AddQueueItemIDs(ids...)
+	return _u
+}
+
+// AddQueueItems adds the "queue_items" edges to the WorkLineQueueItem entity.
+func (_u *WorkLineUpdateOne) AddQueueItems(v ...*WorkLineQueueItem) *WorkLineUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddQueueItemIDs(ids...)
+}
+
 // AddEventIDs adds the "events" edge to the WorkLineEvent entity by IDs.
 func (_u *WorkLineUpdateOne) AddEventIDs(ids ...int) *WorkLineUpdateOne {
 	_u.mutation.AddEventIDs(ids...)
@@ -807,6 +904,27 @@ func (_u *WorkLineUpdateOne) RemoveStorageItems(v ...*WorkLineStorageItem) *Work
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveStorageItemIDs(ids...)
+}
+
+// ClearQueueItems clears all "queue_items" edges to the WorkLineQueueItem entity.
+func (_u *WorkLineUpdateOne) ClearQueueItems() *WorkLineUpdateOne {
+	_u.mutation.ClearQueueItems()
+	return _u
+}
+
+// RemoveQueueItemIDs removes the "queue_items" edge to WorkLineQueueItem entities by IDs.
+func (_u *WorkLineUpdateOne) RemoveQueueItemIDs(ids ...int) *WorkLineUpdateOne {
+	_u.mutation.RemoveQueueItemIDs(ids...)
+	return _u
+}
+
+// RemoveQueueItems removes "queue_items" edges to WorkLineQueueItem entities.
+func (_u *WorkLineUpdateOne) RemoveQueueItems(v ...*WorkLineQueueItem) *WorkLineUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveQueueItemIDs(ids...)
 }
 
 // ClearEvents clears all "events" edges to the WorkLineEvent entity.
@@ -1077,6 +1195,51 @@ func (_u *WorkLineUpdateOne) sqlSave(ctx context.Context) (_node *WorkLine, err 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(worklinestorageitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.QueueItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workline.QueueItemsTable,
+			Columns: []string{workline.QueueItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(worklinequeueitem.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedQueueItemsIDs(); len(nodes) > 0 && !_u.mutation.QueueItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workline.QueueItemsTable,
+			Columns: []string{workline.QueueItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(worklinequeueitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.QueueItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workline.QueueItemsTable,
+			Columns: []string{workline.QueueItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(worklinequeueitem.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

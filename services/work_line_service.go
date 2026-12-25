@@ -24,6 +24,7 @@ var (
 	ErrWorkLineDescriptionEmpty = errors.New("description is required")
 	ErrWorkLineFinishNeedsText  = errors.New("solution or answer is required")
 	ErrWorkLineActiveMissing    = errors.New("no active item on the line")
+	ErrWorkLineQueueMissing     = repositories.ErrWorkLineQueueMissing
 )
 
 type WorkLineItemRef struct {
@@ -38,6 +39,13 @@ type WorkLineStorageView struct {
 	Done        bool                 `json:"done"`
 	AddedAt     time.Time            `json:"added_at"`
 	PlacedAt    *time.Time           `json:"placed_at,omitempty"`
+}
+
+type WorkLineQueueView struct {
+	ID          int       `json:"id"`
+	TaskID      int       `json:"task_id"`
+	Description string    `json:"description"`
+	AddedAt     time.Time `json:"added_at"`
 }
 
 type WorkLineEventView struct {
@@ -79,6 +87,7 @@ type WorkLineSnapshot struct {
 	State                 *string                `json:"state,omitempty"`
 	States                []WorkLineStateView    `json:"states"`
 	Storage               []WorkLineStorageView  `json:"storage"`
+	Queue                 []WorkLineQueueView    `json:"queue"`
 	Events                []WorkLineEventView    `json:"events"`
 	Candidates            []WorkLineCandidate    `json:"candidates"`
 }
@@ -324,6 +333,70 @@ func (s *WorkLineService) CreateTask(ctx context.Context, userID int, input Crea
 		}
 	}
 
+	line, err = s.lines.Current(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return s.snapshot(ctx, line)
+}
+
+func (s *WorkLineService) AddQueueTask(ctx context.Context, userID int, description string) (*WorkLineSnapshot, error) {
+	line, err := s.requireOpen(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	description = strings.TrimSpace(description)
+	if description == "" {
+		return nil, ErrWorkLineDescriptionEmpty
+	}
+	parent := &models.ContainerDescription{Type: line.ContainerType, ID: line.ContainerID}
+	created, err := s.tasks.AddTask(ctx, models.TaskShort{Description: description}, parent)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.lines.AddQueueItem(ctx, line.ID, created.ID); err != nil {
+		return nil, err
+	}
+	return s.snapshot(ctx, line)
+}
+
+func (s *WorkLineService) FinishQueueTask(ctx context.Context, userID int, queueID int) (*WorkLineSnapshot, error) {
+	line, err := s.requireOpen(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	item, err := s.lines.QueueItem(ctx, line.ID, queueID)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.FinishItem(ctx, userID, schema.ContainerTypeTask, item.TaskID, ""); err != nil {
+		return nil, err
+	}
+	if err := s.lines.DeleteQueueItem(ctx, item.ID); err != nil {
+		return nil, err
+	}
+	line, err = s.lines.Current(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return s.snapshot(ctx, line)
+}
+
+func (s *WorkLineService) WorkQueueTask(ctx context.Context, userID int, queueID int) (*WorkLineSnapshot, error) {
+	line, err := s.requireOpen(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	item, err := s.lines.QueueItem(ctx, line.ID, queueID)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.StartItem(ctx, userID, schema.ContainerTypeTask, item.TaskID); err != nil {
+		return nil, err
+	}
+	if err := s.lines.DeleteQueueItem(ctx, item.ID); err != nil {
+		return nil, err
+	}
 	line, err = s.lines.Current(ctx, userID)
 	if err != nil {
 		return nil, err
@@ -700,6 +773,24 @@ func (s *WorkLineService) snapshot(ctx context.Context, line *ent.WorkLine) (*Wo
 		storedKeys[storageKey(row.ItemType, row.ItemID)] = struct{}{}
 	}
 
+	queueRows, err := s.lines.QueueItems(ctx, line.ID)
+	if err != nil {
+		return nil, err
+	}
+	queue := make([]WorkLineQueueView, 0, len(queueRows))
+	for _, row := range queueRows {
+		meta, err := s.itemMeta(ctx, schema.ContainerTypeTask, row.TaskID)
+		if err != nil || meta.Done {
+			continue
+		}
+		queue = append(queue, WorkLineQueueView{
+			ID:          row.ID,
+			TaskID:      row.TaskID,
+			Description: meta.Description,
+			AddedAt:     row.AddedAt,
+		})
+	}
+
 	events, err := s.lines.Events(ctx, line.ID)
 	if err != nil {
 		return nil, err
@@ -746,6 +837,7 @@ func (s *WorkLineService) snapshot(ctx context.Context, line *ent.WorkLine) (*Wo
 		State:                 currentState,
 		States:                stateViews,
 		Storage:               storage,
+		Queue:                 queue,
 		Events:                eventViews,
 		Candidates:            candidates,
 	}, nil

@@ -86,6 +86,8 @@ type Tx struct {
 	WorkLine *WorkLineClient
 	// WorkLineEvent is the client for interacting with the WorkLineEvent builders.
 	WorkLineEvent *WorkLineEventClient
+	// WorkLineQueueItem is the client for interacting with the WorkLineQueueItem builders.
+	WorkLineQueueItem *WorkLineQueueItemClient
 	// WorkLineState is the client for interacting with the WorkLineState builders.
 	WorkLineState *WorkLineStateClient
 	// WorkLineStorageItem is the client for interacting with the WorkLineStorageItem builders.
@@ -258,6 +260,7 @@ func (tx *Tx) init() {
 	tx.VariablesStack = NewVariablesStackClient(tx.config)
 	tx.WorkLine = NewWorkLineClient(tx.config)
 	tx.WorkLineEvent = NewWorkLineEventClient(tx.config)
+	tx.WorkLineQueueItem = NewWorkLineQueueItemClient(tx.config)
 	tx.WorkLineState = NewWorkLineStateClient(tx.config)
 	tx.WorkLineStorageItem = NewWorkLineStorageItemClient(tx.config)
 }

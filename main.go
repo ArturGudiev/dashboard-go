@@ -383,6 +383,9 @@ func main() {
 	router.POST("/work-lines/current/place", h.PlaceWorkLineItem)
 	router.POST("/work-lines/current/start", h.StartWorkLineItem)
 	router.POST("/work-lines/current/tasks", h.CreateWorkLineTask)
+	router.POST("/work-lines/current/queue", h.AddWorkLineQueueTask)
+	router.POST("/work-lines/current/queue/finish", h.FinishWorkLineQueueTask)
+	router.POST("/work-lines/current/queue/work", h.WorkWorkLineQueueTask)
 	router.POST("/work-lines/current/finish", h.FinishWorkLineItem)
 	router.POST("/work-lines/current/distractions", h.AddWorkLineDistraction)
 

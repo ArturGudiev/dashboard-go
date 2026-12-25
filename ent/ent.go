@@ -40,6 +40,7 @@ import (
 	"arturgudiev/dashboard/ent/variablesstack"
 	"arturgudiev/dashboard/ent/workline"
 	"arturgudiev/dashboard/ent/worklineevent"
+	"arturgudiev/dashboard/ent/worklinequeueitem"
 	"arturgudiev/dashboard/ent/worklinestate"
 	"arturgudiev/dashboard/ent/worklinestorageitem"
 	"context"
@@ -148,6 +149,7 @@ func checkColumn(t, c string) error {
 			variablesstack.Table:             variablesstack.ValidColumn,
 			workline.Table:                   workline.ValidColumn,
 			worklineevent.Table:              worklineevent.ValidColumn,
+			worklinequeueitem.Table:          worklinequeueitem.ValidColumn,
 			worklinestate.Table:              worklinestate.ValidColumn,
 			worklinestorageitem.Table:        worklinestorageitem.ValidColumn,
 		})

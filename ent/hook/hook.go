@@ -452,6 +452,18 @@ func (f WorkLineEventFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkLineEventMutation", m)
 }
 
+// The WorkLineQueueItemFunc type is an adapter to allow the use of ordinary
+// function as WorkLineQueueItem mutator.
+type WorkLineQueueItemFunc func(context.Context, *ent.WorkLineQueueItemMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkLineQueueItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkLineQueueItemMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkLineQueueItemMutation", m)
+}
+
 // The WorkLineStateFunc type is an adapter to allow the use of ordinary
 // function as WorkLineState mutator.
 type WorkLineStateFunc func(context.Context, *ent.WorkLineStateMutation) (ent.Value, error)
